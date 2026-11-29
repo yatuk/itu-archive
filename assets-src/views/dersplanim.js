@@ -984,6 +984,7 @@ function renderUnused() {
     grade.className = 'dp-unused-grade';
     const g = typeof r.grade === 'string' ? r.grade : '';
     grade.textContent = g || '—';
+    if (g) grade.dataset.grade = g;
     const tone = gradeTone(g);
     if (tone == null) grade.dataset.kind = 'x'; else grade.style.setProperty('--gp-w', `${tone}%`);
     const term = document.createElement('span');
@@ -1824,7 +1825,7 @@ function renderRetake(st) {
       const tone = gradeTone(c.grade);
       const aria = tf('dpRetakeRowAria', { code: c.code, grade: c.grade, target: retakeTarget, gain: fmtGain(c.gain) });
       const inner = `<span class="num dp-jump-code" translate="no">${esc(c.code)}</span>
-        <span class="dp-retake-grades"><span class="dp-retake-chip num" style="--gp-w:${tone ?? 0}%">${esc(c.grade)}</span><span aria-hidden="true">→</span><span class="num">${esc(retakeTarget)}</span></span>
+        <span class="dp-retake-grades"><span class="dp-retake-chip num" data-grade="${esc(c.grade)}" style="--gp-w:${tone ?? 0}%">${esc(c.grade)}</span><span aria-hidden="true">→</span><span class="num">${esc(retakeTarget)}</span></span>
         <span class="num dp-jump-meta">${esc(`${trNum(c.credits)} ${I18N.t('planCreditAbbr')}`)}${inPlan ? '' : ` · ${esc(I18N.t('dpNotInPlan'))}`}</span>
         <b class="num dp-retake-gain">${esc(fmtGain(c.gain))}</b>`;
       return inPlan

@@ -8,14 +8,17 @@ package site
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html/template"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -248,9 +251,10 @@ type Builder struct {
 
 	// Sitemap lastmod: önceki üretimdeki sayfa içerik özeti ve lastmod'u,
 	// bu üretimde yazılan sayfaların özetiyle karşılaştırılır (bkz. lastmod.go).
-	pageHashes  map[string]string // canonical URL -> bu üretimdeki içerik özeti
-	prevHashes  map[string]string // canonical URL -> önceki üretimdeki içerik özeti
-	prevLastmod map[string]string // canonical URL -> önceki sitemap lastmod'u
+	pageHashesMu sync.Mutex
+	pageHashes   map[string]string // canonical URL -> bu üretimdeki içerik özeti
+	prevHashes   map[string]string // canonical URL -> önceki üretimdeki içerik özeti
+	prevLastmod  map[string]string // canonical URL -> önceki sitemap lastmod'u
 }
 
 type branchAgg struct {
@@ -348,19 +352,25 @@ func (b *Builder) assetVersion(rel string) string {
 	return b.version
 }
 
+// assetURL, assets köküne göre yolu verilen dosyanın ?v= sürümlü adresini döner.
+func (b *Builder) assetURL(rel string) string {
+	return "/assets/" + rel + "?v=" + b.assetVersion(rel)
+}
+
 // Generate, dizinde biriken geçmiş sayfaları da temizleyen ana üreticidir.
-// root altında dersler/ ve brans/ klasörlerini silip yeniden oluşturur.
+// Mevcut sayfaları yalnızca içerik değiştiyse yeniden yazar ve veri setinden
+// düşen dersler/, brans/, ders/ ve hoca/ alt dizinlerini üretim sonunda budar.
 func (b *Builder) Generate() error {
-	// Eski ders/hoca sayfalarının içerik özetleri silinmeden önce okunur
+	// Eski ders/hoca sayfalarının içerik özetleri üretimden önce okunur
 	// (sitemap lastmod'u yalnızca içerik değişince ilerlesin diye).
 	if b.l.Code != "en" {
 		b.loadPreviousPageState()
+	} else {
+		// EN üretiminde ders/ ve hoca/ sayfaları üretilmez (Cloudflare dosya
+		// limiti; /en/ders/* ve /en/hoca/* dinamik 301 ile TR'ye yönlenir).
+		_ = os.RemoveAll(filepath.Join(b.outRoot, "ders"))
+		_ = os.RemoveAll(filepath.Join(b.outRoot, "hoca"))
 	}
-	// Eski çıktıyı temizle.
-	_ = os.RemoveAll(filepath.Join(b.outRoot, "dersler"))
-	_ = os.RemoveAll(filepath.Join(b.outRoot, "brans"))
-	_ = os.RemoveAll(filepath.Join(b.outRoot, "ders"))
-	_ = os.RemoveAll(filepath.Join(b.outRoot, "hoca"))
 
 	if err := readJSON(filepath.Join(b.root, "data", "index.json"), &b.index); err != nil {
 		return fmt.Errorf("index okunamadı: %w", err)
@@ -464,14 +474,19 @@ func (b *Builder) Generate() error {
 			return err
 		}
 		sortedCodes := make([]string, 0, len(b.courses))
+		keepCourseSlugs := make(map[string]bool, len(b.courses))
 		for code := range b.courses {
 			sortedCodes = append(sortedCodes, code)
+			keepCourseSlugs[courseSlugs[code]] = true
 		}
 		sort.Strings(sortedCodes)
-		for _, code := range sortedCodes {
-			if err := b.writeCoursePage(code, courseSlugs[code], instrSlugs, termLabels); err != nil {
-				return err
-			}
+		if err := runParallel(sortedCodes, func(code string) error {
+			return b.writeCoursePage(code, courseSlugs[code], instrSlugs, termLabels)
+		}); err != nil {
+			return err
+		}
+		if err := pruneGeneratedPageDirs(filepath.Join(b.outRoot, "ders"), keepCourseSlugs); err != nil {
+			return err
 		}
 	}
 
@@ -484,10 +499,10 @@ func (b *Builder) Generate() error {
 			keepInstructorSlugs[slug] = true
 		}
 		sort.Strings(instrSlugList)
-		for _, slug := range instrSlugList {
-			if err := b.writeInstructorPage(slug, courseSlugs, termLabels); err != nil {
-				return err
-			}
+		if err := runParallel(instrSlugList, func(slug string) error {
+			return b.writeInstructorPage(slug, courseSlugs, termLabels)
+		}); err != nil {
+			return err
 		}
 		if err := pruneGeneratedPageDirs(filepath.Join(b.outRoot, "hoca"), keepInstructorSlugs); err != nil {
 			return err
@@ -506,17 +521,29 @@ func (b *Builder) Generate() error {
 		}
 	}
 
+	keepTermSlugs := make(map[string]bool, len(terms))
 	for _, tr := range terms {
+		keepTermSlugs[tr.tref.Slug] = true
 		if err := b.writeTermPage(tr); err != nil {
 			return err
 		}
 	}
+	if err := pruneGeneratedPageDirs(filepath.Join(b.outRoot, "dersler"), keepTermSlugs); err != nil {
+		return err
+	}
 
 	brCodes := sortedKeys(b.aggs)
+	keepBranchCodes := make(map[string]bool, len(brCodes))
 	for _, code := range brCodes {
-		if err := b.writeBranchPage(code, termLabels, courseSlugs); err != nil {
-			return err
-		}
+		keepBranchCodes[code] = true
+	}
+	if err := runParallel(brCodes, func(code string) error {
+		return b.writeBranchPage(code, termLabels, courseSlugs)
+	}); err != nil {
+		return err
+	}
+	if err := pruneGeneratedPageDirs(filepath.Join(b.outRoot, "brans"), keepBranchCodes); err != nil {
+		return err
 	}
 
 	if b.l.Code == "en" {
@@ -567,6 +594,65 @@ func (b *Builder) Generate() error {
 		return writeDiscoveryFiles(b.root)
 	}
 	return nil
+}
+
+// writeFileIfChanged, hedef dosya zaten aynı içeriğe sahipse disk yazımını atlar.
+func writeFileIfChanged(path string, data []byte) error {
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
+}
+
+// runParallel, bağımsız öğeleri sınırlı bir işçi havuzuyla (runtime.NumCPU)
+// eşzamanlı işler ve ilk hatayı döner.
+func runParallel[T any](items []T, fn func(T) error) error {
+	if len(items) == 0 {
+		return nil
+	}
+	workers := runtime.NumCPU()
+	if workers < 2 {
+		workers = 2
+	}
+	if workers > len(items) {
+		workers = len(items)
+	}
+	jobs := make(chan T, workers*2)
+	var (
+		wg       sync.WaitGroup
+		errMu    sync.Mutex
+		firstErr error
+	)
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for item := range jobs {
+				if err := fn(item); err != nil {
+					errMu.Lock()
+					if firstErr == nil {
+						firstErr = err
+					}
+					errMu.Unlock()
+				}
+			}
+		}()
+	}
+	for _, item := range items {
+		errMu.Lock()
+		failed := firstErr != nil
+		errMu.Unlock()
+		if failed {
+			break
+		}
+		jobs <- item
+	}
+	close(jobs)
+	wg.Wait()
+	return firstErr
 }
 
 // pruneGeneratedPageDirs yalnızca tekil üretilmiş sayfa klasörlerini temizler;
@@ -785,10 +871,10 @@ func (b *Builder) writeSitemap(terms []termRow, brCodes []string, courseSlugs ma
 		}
 		entries = append(entries, sitemapEntry{Loc: fmt.Sprintf("%s/en/programs/", baseURL), Lastmod: directoryContentUpdated})
 		data := renderURLSet(entries)
-		if err := os.WriteFile(filepath.Join(b.outRoot, "sitemap.xml"), data, 0o644); err != nil {
+		if err := writeFileIfChanged(filepath.Join(b.outRoot, "sitemap.xml"), data); err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(componentDir, "en.xml"), data, 0o644); err != nil {
+		if err := writeFileIfChanged(filepath.Join(componentDir, "en.xml"), data); err != nil {
 			return err
 		}
 		return writeRootSitemapIndex(b.root, rootDate)
@@ -882,7 +968,7 @@ func renderURLSet(entries []sitemapEntry) []byte {
 }
 
 func writeSitemapComponent(dir, name string, entries []sitemapEntry) error {
-	return os.WriteFile(filepath.Join(dir, name), renderURLSet(entries), 0o644)
+	return writeFileIfChanged(filepath.Join(dir, name), renderURLSet(entries))
 }
 
 func writeRootSitemapIndex(root, fallbackDate string) error {
@@ -913,7 +999,7 @@ func writeRootSitemapIndex(root, fallbackDate string) error {
 		out.WriteString("  </sitemap>\n")
 	}
 	out.WriteString("</sitemapindex>\n")
-	return os.WriteFile(filepath.Join(root, "sitemap.xml"), []byte(out.String()), 0o644)
+	return writeFileIfChanged(filepath.Join(root, "sitemap.xml"), []byte(out.String()))
 }
 
 // writeDiscoveryFiles, tarayıcı ve yapay zekâ istemcilerine yalnızca
@@ -921,7 +1007,7 @@ func writeRootSitemapIndex(root, fallbackDate string) error {
 // sokulmaz; bunlara niyet sayfalarındaki doğrudan CTA'lar aracılık eder.
 func writeDiscoveryFiles(root string) error {
 	robots := "User-agent: *\nAllow: /\n\nSitemap: " + baseURL + "/sitemap.xml\n"
-	if err := os.WriteFile(filepath.Join(root, "robots.txt"), []byte(robots), 0o644); err != nil {
+	if err := writeFileIfChanged(filepath.Join(root, "robots.txt"), []byte(robots)); err != nil {
 		return err
 	}
 	llms := `# İTÜ Ders Arşivi
@@ -947,7 +1033,7 @@ func writeDiscoveryFiles(root string) error {
 - [Dönem ve veri dizini](` + baseURL + `/data/index.json)
 - [XML sitemap index](` + baseURL + `/sitemap.xml)
 `
-	return os.WriteFile(filepath.Join(root, "llms.txt"), []byte(llms), 0o644)
+	return writeFileIfChanged(filepath.Join(root, "llms.txt"), []byte(llms))
 }
 
 func latestBranchDate(a *branchAgg, dates map[string]string, fallback string) string {
@@ -1030,9 +1116,9 @@ var pageTmpl = template.Must(template.New("page").Parse(`<!doctype html>
 {{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
 {{end}}
 <meta name="robots" content="{{.Robots}}">
-<link rel="stylesheet" href="/assets/style.css?v={{.StyleV}}">
+<link rel="stylesheet" href="{{.StyleURL}}">
 <link rel="icon" href="/favicon.png" type="image/png">
-<script src="/assets/static-page.js?v={{.StaticJSV}}" defer></script>
+<script src="{{.StaticJSURL}}" defer></script>
 {{range .Scripts}}<script src="/assets/{{.Src}}?v={{.V}}" defer></script>
 {{end}}
 {{.JSONLD}}
@@ -1103,7 +1189,7 @@ type pageData struct {
 	Robots                                                  string // robots meta içeriği (pageData doldurur)
 	Alternates                                              []alternateLink
 	AssetV                                                  string // asset önbellek kırma (?v=) — dosya sürümü yoksa yedek
-	StyleV, StaticJSV                                       string // style.css / static-page.js dosya başı sürümleri
+	StyleURL, StaticJSURL                                   string // css/static.css / static-page.js dosya başı sürümlü adresleri
 	Content                                                 template.HTML
 	JSONLD                                                  template.HTML
 	Lang                                                    lang
@@ -1337,14 +1423,6 @@ func (b *Builder) writeIndexPage(terms []termRow) error {
 }
 
 func (b *Builder) writePage(path, title, desc, canonical, scraped string, content, jsonld template.HTML, alt bool, opts ...pageOpts) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
 	// Her yerelleştirilmiş sayfa kendisini, karşı dil sürümünü ve varsayılan
 	// Türkçe sürümü bildirir. Karşılıklılık Google'ın hreflang kümesini geçerli
 	// kabul edebilmesi için gereklidir.
@@ -1363,7 +1441,7 @@ func (b *Builder) writePage(path, title, desc, canonical, scraped string, conten
 			{Lang: "x-default", URL: trURL},
 		}
 	}
-	return b.renderPage(f, path, b.pageData(pageData{
+	return b.renderPage(path, b.pageData(pageData{
 		Title: title, Description: desc, Canonical: canonical,
 		Scraped: scraped, Content: content, JSONLD: jsonld,
 		Alternates: alternates, AssetV: b.version, Lang: b.l,
@@ -1375,20 +1453,12 @@ func (b *Builder) writePage(path, title, desc, canonical, scraped string, conten
 // slug kullanan sayfalar (bkz. landingPage.enSlug) için iki dilin URL'sini
 // açıkça alır.
 func (b *Builder) writePageCrossSlug(path, title, desc, canonical, trURL, enURL, scraped string, content, jsonld template.HTML, opts ...pageOpts) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
 	alternates := []alternateLink{
 		{Lang: "tr", URL: trURL},
 		{Lang: "en", URL: enURL},
 		{Lang: "x-default", URL: trURL},
 	}
-	return b.renderPage(f, path, b.pageData(pageData{
+	return b.renderPage(path, b.pageData(pageData{
 		Title: title, Description: desc, Canonical: canonical,
 		Scraped: scraped, Content: content, JSONLD: jsonld,
 		Alternates: alternates, AssetV: b.version, Lang: b.l,
@@ -1402,9 +1472,6 @@ func (b *Builder) writePageCrossSlug(path, title, desc, canonical, trURL, enURL,
 // kullanıcı en azından doğru içeriğe yönlenir.
 func (b *Builder) writeRedirectPage(oldSlug, newURL string) error {
 	path := filepath.Join(b.outRoot, oldSlug, "index.html")
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
 	html := `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=` + newURL + `">
@@ -1413,7 +1480,7 @@ func (b *Builder) writeRedirectPage(oldSlug, newURL string) error {
 <title>Redirecting…</title></head>
 <body><p>This page has moved to <a href="` + newURL + `">` + newURL + `</a>.</p></body></html>
 `
-	return os.WriteFile(path, []byte(html), 0o644)
+	return writeFileIfChanged(path, []byte(html))
 }
 
 // --- iniş sayfaları (araç/bilgi sayfaları) ---

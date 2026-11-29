@@ -178,3 +178,31 @@ func TestReplaceTermRecoversInterruptedBackup(t *testing.T) {
 		t.Fatalf("kesinti yedeği temizlenmedi: %v", err)
 	}
 }
+
+func TestWriteCompactJSONIsCompactAndAtomic(t *testing.T) {
+	root := t.TempDir()
+	st := New(root)
+	payload := map[string]any{"b": 2, "a": []string{"x", "y"}}
+	if err := st.WriteCompactJSON(payload, "data", "compact.json"); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "data", "compact.json")
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "{\"a\":[\"x\",\"y\"],\"b\":2}\n"
+	if string(got) != want {
+		t.Fatalf("compact JSON = %q, beklenen %q", string(got), want)
+	}
+	if err := st.WriteCompactJSON(brokenJSON{}, "data", "compact.json"); err == nil {
+		t.Fatal("encoder hatası bekleniyordu")
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != want {
+		t.Fatalf("hatalı yazım mevcut dosyayı bozdu: %q", string(after))
+	}
+}

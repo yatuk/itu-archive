@@ -3,12 +3,14 @@ package site
 // docs/_headers (Cloudflare Pages biçimi). Kurallar:
 //
 //   - Her yol: güvenlik başlıkları (HSTS, çerçeveleme yasağı, COOP, nosniff,
-//     referrer politikası). CSP bilerek yok: satır içi betikler ve
-//     stats.itu-ders.com çağrısı önce düzenlenmeli.
+//     referrer, Permissions-Policy ve CSP).
 //   - /data/*: ham JSON/CSV dosyaları arama sonucunda görünmemeli
-//     (X-Robots-Tag: noindex); uygulama bunları her açılışta okur, kısa önbellek.
+//     (X-Robots-Tag: noindex). Cache-Control burada değil, birbirine değmeyen
+//     alt yollarda verilir: yavaş değişen arşiv/katalog/müfredat yolları uzun
+//     önbellek (1 gün + 1 hafta stale-while-revalidate), sık güncellenen yollar
+//     kısa önbellek (5 dk).
 //   - /assets/ altında ?v=<hash> ile sürümlenen CSS/JS (kök dosyalar, core/,
-//     views/, react/): bir yıl, immutable. vendor/ (yazı tipleri, pdf.js)
+//     css/, views/, react/): bir yıl, immutable. vendor/ (yazı tipleri, pdf.js)
 //     sürüm sorgusu taşımaz; dosya adı aynı kalıp içerik değişebileceği için
 //     bir hafta.
 //
@@ -31,12 +33,40 @@ var securityHeaders = [][2]string{
 	{"Cross-Origin-Opener-Policy", "same-origin"},
 	{"X-Content-Type-Options", "nosniff"},
 	{"Referrer-Policy", "strict-origin-when-cross-origin"},
+	{"Permissions-Policy", "camera=(), microphone=(), geolocation=()"},
+	{"Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://stats.itu-ders.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"},
 }
 
 const (
 	immutableCache = "public, max-age=31536000, immutable"
 	vendorCache    = "public, max-age=604800"
+	dataSlowCache  = "public, max-age=86400, stale-while-revalidate=604800"
 	dataCache      = "public, max-age=300"
+)
+
+// Birbirine değmeyen /data/* önbellek yolları (alfabetik, deterministik).
+// /data/* kuralı yalnız X-Robots-Tag taşır; böylece alt yollardaki
+// Cache-Control başlıkları Cloudflare Pages'te çiftlenmez.
+var (
+	dataSlowCachePaths = []string{
+		"/data/buildings.json",
+		"/data/catalog/*",
+		"/data/curriculum/*",
+		"/data/grades/*",
+		"/data/hocametre.json",
+		"/data/prereq/*",
+		"/data/yatay/*",
+	}
+	dataMutableCachePaths = []string{
+		"/data/calendar/*",
+		"/data/exams/*",
+		"/data/history/*",
+		"/data/index.json",
+		"/data/programs.json",
+		"/data/quota/*",
+		"/data/status.json",
+		"/data/terms/*",
+	}
 )
 
 // assetCachePaths, docs/assets altındaki sürümlenen yolları (kök dosyalar ve
@@ -70,7 +100,13 @@ func renderHeaders(assetPaths []string) string {
 	for _, h := range securityHeaders {
 		fmt.Fprintf(&sb, "  %s: %s\n", h[0], h[1])
 	}
-	sb.WriteString("\n/data/*\n  X-Robots-Tag: noindex\n  Cache-Control: " + dataCache + "\n")
+	sb.WriteString("\n/data/*\n  X-Robots-Tag: noindex\n")
+	for _, p := range dataSlowCachePaths {
+		fmt.Fprintf(&sb, "\n%s\n  Cache-Control: %s\n", p, dataSlowCache)
+	}
+	for _, p := range dataMutableCachePaths {
+		fmt.Fprintf(&sb, "\n%s\n  Cache-Control: %s\n", p, dataCache)
+	}
 	for _, p := range assetPaths {
 		fmt.Fprintf(&sb, "\n%s\n  Cache-Control: %s\n", p, immutableCache)
 	}
@@ -84,5 +120,5 @@ func (b *Builder) writeHeadersFile() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(b.root, "_headers"), []byte(renderHeaders(paths)), 0o644)
+	return writeFileIfChanged(filepath.Join(b.root, "_headers"), []byte(renderHeaders(paths)))
 }

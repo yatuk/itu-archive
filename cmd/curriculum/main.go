@@ -32,14 +32,15 @@ func main() {
 	only := flag.String("only", "", "yalnızca bu program kodlarını çek (virgülle, örn. CEN_LS,BLGE_LS)")
 	allVersions := flag.Bool("all-versions", true, "eski plan sürümlerini de çek (data/curriculum/versions/)")
 	minYear := flag.Int("min-version-year", 2015, "geçerliliği bu yılın Güz dönemine kadar biten eski sürümleri atla (0 = hepsi)")
+	force := flag.Bool("force", false, "diskte arşivlenmiş eski plan sürümlerini de yeniden çek")
 	flag.Parse()
 
-	if err := run(*out, *workers, *rps, *only, *allVersions, *minYear); err != nil {
+	if err := run(*out, *workers, *rps, *only, *allVersions, *minYear, *force); err != nil {
 		log.Fatalf("hata: %v", err)
 	}
 }
 
-func run(out string, workers int, rps float64, only string, allVersions bool, minYear int) error {
+func run(out string, workers int, rps float64, only string, allVersions bool, minYear int, force bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -47,6 +48,15 @@ func run(out string, workers int, rps float64, only string, allVersions bool, mi
 	cc := curriculum.New(f)
 	cc.AllVersions = allVersions
 	cc.MinVersionYear = minYear
+	if !force && allVersions {
+		archived := loadArchivedVersions(filepath.Join(out, "data", "curriculum", "versions"))
+		if len(archived) > 0 {
+			cc.SkipArchived = func(programCode string, planID int) bool {
+				return archived[fmt.Sprintf("%s-%d", programCode, planID)]
+			}
+			logf("arşivde %d eski plan sürümü bulundu — mevcutlar yeniden çekilmeyecek (-force ile zorlanabilir)", len(archived))
+		}
+	}
 	st := store.New(out)
 
 	programs, err := cc.Programs(ctx)
@@ -249,6 +259,26 @@ func mergeCurriculumPlans(previous, fresh []*curriculum.Plan) ([]*curriculum.Pla
 	}
 	sort.Slice(merged, func(i, j int) bool { return merged[i].ProgramCode < merged[j].ProgramCode })
 	return merged, retained
+}
+
+// loadArchivedVersions, versions/ dizininde diskte zaten bulunan geçerli
+// "<PROG>-<PlanID>.json" arşiv dosyalarının anahtar kümesini döner.
+func loadArchivedVersions(dir string) map[string]bool {
+	out := map[string]bool{}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return out
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") || entry.Name() == "index.json" {
+			continue
+		}
+		if info, err := entry.Info(); err == nil && info.Size() == 0 {
+			continue
+		}
+		out[strings.TrimSuffix(entry.Name(), ".json")] = true
+	}
+	return out
 }
 
 func logf(format string, args ...any) {

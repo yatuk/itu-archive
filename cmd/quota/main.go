@@ -52,7 +52,7 @@ func run(out string, workers int, rps float64, force bool) error {
 	f := fetch.New(rps, workers)
 	oc := obs.New(f)
 
-	label, err := oc.ActiveTerm(ctx, "LS")
+	label, err := oc.PublishedTerm(ctx)
 	if err != nil {
 		return err
 	}

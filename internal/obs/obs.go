@@ -23,7 +23,7 @@ import (
 	"itu-scraper/internal/model"
 )
 
-const base = "https://obs.itu.edu.tr/public/DersProgram"
+var base = "https://obs.itu.edu.tr/public/DersProgram"
 
 // Levels, sayfadaki "Eğitiminizi Seçin" kutusundaki program seviye anahtarları.
 var Levels = []string{"OL", "LS", "LU", "LUI"}
@@ -81,6 +81,20 @@ func (c *Client) PageTerm(ctx context.Context) (string, error) {
 	label = strings.TrimSuffix(label, "Ders Programları")
 	label = strings.TrimSuffix(label, "Ders Programlari")
 	return strings.TrimSpace(label), nil
+}
+
+// PublishedTerm, OBS'nin şu an yayınladığı dönemin etiketini döndürür.
+// Önce sayfa başlığına (PageTerm) bakar; başarısız olursa ya da boş dönerse
+// GetAktifDonemByProgramSeviye (LS) ucuna düşer. İkisi de boş/hatalıysa hata döner.
+func (c *Client) PublishedTerm(ctx context.Context) (string, error) {
+	label, err := c.PageTerm(ctx)
+	if err != nil || label == "" {
+		label, err = c.ActiveTerm(ctx, "LS")
+	}
+	if err == nil && label == "" {
+		return "", fmt.Errorf("OBS dönem etiketi boş")
+	}
+	return label, err
 }
 
 // Branches, bir seviyedeki tüm ders branş kodlarını döndürür.

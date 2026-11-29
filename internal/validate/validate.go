@@ -190,14 +190,23 @@ func (r *Result) checkHistory(root string) {
 	if err := readJSON(filepath.Join(histDir, "codes.json"), &codes); err != nil {
 		r.errf("history/codes.json okunamadı: %v", err)
 	} else {
+		coursesCache := map[string]map[string]*historyCourse{}
+		coursesMissing := map[string]bool{}
 		for _, c := range codes {
 			if len(c) < 3 {
 				r.errf("history/codes.json: hatalı satır %v", c)
 				continue
 			}
 			code, branch := fmt.Sprint(c[0]), fmt.Sprint(c[2])
-			var all map[string]*historyCourse
-			if err := readJSON(filepath.Join(histDir, "courses", branch+".json"), &all); err != nil {
+			all, ok := coursesCache[branch]
+			if !ok && !coursesMissing[branch] {
+				if err := readJSON(filepath.Join(histDir, "courses", branch+".json"), &all); err != nil {
+					coursesMissing[branch] = true
+				} else {
+					coursesCache[branch] = all
+				}
+			}
+			if coursesMissing[branch] {
 				r.errf("history: %q (%s) için branş dosyası yok", code, branch)
 				continue
 			}
@@ -211,6 +220,8 @@ func (r *Result) checkHistory(root string) {
 	if err := readJSON(filepath.Join(histDir, "names.json"), &names); err != nil {
 		r.errf("history/names.json okunamadı: %v", err)
 	} else {
+		instCache := map[string]map[string]*historyInstructor{}
+		instMissing := map[string]bool{}
 		for _, n := range names {
 			if len(n) < 3 {
 				r.errf("history/names.json: hatalı satır %v", n)
@@ -223,15 +234,22 @@ func (r *Result) checkHistory(root string) {
 			if strings.ContainsAny(name, ",;|") {
 				r.errf("history/names.json: gruplu isim %q (ayrışma hatası geri döndü)", name)
 			}
-			var all map[string]*historyInstructor
-			if err := readJSON(filepath.Join(histDir, "instructors", bucket+".json"), &all); err != nil {
+			all, ok := instCache[bucket]
+			if !ok && !instMissing[bucket] {
+				if err := readJSON(filepath.Join(histDir, "instructors", bucket+".json"), &all); err != nil {
+					instMissing[bucket] = true
+				} else {
+					instCache[bucket] = all
+					for k := range all {
+						if strings.ContainsAny(k, ",;|") {
+							r.errf("history: %q (%s) dosyasında gruplu isim anahtarı", k, bucket)
+						}
+					}
+				}
+			}
+			if instMissing[bucket] {
 				r.errf("history: %q (%s) için harf dosyası yok", name, bucket)
 				continue
-			}
-			for k := range all {
-				if strings.ContainsAny(k, ",;|") {
-					r.errf("history: %q (%s) dosyasında gruplu isim anahtarı", k, bucket)
-				}
 			}
 			if _, ok := all[name]; !ok {
 				r.errf("history: %q, %s.json içinde yok", name, bucket)
@@ -526,21 +544,56 @@ func (r *Result) checkDefinitions(root string) {
 }
 
 // checkPrereq, önşart grafiğindeki kenarların hep var olan düğümlere gittiğini
-// denetler.
+// ve üst düzey kaynak/provenance alanlarının tutarlı olduğunu denetler.
+// Hem ince (slim: kenarlarda yalnızca from/to + üst düzey branchSources/provenance)
+// hem de eski (per-edge sourceUrl/verifiedAt) biçimle uyumludur.
 func (r *Result) checkPrereq(root string) {
 	var g model.PrereqGraph
 	if err := readJSON(filepath.Join(root, "data", "prereq", "graph.json"), &g); err != nil {
 		r.errf("prereq/graph.json okunamadı: %v", err)
 		return
 	}
+	r.checkPrereqGraph(&g)
+}
+
+func (r *Result) checkPrereqGraph(g *model.PrereqGraph) {
 	r.checkPartial("prereq/graph.json", g.Partial, g.FailedBranches)
+	if g.GeneratedAt != "" {
+		if _, err := time.Parse(time.RFC3339, g.GeneratedAt); err != nil {
+			r.errf("prereq/graph.json: generatedAt %q geçerli RFC3339 değil", g.GeneratedAt)
+		}
+	}
+	if g.SchemaVersion > 0 || g.Provenance.Endpoint != "" || g.Provenance.Provider != "" {
+		if g.Provenance.LastSuccessfulAt == "" {
+			r.errf("prereq/graph.json: provenance.lastSuccessfulAt eksik")
+		} else if _, err := time.Parse(time.RFC3339, g.Provenance.LastSuccessfulAt); err != nil {
+			r.errf("prereq/graph.json: provenance.lastSuccessfulAt %q geçerli RFC3339 değil", g.Provenance.LastSuccessfulAt)
+		}
+	}
+	for branch, u := range g.BranchSources {
+		if !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+			r.errf("prereq/graph.json: branchSources[%q] geçersiz URL %q", branch, u)
+		}
+	}
+
 	seen := map[string]bool{}
+	nodeBranch := map[string]string{}
 	for _, n := range g.Nodes {
 		if seen[n.Code] {
 			r.errf("prereq: %q iki kez düğüm olarak var", n.Code)
 		}
 		seen[n.Code] = true
+		br := n.Branch
+		if br == "" {
+			if i := strings.IndexByte(n.Code, ' '); i > 0 {
+				br = n.Code[:i]
+			} else {
+				br = n.Code
+			}
+		}
+		nodeBranch[n.Code] = br
 	}
+	hasBranchSources := len(g.BranchSources) > 0
 	for _, e := range g.Edges {
 		if !seen[e.From] {
 			r.errf("prereq: %q kenarından gelen düğüm grafikte yok (→ %s)", e.From, e.To)
@@ -550,6 +603,9 @@ func (r *Result) checkPrereq(root string) {
 		}
 		if e.From == e.To {
 			r.errf("prereq: %q kendi kendine kenar", e.From)
+		}
+		if hasBranchSources && e.SourceURL == "" && g.BranchSources[nodeBranch[e.To]] == "" {
+			r.errf("prereq: %s → %s kenarı için kaynak URL yok (branchSources[%q] boş)", e.From, e.To, nodeBranch[e.To])
 		}
 	}
 }
@@ -918,6 +974,11 @@ func (r *Result) checkIndex(root string) {
 			if _, err := os.Stat(filepath.Join(root, "data", "calendar", slug, c.YearID+".json")); err != nil {
 				r.errf("index: %s takvimi için ilan edilen tür %q dosyası yok", c.YearID, slug)
 			}
+		}
+	}
+	for _, slug := range ix.Exams {
+		if _, err := os.Stat(filepath.Join(root, "data", "exams", slug+".json")); err != nil {
+			r.errf("index: %s sınav takvimi dosyası yok", slug)
 		}
 	}
 }

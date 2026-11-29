@@ -103,7 +103,7 @@ func run(out string, workers int, rps float64, backfill, skipCourses, skipCalend
 	}
 
 	if !skipCalendar {
-		if err := scrapeCalendar(ctx, f, st); err != nil {
+		if err := scrapeCalendar(ctx, f, st, force); err != nil {
 			return err
 		}
 	}
@@ -161,14 +161,7 @@ const modeTermCheck = "donem-kontrol"
 // publishedTerm, OBS'nin şu an yayınladığı dönemin etiketi (tek istek).
 // Sayfa başlığı esas; GetAktifDonem geçiş dönemlerinde geride kalabiliyor.
 func publishedTerm(ctx context.Context, oc *obs.Client) (string, error) {
-	label, err := oc.PageTerm(ctx)
-	if err != nil || label == "" {
-		label, err = oc.ActiveTerm(ctx, "LS")
-	}
-	if err == nil && label == "" {
-		err = fmt.Errorf("OBS dönem etiketi boş")
-	}
-	return label, err
+	return oc.PublishedTerm(ctx)
 }
 
 // freezeInfo, status.json'daki "freeze" alanı — site donmuş dönemde göreli
@@ -373,10 +366,7 @@ func scrapeCourses(ctx context.Context, f *fetch.Client, st *store.Store, worker
 	// Dönem etiketini sayfa başlığından al (OBS geçiş dönemlerinde GetAktifDonem
 	// bazen eski dönemi raporlarken arama verisi yeni dönemi döndürüyor; sayfa
 	// başlığı her zaman OBS'nin gösterdiği gerçek güncel dönemi taşır).
-	label, err := oc.PageTerm(ctx)
-	if err != nil || label == "" {
-		label, err = oc.ActiveTerm(ctx, "LS")
-	}
+	label, err := oc.PublishedTerm(ctx)
 	if err != nil {
 		return "", "", err
 	}
@@ -442,14 +432,43 @@ var takvimTürleri = []struct {
 	{20, "ikinci-ogretim-lisansustu", "II. Öğretim Lisansüstü"},
 }
 
-func scrapeCalendar(ctx context.Context, f *fetch.Client, st *store.Store) error {
+// calendarComplete, bir akademik yılın birleşik dosyası ile 6 takvim türü
+// dosyasının tamamının diskte mevcut olup olmadığını kontrol eder.
+func calendarComplete(st *store.Store, yearID string) bool {
+	if _, err := os.Stat(st.Path("data", "calendar", yearID+".json")); err != nil {
+		return false
+	}
+	for _, tt := range takvimTürleri {
+		if _, err := os.Stat(st.Path("data", "calendar", tt.slug, yearID+".json")); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// shouldSkipCalendarYear, en yeni 2 akademik yıl dışındaki tarihsel yılların
+// tüm dosyaları zaten diskte mevcutsa yeniden çekilmesini atlar (-force ile
+// zorlanabilir).
+func shouldSkipCalendarYear(st *store.Store, yearID string, rank int, force bool) bool {
+	if force || rank < 2 {
+		return false
+	}
+	return calendarComplete(st, yearID)
+}
+
+func scrapeCalendar(ctx context.Context, f *fetch.Client, st *store.Store, force bool) error {
 	tc := takvim.New(f)
 	years, err := tc.Years(ctx)
 	if err != nil {
 		return err
 	}
-	logf("%d akademik yıl takvimi çekiliyor", len(years))
-	for _, y := range years {
+	sort.SliceStable(years, func(i, j int) bool { return years[i].Label > years[j].Label })
+	logf("%d akademik yıl takvimi kontrol ediliyor", len(years))
+	for i, y := range years {
+		if shouldSkipCalendarYear(st, y.ID, i, force) {
+			logf("  takvim %s: tarihsel arşiv mevcut, atlandı", y.Label)
+			continue
+		}
 		// Birleşik görünüm (geriye uyumlu — mevcut dosya adı).
 		all, err := tc.Fetch(ctx, y, 0)
 		if err != nil {
@@ -624,9 +643,6 @@ func scrapePrereqs(ctx context.Context, f *fetch.Client, st *store.Store, worker
 	}
 	graph := prereq.BuildGraph(rows, names)
 	graph.GeneratedAt = time.Now().UTC().Format(time.RFC3339)
-	for i := range graph.Edges {
-		graph.Edges[i].VerifiedAt = graph.GeneratedAt
-	}
 	graph.SchemaVersion = model.DataSchemaVersion
 	graph.Provenance = model.Provenance{
 		Provider:         "İstanbul Teknik Üniversitesi OBS",
@@ -636,7 +652,7 @@ func scrapePrereqs(ctx context.Context, f *fetch.Client, st *store.Store, worker
 	graph.Partial = len(failed) > 0
 	graph.FailedBranches = failed
 
-	if err := st.WriteJSON(graph, "data", "prereq", "graph.json"); err != nil {
+	if err := st.WriteCompactJSON(graph, "data", "prereq", "graph.json"); err != nil {
 		return err
 	}
 	// Ters indeks (Faz 2.4): detay paneli graph.json'un 1.9 MB'ını yüklemeden
@@ -652,7 +668,7 @@ func runBackfill(ctx context.Context, f *fetch.Client, st *store.Store, currentS
 	// Ders taraması atlandıysa aktif dönemi yine de öğrenmemiz gerekiyor:
 	// aksi halde arşiv sürümü canlı dönemin zengin kaydının üzerine yazar.
 	if currentSlug == "" {
-		label, err := obs.New(f).ActiveTerm(ctx, "LS")
+		label, err := obs.New(f).PublishedTerm(ctx)
 		if err != nil {
 			return fmt.Errorf("aktif dönem belirlenemedi, arşiv canlı veriyi ezebilir: %w", err)
 		}
@@ -807,6 +823,30 @@ func writeIndex(root string, st *store.Store, requestedCurrentSlug string) error
 	}
 	sort.Slice(cals, func(i, j int) bool { return cals[i].Label > cals[j].Label })
 
+	var exams []string
+	examsDir := filepath.Join(root, "data", "exams")
+	if ents, err := os.ReadDir(examsDir); err == nil {
+		for _, e := range ents {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(examsDir, e.Name()))
+			if err != nil {
+				continue
+			}
+			var sched model.ExamSchedule
+			if json.Unmarshal(b, &sched) != nil || len(sched.Exams) == 0 {
+				continue
+			}
+			slug := strings.TrimSuffix(e.Name(), ".json")
+			if sched.Slug != "" && sched.Slug != slug {
+				continue
+			}
+			exams = append(exams, slug)
+		}
+	}
+	sort.Slice(exams, func(i, j int) bool { return sortKey(exams[i]) > sortKey(exams[j]) })
+
 	idx := model.SiteIndex{
 		SchemaVersion: model.DataSchemaVersion,
 		Provenance:    currentMeta.Provenance,
@@ -815,12 +855,13 @@ func writeIndex(root string, st *store.Store, requestedCurrentSlug string) error
 		ScrapedAt:     current.ScrapedAt,
 		Terms:         refs,
 		Calendars:     cals,
+		Exams:         exams,
 		Stats:         currentMeta.Stats,
 	}
 	if err := st.WriteJSON(idx, "data", "index.json"); err != nil {
 		return err
 	}
-	logf("indeks: %d dönem, %d takvim yılı", len(refs), len(cals))
+	logf("indeks: %d dönem, %d takvim yılı, %d sınav takvimi", len(refs), len(cals), len(exams))
 	return nil
 }
 

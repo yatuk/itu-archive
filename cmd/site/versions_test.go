@@ -167,13 +167,20 @@ func TestAssetVersionsRejectMissingImport(t *testing.T) {
 // -assets-only, üretilmiş sayfaların ?v= bağlantılarını şablonun yazacağı
 // biçimde yeniler; haritada olmayan dosyalara dokunmaz.
 func TestPatchHTMLAssetRefsMatchesTemplateOutput(t *testing.T) {
-	versions := map[string]string{"style.css": "aaaaaaaaaaaa", "static-page.js": "bbbbbbbbbbbb", "css/app.css": "cccccccccccc"}
-	in := `<link rel="stylesheet" href="/assets/style.css?v=old">` +
+	versions := map[string]string{
+		"style.css":      "aaaaaaaaaaaa",
+		"css/static.css": "dddddddddddd",
+		"static-page.js": "bbbbbbbbbbbb",
+		"css/app.css":    "cccccccccccc",
+	}
+	in := `<link rel="stylesheet" href="/assets/css/static.css?v=old">` +
+		`<link rel="stylesheet" href="/assets/style.css?v=old">` +
 		`<script src="/assets/static-page.js?v=old" defer></script>` +
 		`<link rel="stylesheet" href="assets/css/app.css">` +
 		`<link rel="preload" href="assets/vendor/fonts/x.woff2" as="font">` +
 		`<script src="/assets/unknown.js?v=keep"></script>`
-	want := `<link rel="stylesheet" href="/assets/style.css?v=aaaaaaaaaaaa">` +
+	want := `<link rel="stylesheet" href="/assets/css/static.css?v=dddddddddddd">` +
+		`<link rel="stylesheet" href="/assets/style.css?v=aaaaaaaaaaaa">` +
 		`<script src="/assets/static-page.js?v=bbbbbbbbbbbb" defer></script>` +
 		`<link rel="stylesheet" href="assets/css/app.css?v=cccccccccccc">` +
 		`<link rel="preload" href="assets/vendor/fonts/x.woff2" as="font">` +

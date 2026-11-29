@@ -70,3 +70,63 @@ func TestReverseIndex(t *testing.T) {
 		t.Error("kenarsız ders ters indekste olmamalı")
 	}
 }
+
+func TestBuildGraphSlimEdgesAndBranchSources(t *testing.T) {
+	rows := []Row{
+		{
+			Targets:   []string{"BLG 201", "BLG 201E"},
+			Name:      "Veri Yapıları",
+			Text:      "BLG 102E MIN. DD",
+			ClassReq:  "2. Sınıf",
+			Required:  []string{"BLG 102E"},
+			SourceURL: "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=38",
+		},
+		{
+			Targets:   []string{"BLG 222E"},
+			Name:      "Mikroişlemciler",
+			Text:      "BLG 201E MIN. DD",
+			Required:  []string{"BLG 201E"},
+			SourceURL: "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=999",
+		},
+	}
+	names := map[string]string{"BLG 102E": "Intr. to Sci & Eng. Comp."}
+	g := BuildGraph(rows, names)
+
+	wantURL := "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=38"
+	if got := g.BranchSources["BLG"]; got != wantURL {
+		t.Fatalf("BranchSources[BLG] = %q, beklenen %q", got, wantURL)
+	}
+	if len(g.Edges) != 3 {
+		t.Fatalf("3 kenar beklenir, %d geldi", len(g.Edges))
+	}
+	for _, e := range g.Edges {
+		if e.Requirement != "" || e.SourceTitle != "" || e.Status != "" || e.VerifiedAt != "" {
+			t.Errorf("kenarda yinelenen alan olmamalı: %+v", e)
+		}
+		if e.To == "BLG 222E" {
+			if e.SourceURL != "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=999" {
+				t.Errorf("farklı kaynak URL kenarda yedek olarak korunmalı: %+v", e)
+			}
+		} else if e.SourceURL != "" {
+			t.Errorf("branş kaynağıyla aynı olan sourceUrl kenarda tekrarlanmamalı: %+v", e)
+		}
+	}
+	// Düğümde ham önşart metni ve sınıf şartı korunur.
+	foundNode := false
+	for _, n := range g.Nodes {
+		if n.Code == "BLG 201E" {
+			foundNode = true
+			if n.Requirement != "BLG 102E MIN. DD" || n.ClassReq != "2. Sınıf" {
+				t.Errorf("düğüm alanları bozuk: %+v", n)
+			}
+		}
+	}
+	if !foundNode {
+		t.Fatal("BLG 201E düğümü bulunamadı")
+	}
+	// ReverseIndex slim kenarlarla birebir çalışır.
+	rev := ReverseIndex(g)
+	if !reflect.DeepEqual(rev["BLG 102E"], []string{"BLG 201", "BLG 201E"}) {
+		t.Errorf("ReverseIndex[BLG 102E] = %v", rev["BLG 102E"])
+	}
+}

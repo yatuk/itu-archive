@@ -115,13 +115,14 @@ type PrereqEdge struct {
 
 // PrereqGraph, docs/data/prereq/graph.json içeriği.
 type PrereqGraph struct {
-	SchemaVersion  int          `json:"schemaVersion,omitempty"`
-	Provenance     Provenance   `json:"provenance,omitempty"`
-	GeneratedAt    string       `json:"generatedAt"`
-	Nodes          []PrereqNode `json:"nodes"`
-	Edges          []PrereqEdge `json:"edges"`
-	Partial        bool         `json:"partial,omitempty"`
-	FailedBranches []string     `json:"failedBranches,omitempty"`
+	SchemaVersion  int               `json:"schemaVersion,omitempty"`
+	Provenance     Provenance        `json:"provenance,omitempty"`
+	GeneratedAt    string            `json:"generatedAt"`
+	BranchSources  map[string]string `json:"branchSources,omitempty"`
+	Nodes          []PrereqNode      `json:"nodes"`
+	Edges          []PrereqEdge      `json:"edges"`
+	Partial        bool              `json:"partial,omitempty"`
+	FailedBranches []string          `json:"failedBranches,omitempty"`
 }
 
 // CalendarEvent, akademik takvimdeki tek bir satır.
@@ -160,6 +161,7 @@ type SiteIndex struct {
 	ScrapedAt     string     `json:"scrapedAt"`
 	Terms         []TermRef  `json:"terms"`
 	Calendars     []CalRef   `json:"calendars"`
+	Exams         []string   `json:"exams,omitempty"`
 	Stats         SiteStats  `json:"stats"`
 }
 

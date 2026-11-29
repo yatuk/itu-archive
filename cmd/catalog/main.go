@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -261,27 +262,15 @@ func runEquivalents(out string, workers int, rps float64, limit int) error {
 	}
 
 	// Her grup için denklik çek ve o gruptaki kodlara ekle.
-	updated := 0
 	byCode := map[string]*catalog.Entry{}
 	for _, m := range byBranch {
 		for k, e := range m {
 			byCode[k] = e
 		}
 	}
-	for i, g := range groups {
-		eqs, eerr := cc.Equivalents(ctx, g.Branch, g.DersNo)
-		if eerr != nil || len(eqs) == 0 {
-			continue
-		}
-		for _, code := range g.Codes {
-			if e, ok := byCode[code]; ok {
-				e.Equivalents = eqs
-				updated++
-			}
-		}
-		if i%250 == 0 {
-			logf("denklik: %d/%d grup", i, len(groups))
-		}
+	updated, err := applyEquivalents(ctx, groups, byCode, workers, cc.Equivalents, logf)
+	if err != nil {
+		return err
 	}
 	logf("denklik güncellenen kayıt: %d", updated)
 
@@ -305,4 +294,68 @@ func runEquivalents(out string, workers int, rps float64, limit int) error {
 	}
 	logf("denklik yazılan branş dosyası: %d", written)
 	return nil
+}
+
+// applyEquivalents, grupların denklik sorgularını sınırlı worker havuzuyla
+// eşzamanlı çalıştırır; paylaşılan kayıt/sayaç güncellemeleri kilit altında
+// tutulur ve bağlam iptal edildiğinde yarıda kesilir.
+func applyEquivalents(
+	ctx context.Context,
+	groups []catalog.Group,
+	byCode map[string]*catalog.Entry,
+	workers int,
+	fetchFn func(context.Context, string, string) ([]string, error),
+	logFn func(string, ...any),
+) (int, error) {
+	if workers < 1 {
+		workers = 1
+	}
+	jobs := make(chan catalog.Group)
+	var (
+		mu      sync.Mutex
+		wg      sync.WaitGroup
+		updated int
+		done    int
+	)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for g := range jobs {
+				if ctx.Err() != nil {
+					return
+				}
+				eqs, err := fetchFn(ctx, g.Branch, g.DersNo)
+				mu.Lock()
+				done++
+				if logFn != nil && done%250 == 0 {
+					logFn("denklik: %d/%d grup", done, len(groups))
+				}
+				if err == nil && len(eqs) > 0 {
+					for _, code := range g.Codes {
+						if e, ok := byCode[code]; ok {
+							e.Equivalents = eqs
+							updated++
+						}
+					}
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	go func() {
+		defer close(jobs)
+		for _, g := range groups {
+			select {
+			case jobs <- g:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+	wg.Wait()
+	if err := ctx.Err(); err != nil {
+		return updated, err
+	}
+	return updated, nil
 }

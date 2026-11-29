@@ -46,14 +46,39 @@ func TestSplitCSSKeepsOrderAndWrapsMedia(t *testing.T) {
 		`[data-theme=sade] #view-program .x{margin:0}` +
 		`@media (max-width:600px){.p-c{top:0}}` +
 		`.p-d{content:"}"}`
+	wantStatic := `@font-face{font-family:x;src:url("../a;b{.woff2"),url(../vendor/f.woff2)}` +
+		`:root{--a:1}` +
+		`.tabs{color:blue}` +
+		`.p-danger{color:red}` +
+		`.x:not(.p-a){color:green}` +
+		`::-webkit-scrollbar,.p-e::-webkit-scrollbar{width:0}` +
+		`.seo-hero{padding:0}` +
+		`@media (max-width:600px){.tabs{top:1px}.seo-x{top:2px}}` +
+		`@keyframes k{0%{opacity:0}to{opacity:1}}`
 	if files["app"] != wantCore {
 		t.Fatalf("çekirdek:\n got %s\nwant %s", files["app"], wantCore)
+	}
+	if files["static"] != wantStatic {
+		t.Fatalf("statik:\n got %s\nwant %s", files["static"], wantStatic)
 	}
 	if files["program"] != wantProgram {
 		t.Fatalf("program:\n got %s\nwant %s", files["program"], wantProgram)
 	}
 	if _, ok := files["pages"]; ok {
 		t.Fatal("yalnız statik sayfa kovası uygulama dosyası üretmemeli")
+	}
+
+	// SPA sekme kuralındaki değişiklik static.css'i değiştirmemeli.
+	edited := strings.Replace(in, ".p-a{color:red}", ".p-a{color:purple}", 1)
+	files2, err := splitCSS(edited, buckets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files2["static"] != files["static"] {
+		t.Fatalf("SPA sekme değişikliği static.css'i değiştirdi:\n got %s\nwant %s", files2["static"], files["static"])
+	}
+	if files2["program"] == files["program"] {
+		t.Fatal("SPA sekme değişikliği program.css'e yansımadı")
 	}
 }
 
@@ -86,6 +111,9 @@ func TestSplitCSSRoundTripsRealStylesheet(t *testing.T) {
 	t.Logf("style.css %d bayt; uygulama parçaları (%s) toplamı %d bayt", len(full), strings.Join(names, ","), total)
 	if len(parts["app"]) >= len(full) {
 		t.Fatal("çekirdek CSS küçülmedi")
+	}
+	if len(parts["static"]) >= len(full) || len(parts["static"]) <= len(parts["app"]) {
+		t.Fatalf("static.css boyutu beklenmeyen aralıkta: static=%d app=%d full=%d", len(parts["static"]), len(parts["app"]), len(full))
 	}
 }
 

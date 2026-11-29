@@ -18,10 +18,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
+	"sync"
 	"time"
 )
 
@@ -43,29 +43,32 @@ func contentHash(html []byte) string {
 	return hex.EncodeToString(h.Sum(nil))[:16]
 }
 
-// renderPage, şablonu çalıştırır, içerik özetini kaydeder ve çıktıyı yazar.
-func (b *Builder) renderPage(w io.Writer, _ string, d pageData) error {
+// renderPage, şablonu çalıştırır, içerik özetini kaydeder ve çıktıyı yalnız
+// içerik değiştiyse diske yazar.
+func (b *Builder) renderPage(path string, d pageData) error {
 	d.FullTitle = fullTitle(d.Title, b.l.SiteTitle)
 	d.Path = canonicalPath(d.Canonical)
-	d.StyleV = b.assetVersion("style.css")
-	d.StaticJSV = b.assetVersion("static-page.js")
+	d.StyleURL = b.assetURL("css/static.css")
+	d.StaticJSURL = b.assetURL("static-page.js")
 	var buf bytes.Buffer
 	if err := pageTmpl.Execute(&buf, d); err != nil {
 		return err
 	}
+	b.pageHashesMu.Lock()
 	if b.pageHashes != nil {
 		b.pageHashes[d.Canonical] = contentHash(buf.Bytes())
 	}
-	_, err := w.Write(buf.Bytes())
-	return err
+	b.pageHashesMu.Unlock()
+	return writeFileIfChanged(path, buf.Bytes())
 }
 
-// loadPreviousPageState, eski ders/hoca sayfaları silinmeden önce içerik
-// özetlerini ve eski sitemap lastmod değerlerini okur.
+// loadPreviousPageState, eski ders/hoca sayfalarının içerik özetlerini ve
+// eski sitemap lastmod değerlerini okur (eşzamanlı dosya G/Ç).
 func (b *Builder) loadPreviousPageState() {
 	b.pageHashes = map[string]string{}
 	b.prevHashes = map[string]string{}
 	b.prevLastmod = map[string]string{}
+	var paths []string
 	for _, dir := range []string{"ders", "hoca"} {
 		entries, err := os.ReadDir(filepath.Join(b.outRoot, dir))
 		if err != nil {
@@ -75,15 +78,24 @@ func (b *Builder) loadPreviousPageState() {
 			if !e.IsDir() {
 				continue
 			}
-			raw, err := os.ReadFile(filepath.Join(b.outRoot, dir, e.Name(), "index.html"))
-			if err != nil {
-				continue
-			}
-			if m := hashCanonicalRe.FindSubmatch(raw); m != nil {
-				b.prevHashes[string(m[1])] = contentHash(raw)
-			}
+			paths = append(paths, filepath.Join(b.outRoot, dir, e.Name(), "index.html"))
 		}
 	}
+	var mu sync.Mutex
+	_ = runParallel(paths, func(p string) error {
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			return nil
+		}
+		if m := hashCanonicalRe.FindSubmatch(raw); m != nil {
+			key := string(m[1])
+			sum := contentHash(raw)
+			mu.Lock()
+			b.prevHashes[key] = sum
+			mu.Unlock()
+		}
+		return nil
+	})
 	for _, name := range []string{"courses.xml", "instructors.xml"} {
 		raw, err := os.ReadFile(filepath.Join(b.root, "sitemaps", name))
 		if err != nil {
@@ -105,7 +117,9 @@ func buildDate() string {
 // pageLastmod, bir ders/hoca sayfasının sitemap tarihini verir; fallback
 // önceki sürümü olmayan sayfanın veri tarihidir.
 func (b *Builder) pageLastmod(canonical, fallback string) string {
+	b.pageHashesMu.Lock()
 	cur, ok := b.pageHashes[canonical]
+	b.pageHashesMu.Unlock()
 	if !ok {
 		return fallback
 	}

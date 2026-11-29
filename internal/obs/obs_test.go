@@ -1,8 +1,14 @@
 package obs
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
+
+	"itu-scraper/internal/fetch"
 )
 
 func TestParseTable(t *testing.T) {
@@ -73,5 +79,95 @@ func TestParseTableSkipsEmptyCRN(t *testing.T) {
 	}
 	if len(secs) != 0 {
 		t.Fatalf("boş CRN'li satır atlanmalı: %d şube", len(secs))
+	}
+}
+
+func useOBSBase(t *testing.T, url string) {
+	t.Helper()
+	prev := base
+	base = url
+	t.Cleanup(func() { base = prev })
+}
+
+func TestPublishedTermPrefersPageTerm(t *testing.T) {
+	activeCalled := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/GetAktifDonemByProgramSeviye") {
+			activeCalled = true
+			_, _ = w.Write([]byte(`{"aktifDonem":"2025-2026 Yaz Dönemi"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><h1 id="baslik1">2026-2027 Güz Dönemi Ders Programları</h1></body></html>`))
+	}))
+	defer srv.Close()
+	useOBSBase(t, srv.URL)
+
+	c := New(fetch.New(100, 10))
+	got, err := c.PublishedTerm(context.Background())
+	if err != nil {
+		t.Fatalf("PublishedTerm hata: %v", err)
+	}
+	if got != "2026-2027 Güz Dönemi" {
+		t.Errorf("PublishedTerm = %q, beklenen %q", got, "2026-2027 Güz Dönemi")
+	}
+	if activeCalled {
+		t.Error("PageTerm başarılıyken ActiveTerm çağrılmamalı")
+	}
+}
+
+func TestPublishedTermFallsBackToActiveTerm(t *testing.T) {
+	cases := []struct {
+		name     string
+		pageBody string
+		pageCode int
+	}{
+		{"baslik yok", `<html><body><h1>Başka</h1></body></html>`, http.StatusOK},
+		{"baslik bos", `<html><body><h1 id="baslik1">Ders Programları</h1></body></html>`, http.StatusOK},
+		{"sayfa 404", `not found`, http.StatusNotFound},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var gotLevel string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if strings.HasSuffix(r.URL.Path, "/GetAktifDonemByProgramSeviye") {
+					gotLevel = r.URL.Query().Get("programSeviyeTipiAnahtari")
+					_, _ = w.Write([]byte(`{"aktifDonem":"2026-2027 Bahar Dönemi"}`))
+					return
+				}
+				w.WriteHeader(tc.pageCode)
+				_, _ = w.Write([]byte(tc.pageBody))
+			}))
+			defer srv.Close()
+			useOBSBase(t, srv.URL)
+
+			c := New(fetch.New(100, 10))
+			got, err := c.PublishedTerm(context.Background())
+			if err != nil {
+				t.Fatalf("PublishedTerm fallback hata: %v", err)
+			}
+			if got != "2026-2027 Bahar Dönemi" {
+				t.Errorf("PublishedTerm = %q, beklenen %q", got, "2026-2027 Bahar Dönemi")
+			}
+			if gotLevel != "LS" {
+				t.Errorf("fallback seviyesi = %q, beklenen LS", gotLevel)
+			}
+		})
+	}
+}
+
+func TestPublishedTermErrorsWhenEmpty(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/GetAktifDonemByProgramSeviye") {
+			_, _ = w.Write([]byte(`{"aktifDonem":""}`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><h1 id="baslik1">Ders Programları</h1></body></html>`))
+	}))
+	defer srv.Close()
+	useOBSBase(t, srv.URL)
+
+	c := New(fetch.New(100, 10))
+	if got, err := c.PublishedTerm(context.Background()); err == nil {
+		t.Fatalf("boş dönem hata vermeli, %q döndü", got)
 	}
 }

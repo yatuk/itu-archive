@@ -68,8 +68,9 @@ export default {
     }
 
     const body = JSON.stringify({ visits30d, updatedAt: until.toISOString() });
+    const cacheControl = visits30d != null ? 'public, max-age=3600' : 'public, max-age=60';
     const res = new Response(body, {
-      headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+      headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cacheControl },
     });
     if (visits30d != null) ctx.waitUntil(cache.put(cacheKey, res.clone()));
     return res;

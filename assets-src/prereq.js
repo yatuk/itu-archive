@@ -554,8 +554,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       const dep = (this.byFrom.get(code) || []).slice()
         .sort((a, b) => laneOf(a) - laneOf(b) || a.localeCompare(b));
       const allDependents = n.nocode ? 0 : new Set((reqByCode?.edges || []).filter((e) => e.from === code).map((e) => e.to)).size;
-      const sources = this.edges.filter((e) => e.to.code === code && e.sourceUrl);
-      const source = sources[0] || (reqByCode?.edges || []).find((e) => e.to === code && e.sourceUrl);
+      const source = edgeSource(code, this.edges);
       const fmtNum = (v) => trNum(v ?? 0);
 
       const facts = [];
@@ -1106,6 +1105,28 @@ import { planEquivalents } from './core/prereq-equiv.js';
   let seenGradesProgram = '';
   let programs = null;
   let reqByCode = null;
+  const branchOfCode = (code) => String(code || '').trim().split(/\s+/)[0] || '';
+  // Slim graph.json kenarları yalnızca { from, to } taşır; kaynak/tarih/ifade
+  // kenarda yoksa hedef düğüm, graph.branchSources ve graph.generatedAt'ten düşer.
+  function edgeSource(code, localEdges) {
+    const localWithUrl = (localEdges || []).find((e) => (e.to?.code || e.to) === code && e.sourceUrl);
+    const rawWithUrl = localWithUrl || (reqByCode?.edges || []).find((e) => e.to === code && e.sourceUrl);
+    const anyEdge = rawWithUrl
+      || (localEdges || []).find((e) => (e.to?.code || e.to) === code)
+      || (reqByCode?.edges || []).find((e) => e.to === code);
+    const targetNode = reqByCode?.nodes?.get(code);
+    if (!anyEdge && !targetNode?.requirement) return null;
+    const branch = targetNode?.branch || branchOfCode(code);
+    const sourceUrl = rawWithUrl?.sourceUrl || reqByCode?.branchSources?.[branch] || '';
+    if (!sourceUrl) return null;
+    return {
+      requirement: anyEdge?.requirement || targetNode?.requirement || '',
+      sourceUrl,
+      sourceTitle: anyEdge?.sourceTitle || 'İTÜ OBS önşart kaydı',
+      status: anyEdge?.status || 'verified',
+      verifiedAt: anyEdge?.verifiedAt || reqByCode?.generatedAt || '',
+    };
+  }
   // Seviye filtresi: varsayılan yalnızca lisans. Kullanıcı değiştirirse bu
   // Set üzerinden seçici yeniden kurulur.
   let activeLevels = new Set(['LS']);
@@ -1163,7 +1184,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
   async function ensureData(root) {
     if (!graph) graph = new PlanGraph(root);
     if (!programs) {
-      programs = await fetch('data/curriculum/index.json').then((r) => r.json());
+      programs = [...(await getJSON('data/curriculum/index.json'))];
       programs.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
     }
     return { graph, programs };
@@ -1366,12 +1387,19 @@ import { planEquivalents } from './core/prereq-equiv.js';
     statusEl.textContent = I18N.t('pgLoadingCurriculum');
     statusEl.classList.add('busy');
     const [latest, g] = await Promise.all([
-      fetch(`data/curriculum/${code}.json`).then((r) => r.json()),
-      reqByCode ? Promise.resolve(null) : fetch('data/prereq/graph.json').then((r) => r.json()),
+      getJSON(`data/curriculum/${code}.json`),
+      reqByCode ? Promise.resolve(null) : getJSON('data/prereq/graph.json'),
     ]);
     const plan = await chosenVersionPlan(code, latest);
     if (g) {
-      reqByCode = { edges: g.edges, req: new Map(g.nodes.filter((n) => n.requirement).map((n) => [n.code, n.requirement])) };
+      const nodes = new Map((g.nodes || []).map((n) => [n.code, n]));
+      reqByCode = {
+        edges: g.edges || [],
+        req: new Map((g.nodes || []).filter((n) => n.requirement).map((n) => [n.code, n.requirement])),
+        nodes,
+        branchSources: g.branchSources || {},
+        generatedAt: g.generatedAt || '',
+      };
     }
 
     const seq = ++selectSeq;
@@ -1420,9 +1448,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
     shownVersion = { program: code, planId: 0 };
     if (!v) return latest;
     try {
-      const r = await fetch(versionFile(code, v));
-      if (!r.ok) throw new Error(String(r.status));
-      const plan = await r.json();
+      const plan = await getJSON(versionFile(code, v));
       shownVersion = { program: code, planId: v.planId };
       return plan;
     } catch {
@@ -1480,7 +1506,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       const before = (currentGraph.byTo.get(code) || []);
       const after = (currentGraph.byFrom.get(code) || []);
       const logic = n.requirement ? (/veya/i.test(n.requirement) ? txt('VEYA · biri yeterli', 'OR · any one is enough') : txt('VE · hepsi gerekli', 'AND · all are required')) : '';
-      const source = (currentGraph.edges || []).find((edge) => edge.to.code === code && edge.sourceUrl);
+      const source = edgeSource(code, currentGraph.edges);
       box.innerHTML = `<div class="pg-mobile-explorer-head"><button type="button" class="pg-mobile-back">← ${txt('Dönemler', 'Terms')}</button><button type="button" class="pg-mobile-detail" data-detail-code="${esc(code)}">${txt('Ders detayı', 'Course details')}</button></div>
         <div class="pg-mobile-flow">
           <section><h3>${txt('Önce alınması gerekenler', 'Required before')}</h3>${logic ? `<p class="pg-mobile-logic">${esc(logic)}</p>` : ''}${before.length ? before.map((c) => courseButton(c, txt('önşart', 'prerequisite'))).join('') : `<p class="pg-mobile-empty">${txt('Kayıtlı önşart yok.', 'No recorded prerequisite.')}</p>`}</section>

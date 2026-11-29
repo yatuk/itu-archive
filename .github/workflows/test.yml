@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-go@v5
         with:
@@ -35,7 +37,7 @@ jobs:
         run: go test ./...
 
       - name: Frontend saf fonksiyon testleri
-        run: node --test docs/assets/core/core.test.js
+        run: node --test test/unit/core.test.js
 
       - name: Dersler tablosu (React) bağımlılıkları
         working-directory: react-widgets/dersler-table
@@ -61,6 +63,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-node@v4
         with:
@@ -91,6 +95,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-node@v4
         with:

@@ -116,26 +116,33 @@ function revision() {
   return encodeURIComponent(state.index.scrapedAt || state.index.currentSlug);
 }
 
+function hasExamFile(slug) {
+  const list = state.index?.exams;
+  return !Array.isArray(list) || list.includes(slug);
+}
+
 async function loadExams() {
   setStatus($('#eresultline'), I18N.t('statLoading'), { busy: true });
   const slug = state.index.currentSlug;
   let current = null;
   let loadError = null;
-  try {
-    // Silinen bir önceki dönem dosyası CDN'de günlerce 200 dönebilir. Her veri
-    // taramasında değişen sorgu, eski cache anahtarını kullanmamamızı sağlar.
-    const [sched, termRows] = await Promise.all([
-      getJSON(`data/exams/${slug}.json?v=${revision()}`),
-      getJSON(`data/terms/${slug}/search.json`),
-    ]);
-    // OBS'nin sınav servisi dönem parametresi kabul etmiyor ve yeni takvim
-    // açıklanana kadar geçen dönemin sınavlarını döndürebiliyor. Dosya yanlış
-    // dönem adıyla cache'lenmiş olsa bile CRN örtüşmesi bunu yakalar.
-    if (examScheduleMatchesTerm(sched, termRows, slug)) current = sched;
-  } catch (e) {
-    // Aktif dönemin takvimi henüz yoksa 404 olağan bir boş durumdur. Gerçek ağ
-    // ve veri hataları ise tanı koyabilmek için görünür kalır.
-    if (!/HTTP 404\b/.test(String(e.message || e))) loadError = e;
+  if (hasExamFile(slug)) {
+    try {
+      // Silinen bir önceki dönem dosyası CDN'de günlerce 200 dönebilir. Her veri
+      // taramasında değişen sorgu, eski cache anahtarını kullanmamamızı sağlar.
+      const [sched, termRows] = await Promise.all([
+        getJSON(`data/exams/${slug}.json?v=${revision()}`),
+        getJSON(`data/terms/${slug}/search.json`),
+      ]);
+      // OBS'nin sınav servisi dönem parametresi kabul etmiyor ve yeni takvim
+      // açıklanana kadar geçen dönemin sınavlarını döndürebiliyor. Dosya yanlış
+      // dönem adıyla cache'lenmiş olsa bile CRN örtüşmesi bunu yakalar.
+      if (examScheduleMatchesTerm(sched, termRows, slug)) current = sched;
+    } catch (e) {
+      // Aktif dönemin takvimi henüz yoksa 404 olağan bir boş durumdur. Gerçek ağ
+      // ve veri hataları ise tanı koyabilmek için görünür kalır.
+      if (!/HTTP 404\b/.test(String(e.message || e))) loadError = e;
+    }
   }
 
   if (current) {
@@ -162,7 +169,7 @@ async function loadExams() {
 // Aktif dönemden önceki dönemlerin sınav dosyalarını sırayla dener (en fazla
 // üç dönem). Dosya adı/slug ve tarih aralığı tutmayan dosya kabul edilmez.
 async function findLastPublished(currentSlug) {
-  const terms = (state.index.terms || []).filter((t) => !t.missing && t.slug !== currentSlug);
+  const terms = (state.index.terms || []).filter((t) => !t.missing && t.slug !== currentSlug && hasExamFile(t.slug));
   for (const t of terms.slice(0, 3)) {
     try {
       const sched = await getJSON(`data/exams/${t.slug}.json?v=${revision()}`);

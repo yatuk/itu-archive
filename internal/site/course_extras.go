@@ -61,6 +61,7 @@ type catalogEntry struct {
 type prereqInfo struct {
 	Requirement string
 	ClassReq    string
+	SourceURL   string
 }
 
 // currRef, bir dersin bir programın müfredatındaki yeri.
@@ -116,22 +117,65 @@ func (b *Builder) loadCourseExtras() error {
 		return fmt.Errorf("catalog okunamadı: %w", err)
 	}
 
-	// Önşart grafiği ve ters liste.
+	// Önşart grafiği ve ters liste. Hem eski kenar biçimi (requirement/classReq/
+	// sourceUrl kenarda) hem ince kenar biçimi (kenarda yalnız from/to; koşul
+	// düğümde, kaynak URL graph.branchSources[branch] haritasında) desteklenir.
 	var graph struct {
 		Nodes []struct {
 			Code        string `json:"code"`
+			Branch      string `json:"branch"`
 			Requirement string `json:"requirement"`
 			ClassReq    string `json:"classReq"`
 		} `json:"nodes"`
+		Edges []struct {
+			From        string `json:"from"`
+			To          string `json:"to"`
+			Requirement string `json:"requirement"`
+			ClassReq    string `json:"classReq"`
+			SourceURL   string `json:"sourceUrl"`
+		} `json:"edges"`
+		BranchSources map[string]string `json:"branchSources"`
 	}
 	if err := readJSONOptional(filepath.Join(b.root, "data", "prereq", "graph.json"), &graph); err != nil {
 		return err
+	}
+	branchSource := func(code, branch string) string {
+		branch = strings.TrimSpace(branch)
+		if branch == "" {
+			if br, _, _, ok := splitCourseCode(code); ok {
+				branch = br
+			}
+		}
+		return strings.TrimSpace(graph.BranchSources[branch])
 	}
 	for _, n := range graph.Nodes {
 		if n.Code == "" {
 			continue
 		}
-		ex.prereq[n.Code] = prereqInfo{Requirement: strings.TrimSpace(n.Requirement), ClassReq: strings.TrimSpace(n.ClassReq)}
+		ex.prereq[n.Code] = prereqInfo{
+			Requirement: strings.TrimSpace(n.Requirement),
+			ClassReq:    strings.TrimSpace(n.ClassReq),
+			SourceURL:   branchSource(n.Code, n.Branch),
+		}
+	}
+	for _, e := range graph.Edges {
+		if e.To == "" {
+			continue
+		}
+		p := ex.prereq[e.To]
+		if p.Requirement == "" {
+			p.Requirement = strings.TrimSpace(e.Requirement)
+		}
+		if p.ClassReq == "" {
+			p.ClassReq = strings.TrimSpace(e.ClassReq)
+		}
+		if p.SourceURL == "" {
+			p.SourceURL = strings.TrimSpace(e.SourceURL)
+		}
+		if p.SourceURL == "" {
+			p.SourceURL = branchSource(e.To, "")
+		}
+		ex.prereq[e.To] = p
 	}
 	var rev map[string]json.RawMessage
 	if err := readJSONOptional(filepath.Join(b.root, "data", "prereq", "reverse.json"), &rev); err != nil {

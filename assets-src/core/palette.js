@@ -344,6 +344,14 @@ function run(i) {
   else openCourseDetail(it.row[1], { term: slug, crn: it.row[0], source: 'dersler' });
 }
 
+function onDocKey(e) {
+  if (e.key === 'Escape' && isPaletteOpen()) {
+    e.preventDefault();
+    e.stopPropagation();
+    closePalette();
+  }
+}
+
 export function isPaletteOpen() {
   return Boolean(host && !host.hidden);
 }
@@ -355,6 +363,7 @@ export function openPalette({ showView } = {}) {
   const ae = document.activeElement;
   returnTo = ae && ae !== document.body ? ae : null;
   host.hidden = false;
+  document.addEventListener('keydown', onDocKey, true);
   hadModal = document.body.classList.contains('modal-open');
   document.body.classList.add('modal-open');
   input.value = '';
@@ -375,6 +384,7 @@ export function closePalette({ restore = true } = {}) {
   if (!isPaletteOpen()) return;
   seq++;
   host.hidden = true;
+  document.removeEventListener('keydown', onDocKey, true);
   // Palet açılmadan önce başka bir modal (detay çekmecesi vb.) kaydırmayı
   // kilitlemişse kilit onundur.
   if (!hadModal) document.body.classList.remove('modal-open');

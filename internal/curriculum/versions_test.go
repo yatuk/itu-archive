@@ -196,3 +196,46 @@ func TestPlanLatestOnlyByDefault(t *testing.T) {
 		}
 	}
 }
+
+func TestPlanSkipsArchivedOlderVersions(t *testing.T) {
+	srv, hits := fixtureServer(t)
+	useBase(t, srv.URL)
+	c := New(fetch.New(1000, 4))
+	c.AllVersions = true
+	c.MinVersionYear = 2015
+	// Hem 200 (eski) hem 300 (güncel) için true dönsün — güncel sürüm (300) yine de çekilmeli,
+	// eski arşivlenmiş sürüm (200) atlanmalı ama Plan.Versions listesinde kalmalı.
+	c.SkipArchived = func(programCode string, planID int) bool {
+		return programCode == "ORN_LS" && (planID == 200 || planID == 300)
+	}
+	p := Program{Code: "ORN_LS", Name: "Örnek Mühendislik", Faculty: "Örnek Fakülte", Level: "LS"}
+
+	plan, err := c.Plan(context.Background(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.PlanID != 300 {
+		t.Fatalf("güncel plan 300 beklenir, %d", plan.PlanID)
+	}
+	if len(plan.Older) != 0 {
+		t.Fatalf("arşivlenmiş eski sürüm yeniden çekilmemeliydi: Older=%d", len(plan.Older))
+	}
+	if len(plan.Versions) != 2 || plan.Versions[0].PlanID != 200 || plan.Versions[1].PlanID != 300 || !plan.Versions[1].Latest {
+		t.Fatalf("atlanan arşiv sürümü Plan.Versions içinde korunmalı: %+v", plan.Versions)
+	}
+	sawLatest := false
+	for _, h := range hits() {
+		if strings.HasSuffix(h, "/DersPlanDetay/200") {
+			t.Error("arşivlenmiş eski sürüm 200 için HTTP isteği atılmamalıydı")
+		}
+		if strings.HasSuffix(h, "/DersPlanDetay/100") {
+			t.Error("aralık dışı sürüm 100 için HTTP isteği atılmamalıydı")
+		}
+		if strings.HasSuffix(h, "/DersPlanDetay/300") {
+			sawLatest = true
+		}
+	}
+	if !sawLatest {
+		t.Error("güncel sürüm 300 her zaman çekilmeli")
+	}
+}

@@ -52,6 +52,18 @@ func (s *Store) WriteJSON(v any, parts ...string) error {
 	})
 }
 
+// WriteCompactJSON, girintisiz (kompakt) atomik JSON yazar. Büyük ve
+// makinece tüketilen dosyalar (prereq/graph.json, search.json) için boyutu
+// önemli ölçüde küçültür.
+func (s *Store) WriteCompactJSON(v any, parts ...string) error {
+	p := s.path(parts...)
+	return atomicWrite(p, func(f *os.File) error {
+		enc := json.NewEncoder(f)
+		enc.SetEscapeHTML(false)
+		return enc.Encode(v)
+	})
+}
+
 // atomicWrite, hedefi ancak içerik bütünüyle yazılıp diske aktarıldıktan sonra
 // değiştirir. Scraper iptal edilir veya encoder hata verirse önceki geçerli dosya
 // yerinde kalır; yarım JSON/CSV hiçbir zaman yayın ağacında görünmez.
@@ -271,7 +283,7 @@ func (s *Store) writeSearchIndex(slug string, sections []model.Section) error {
 			strings.Join(where, " | "),
 		})
 	}
-	return s.WriteJSON(idx, "data", "terms", slug, "search.json")
+	return s.WriteCompactJSON(idx, "data", "terms", slug, "search.json")
 }
 
 func (s *Store) writeCSV(slug string, sections []model.Section) error {

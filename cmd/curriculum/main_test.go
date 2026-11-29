@@ -74,3 +74,42 @@ func TestArchiveAndVersionIndex(t *testing.T) {
 		t.Errorf("eski sürüm satırı: %+v", vs[1])
 	}
 }
+
+func TestLoadArchivedVersions(t *testing.T) {
+	dir := t.TempDir()
+	// Normal arşiv dosyaları
+	if err := os.WriteFile(filepath.Join(dir, "ORN_LS-200.json"), []byte(`{"planId":200}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "BLG_HBY_YL-1540.json"), []byte(`{"planId":1540}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Yok sayılacaklar: index.json, boş dosya, alt dizin, json olmayan dosya
+	if err := os.WriteFile(filepath.Join(dir, "index.json"), []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "EMPTY_LS-10.json"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("hi"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "subdir.json"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	got := loadArchivedVersions(dir)
+	if len(got) != 2 {
+		t.Fatalf("2 arşiv sürümü beklenir, %d geldi: %v", len(got), got)
+	}
+	if !got["ORN_LS-200"] || !got["BLG_HBY_YL-1540"] {
+		t.Errorf("beklenen anahtarlar eksik: %v", got)
+	}
+	if got["index"] || got["EMPTY_LS-10"] || got["subdir"] {
+		t.Errorf("hariç tutulması gereken kayıtlar dahil edilmiş: %v", got)
+	}
+	// Dizin yoksa boş harita döner (hata vermez).
+	if empty := loadArchivedVersions(filepath.Join(dir, "yok")); len(empty) != 0 {
+		t.Errorf("olmayan dizin boş dönmeli: %v", empty)
+	}
+}

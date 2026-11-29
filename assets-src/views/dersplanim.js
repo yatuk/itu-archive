@@ -128,6 +128,15 @@ export async function onShow() {
     inited = true;
   }
   if (!progIndex.length) {
+    // Veri gelmeden sessiz boş <main> görünmesin: seçiciler ve durum satırı yükleniyor gösterir.
+    if ($('#dp-empty')) $('#dp-empty').hidden = true;
+    const loadingOpt = `<option value="">${esc(I18N.t('statLoading'))}</option>`;
+    if ($('#dp-fac') && !$('#dp-fac').options.length) $('#dp-fac').innerHTML = loadingOpt;
+    if ($('#dp-prog') && !$('#dp-prog').options.length) $('#dp-prog').innerHTML = loadingOpt;
+    setDPResult(I18N.t('statLoading'), { busy: true });
+    if ($('#dp-semesters') && !$('#dp-semesters').children.length) {
+      $('#dp-semesters').innerHTML = `<p class="empty dp-loading" role="status">${esc(I18N.t('statLoading'))}</p>`;
+    }
     progIndex = (await getJSON('data/curriculum/index.json').catch(() => []));
   }
   const levelSel = $('#dp-level');
@@ -366,10 +375,16 @@ async function selectProgram(code) {
     ? String(savedTarget) : '3.00';
   catalogMap.clear();
   setDPResult(I18N.t('statLoading'), { busy: true });
+  if ($('#dp-semesters')) {
+    $('#dp-semesters').innerHTML = `<p class="empty dp-loading" role="status">${esc(I18N.t('statLoading'))}</p>`;
+  }
   try {
     latestPlan = await loadPlanFile(`data/curriculum/${code}.json`);
   } catch {
     setDPResult(`${I18N.t('planCurriculumLoadFailed')} (${esc(code)})`, { error: true });
+    if ($('#dp-semesters')) {
+      $('#dp-semesters').innerHTML = `<p class="empty error">${esc(I18N.t('planCurriculumLoadFailed'))} (${esc(code)})</p>`;
+    }
     plan = null;
     latestPlan = null;
     renderVersionOptions();
@@ -1096,7 +1111,7 @@ function courseRow(c, st, slotKey) {
   const credit = document.createElement('span');
   credit.className = 'dp-credit';
   const cr = Number(c.credits) || 0;
-  credit.textContent = `${cr ? `${creditBadge(c)} ${I18N.t('planCreditAbbr')}` : I18N.t('dpNoCredit')} · ${trNum(c.ects ?? 0)}`;
+  credit.textContent = `${cr ? `${creditBadge(c)} ${I18N.t('planCreditAbbr')}` : I18N.t('dpNoCredit')} · ${trNum(c.ects ?? 0)} ${I18N.t('planEctsAbbr')}`;
   credit.title = `${trNum(c.credits ?? 0)} ${I18N.t('planCreditUnit')} · ${trNum(c.ects ?? 0)} ${I18N.t('planEctsAbbr')}`;
   row.appendChild(credit);
 

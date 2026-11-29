@@ -11,8 +11,10 @@ import (
 // Uygulama CSS'inin ilk boyama için bölünmesi.
 //
 // assets-src/style.css tek kaynak olarak kalır ve küçültülüp docs/assets/
-// style.css'e eksiksiz yazılır (statik SEO sayfaları bu dosyayı kullanır).
-// Uygulama (docs/index.html) ise yalnız kabuk + Dersler + paylaşılan
+// style.css'e yazılır. Statik SEO sayfaları yalnız çekirdek + statik sayfa
+// kurallarını (pages kovası) taşıyan css/static.css'i yükler; böylece SPA
+// sekmelerindeki CSS değişiklikleri 11 bin statik HTML sayfasının ?v= özetini
+// oynatmaz. Uygulama (docs/index.html) ise yalnız kabuk + Dersler + paylaşılan
 // bileşenleri taşıyan css/app.css ile açılır; sekmeye özgü kurallar
 // css/<sekme>.css dosyalarına ayrılır ve sekme ilk açıldığında, görünüm
 // gösterilmeden önce yüklenir (core/lazy-style.js). Yalnız statik sayfalarda
@@ -59,31 +61,30 @@ const reactUI = "react-widgets/dersler-table/src/components/ui/"
 var appCSSBuckets = []cssBucket{
 	{name: "detail", app: true,
 		tokens: tokenRE("#detail-", ".detail-", ".d-", ".cdr-", ".course-reader"),
-		owners: []string{"assets-src/core/course-detail.js", reactUI + "course-detail-reader.tsx", "index#detail"}},
+		owners: []string{"assets-src/core/course-detail.js", "index#detail"}},
 	{name: "dersplanim", app: true,
 		tokens: tokenRE("#view-dersplanim", "#dp-", ".dp-", ".curriculum-", ".gpa-", ".transcript-"),
 		owners: []string{"assets-src/views/dersplanim.js", "assets-src/core/transcript.js", "assets-src/core/planstore.js",
 			"assets-src/core/planner.js", "assets-src/core/grades.js", "assets-src/core/backup.js", "assets-src/core/pdf-extract.js",
-			reactUI + "curriculum-plan.tsx", reactUI + "gpa-summary.tsx", "index#view-dersplanim"}},
+			reactUI + "curriculum-plan.tsx", "index#view-dersplanim"}},
 	{name: "onsart", app: true,
 		tokens: tokenRE("#view-onsart", "#pg-", ".pg-"),
 		owners: []string{"assets-src/prereq.js", reactUI + "prereq-detail.tsx", "index#view-onsart"}},
 	{name: "program", app: true,
 		tokens: tokenRE("#view-program", "#p-", ".p-", "#af-", ".af-"), shared: []string{".p-danger"},
-		owners: []string{"assets-src/views/program.js", "assets-src/core/altfind.js",
-			reactUI + "program-schedule.tsx", reactUI + "program-course-list.tsx", "index#view-program"}},
+		owners: []string{"assets-src/views/program.js", "assets-src/core/altfind.js", "index#view-program"}},
 	{name: "takvim", app: true,
 		tokens: tokenRE("#view-takvim", "#cal-", ".cal-"),
-		owners: []string{"assets-src/views/calendar.js", reactUI + "calendar-timeline.tsx", "index#view-takvim"}},
+		owners: []string{"assets-src/views/calendar.js", "index#view-takvim"}},
 	{name: "sinavlar", app: true,
 		tokens: tokenRE("#view-sinavlar", ".xm-"),
-		owners: []string{"assets-src/views/exams.js", reactUI + "exams-list.tsx", "index#view-sinavlar"}},
+		owners: []string{"assets-src/views/exams.js", "index#view-sinavlar"}},
 	{name: "gecmis", app: true,
 		tokens: tokenRE("#view-gecmis", ".hist-"),
-		owners: []string{"assets-src/views/history.js", reactUI + "history-search.tsx", reactUI + "history-detail.tsx", "index#view-gecmis"}},
+		owners: []string{"assets-src/views/history.js", "index#view-gecmis"}},
 	{name: "donemler", app: true,
 		tokens: tokenRE("#view-donemler", "#term-", ".term-"),
-		owners: []string{"assets-src/views/terms.js", reactUI + "terms-grid.tsx", "index#view-donemler"}},
+		owners: []string{"assets-src/views/terms.js", "index#view-donemler"}},
 	{name: "hakkinda", app: true,
 		tokens: tokenRE("#view-hakkinda", "#ab-", ".ab-"),
 		owners: []string{"assets-src/views/terms.js", "index#view-hakkinda"}},
@@ -92,8 +93,12 @@ var appCSSBuckets = []cssBucket{
 		owners: []string{"assets-src/static-page.js", "assets-src/landing.js", "assets-src/landing-calendar.js"}},
 }
 
-// appCSSCore, uygulamanın ilk boyamada yüklediği çekirdek dosya.
-const appCSSCore = "app"
+// appCSSCore, uygulamanın ilk boyamada yüklediği çekirdek dosya;
+// staticCSSName, statik SEO sayfalarının yüklediği çekirdek + statik-sayfa dosyası.
+const (
+	appCSSCore    = "app"
+	staticCSSName = "static"
+)
 
 // cssNode, küçültülmüş CSS'in bir üst düzey öğesidir.
 type cssNode struct {
@@ -380,6 +385,39 @@ func ruleParts(n cssNode, buckets []cssBucket) []rulePart {
 	return parts
 }
 
+// filterCSS, seçilen kovalara düşen kuralları kaynak sırasını bozmadan süzer.
+func filterCSS(nodes []cssNode, buckets []cssBucket, keep func(int) bool) []cssNode {
+	var out []cssNode
+	for _, n := range nodes {
+		if n.group {
+			kids := filterCSS(n.children, buckets, keep)
+			if len(kids) > 0 {
+				out = append(out, cssNode{prelude: n.prelude, group: true, children: kids})
+			}
+			continue
+		}
+		parts := ruleParts(n, buckets)
+		var kept []string
+		allKept := true
+		for _, p := range parts {
+			if keep(p.bucket) {
+				kept = append(kept, p.selectors...)
+			} else {
+				allKept = false
+			}
+		}
+		if len(kept) == 0 {
+			continue
+		}
+		if allKept {
+			out = append(out, n)
+			continue
+		}
+		out = append(out, cssNode{prelude: strings.Join(kept, ","), body: n.body})
+	}
+	return out
+}
+
 func renderCSS(nodes []cssNode) string {
 	var b strings.Builder
 	for _, n := range nodes {
@@ -388,15 +426,23 @@ func renderCSS(nodes []cssNode) string {
 	return b.String()
 }
 
-// splitCSS, tam CSS'ten uygulama çekirdeğini ve sekme parçalarını üretir.
-// Dönen harita dosya adı (uzantısız) → içerik; statik-sayfa kovaları dahil değildir.
+// splitCSS, tam CSS'ten uygulama çekirdeğini, statik SEO CSS'ini (çekirdek +
+// app:false kovaları) ve sekme parçalarını üretir.
+// Dönen harita dosya adı (uzantısız) → içerik; statik-sayfa kovaları ayrı dosya
+// üretmez, static.css içinde yer alır.
 func splitCSS(full string, buckets []cssBucket) (map[string]string, error) {
 	nodes, err := parseCSS(full)
 	if err != nil {
 		return nil, err
 	}
 	parts := partitionCSS(nodes, buckets)
-	files := map[string]string{appCSSCore: rebaseCSSURLs(renderCSS(parts[len(buckets)]))}
+	staticNodes := filterCSS(nodes, buckets, func(bi int) bool {
+		return bi < 0 || !buckets[bi].app
+	})
+	files := map[string]string{
+		appCSSCore:    rebaseCSSURLs(renderCSS(parts[len(buckets)])),
+		staticCSSName: rebaseCSSURLs(renderCSS(staticNodes)),
+	}
 	for bi, b := range buckets {
 		if !b.app {
 			continue

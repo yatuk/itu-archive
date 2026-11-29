@@ -234,10 +234,13 @@ func quotaHTML(enr, capacity int) string {
 // --- sayfa ---
 
 func (b *Builder) writeInstructorPage(slug string, courseSlugs map[string]string, termLabels map[string]string) error {
-	hi := b.instructorProfiles[slug]
-	if hi == nil {
+	orig := b.instructorProfiles[slug]
+	if orig == nil {
 		return fmt.Errorf("hoca bulunamadı: %s", slug)
 	}
+	profile := *orig
+	profile.Rows = append([]instrRow(nil), orig.Rows...)
+	hi := &profile
 	sort.Slice(hi.Rows, func(i, j int) bool {
 		if hi.Rows[i].Term != hi.Rows[j].Term {
 			return term.SortKey(hi.Rows[i].Term) > term.SortKey(hi.Rows[j].Term)

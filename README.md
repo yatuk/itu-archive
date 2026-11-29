@@ -38,7 +38,7 @@ python -m http.server 8765 --directory docs
 ```
 
 ```bash
-go test ./... && node --test docs/assets/core/core.test.js
+go test ./... && node --test test/unit/core.test.js
 go run ./cmd/validate -quiet && npx playwright test
 ```
 

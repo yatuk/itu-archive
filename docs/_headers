@@ -5,9 +5,55 @@
   Cross-Origin-Opener-Policy: same-origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://stats.itu-ders.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 /data/*
   X-Robots-Tag: noindex
+
+/data/buildings.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/catalog/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/curriculum/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/grades/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/hocametre.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/prereq/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/yatay/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data/calendar/*
+  Cache-Control: public, max-age=300
+
+/data/exams/*
+  Cache-Control: public, max-age=300
+
+/data/history/*
+  Cache-Control: public, max-age=300
+
+/data/index.json
+  Cache-Control: public, max-age=300
+
+/data/programs.json
+  Cache-Control: public, max-age=300
+
+/data/quota/*
+  Cache-Control: public, max-age=300
+
+/data/status.json
+  Cache-Control: public, max-age=300
+
+/data/terms/*
   Cache-Control: public, max-age=300
 
 /assets/app.js

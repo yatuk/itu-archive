@@ -55,7 +55,7 @@
 <link rel="preload" href="assets/vendor/fonts/space-grotesk-latin-ext-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Uygulama çekirdek CSS'i (kabuk + Dersler + paylaşılan bileşenler). Diğer
      sekmelerin stilleri css/<sekme>.css olarak sekme açılınca yüklenir. -->
-<link rel="stylesheet" href="assets/css/app.css?v=3f3a2ea39dc8">
+<link rel="stylesheet" href="assets/css/app.css?v=8e6b68fb8bea">
 <!-- Yalnız etkin dilin sözlüğü yüklenir (assets/i18n.js üst düzey await ile
      bekler). Aynı dil seçimi burada yapılıp sözlük modül ağacıyla paralel
      istenir; adresleri cmd/site sürümler. -->
@@ -148,7 +148,7 @@
     {
       "@type": "Question",
       "name": "İTÜ ders arşivi verisi ne sıklıkla güncelleniyor?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ders programı günde bir kez, kontenjan doluluğu kayıt haftalarında yarım saatte bir otomatik olarak taranır ve arşive eklenir." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ders programı ve kontenjan doluluğu kayıt ile ekle-bırak dönemlerinde haftalık otomatik tarama ile, sakin dönemlerde ise periyodik olarak güncellenir ve arşive eklenir." }
     },
     {
       "@type": "Question",
@@ -734,7 +734,7 @@ curl.exe -fL --output index.json https://<span class="host">SİTE</span>/data/in
  <span id="foot-visits-row" hidden>· <span id="foot-visits"></span> ziyaret (30g)</span>
 </footer>
 
-<script type="module" src="assets/app.js?v=ef5182e548c9"></script>
+<script type="module" src="assets/app.js?v=b7f57c8fc6d6"></script>
 <script>
 (function () {
   var root = document.documentElement;

@@ -269,24 +269,57 @@ func TestRenderHeaders(t *testing.T) {
 			blocks[lines[0]] = strings.Join(lines[1:], "\n")
 		}
 	}
-	for _, h := range []string{"Strict-Transport-Security: max-age=31536000; includeSubDomains", "X-Frame-Options: DENY",
-		"Cross-Origin-Opener-Policy: same-origin", "X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin"} {
+	for _, h := range []string{
+		"Strict-Transport-Security: max-age=31536000; includeSubDomains",
+		"X-Frame-Options: DENY",
+		"Cross-Origin-Opener-Policy: same-origin",
+		"X-Content-Type-Options: nosniff",
+		"Referrer-Policy: strict-origin-when-cross-origin",
+		"Permissions-Policy: camera=(), microphone=(), geolocation=()",
+		"Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://stats.itu-ders.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+	} {
 		if !strings.Contains(blocks["/*"], h) {
 			t.Errorf("/* bloğunda eksik: %s", h)
 		}
 	}
-	if strings.Contains(blocks["/*"], "Cache-Control") || strings.Contains(out, "Content-Security-Policy") {
-		t.Errorf("HTML'e Cache-Control veya CSP yazılmamalı:\n%s", out)
+	if strings.Contains(blocks["/*"], "Cache-Control") {
+		t.Errorf("HTML'e Cache-Control yazılmamalı:\n%s", out)
 	}
-	if !strings.Contains(blocks["/data/*"], "X-Robots-Tag: noindex") || !strings.Contains(blocks["/data/*"], "max-age=300") || strings.Contains(blocks["/data/*"], "immutable") {
-		t.Errorf("/data/* bloğu: %q", blocks["/data/*"])
+	if !strings.Contains(blocks["/data/*"], "X-Robots-Tag: noindex") || strings.Contains(blocks["/data/*"], "Cache-Control") {
+		t.Errorf("/data/* yalnız noindex taşımalı (Cache-Control alt yollarda): %q", blocks["/data/*"])
+	}
+	for _, p := range []string{"/data/catalog/*", "/data/curriculum/*", "/data/grades/*", "/data/prereq/*"} {
+		if !strings.Contains(blocks[p], "max-age=86400") || !strings.Contains(blocks[p], "stale-while-revalidate=604800") {
+			t.Errorf("%s uzun önbellek taşımalı: %q", p, blocks[p])
+		}
+	}
+	for _, p := range []string{"/data/status.json", "/data/index.json", "/data/terms/*", "/data/quota/*"} {
+		if !strings.Contains(blocks[p], "max-age=300") || strings.Contains(blocks[p], "immutable") {
+			t.Errorf("%s kısa önbellek taşımalı: %q", p, blocks[p])
+		}
 	}
 	if !strings.Contains(blocks["/assets/core/*"], "immutable") || strings.Contains(blocks["/assets/vendor/*"], "immutable") {
 		t.Errorf("assets önbelleği: core=%q vendor=%q", blocks["/assets/core/*"], blocks["/assets/vendor/*"])
 	}
 	// Cloudflare aynı adlı başlıkları birleştirir: bir yol en çok bir
-	// Cache-Control kuralına uymalı. /assets/* gibi genel bir kural olmamalı.
+	// Cache-Control kuralına uymalı. /assets/* gibi genel bir kural olmamalı
+	// ve hiçbir iki Cache-Control kuralı birbirini kapsamamalı.
 	if _, ok := blocks["/assets/*"]; ok {
 		t.Error("/assets/* vendor kuralıyla çakışır")
+	}
+	var cachePaths []string
+	for p, body := range blocks {
+		if strings.Contains(body, "Cache-Control:") {
+			cachePaths = append(cachePaths, p)
+		}
+	}
+	sort.Strings(cachePaths)
+	for i := 0; i < len(cachePaths); i++ {
+		for j := i + 1; j < len(cachePaths); j++ {
+			a, b := cachePaths[i], cachePaths[j]
+			if strings.HasSuffix(a, "*") && strings.HasPrefix(b, strings.TrimSuffix(a, "*")) {
+				t.Errorf("çakışan Cache-Control kuralları: %s ve %s", a, b)
+			}
+		}
 	}
 }

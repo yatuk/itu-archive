@@ -60,13 +60,13 @@ func (c *Client) Dump(body []byte, name string) {
 
 // New, saniyede rps istek yapan bir istemci döndürür.
 func New(rps float64, burst int) *Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.MaxIdleConnsPerHost = 16
+	tr.IdleConnTimeout = 30 * time.Second
 	return &Client{
 		http: &http.Client{
-			Timeout: 45 * time.Second,
-			Transport: &http.Transport{
-				MaxIdleConnsPerHost: 16,
-				IdleConnTimeout:     30 * time.Second,
-			},
+			Timeout:   45 * time.Second,
+			Transport: tr,
 		},
 		limiter: rate.NewLimiter(rate.Limit(rps), burst),
 		Retries: 4,
@@ -120,8 +120,10 @@ func (c *Client) Bytes(ctx context.Context, url string) ([]byte, error) {
 		lastBody = body
 		if resp.StatusCode >= 500 || resp.StatusCode == 429 {
 			lastErr = fmt.Errorf("%s: HTTP %d", url, resp.StatusCode)
-			if resp.StatusCode == 429 {
+			if resp.StatusCode == 429 || resp.StatusCode == http.StatusServiceUnavailable {
 				wait = retryAfter(resp.Header.Get("Retry-After"))
+			}
+			if resp.StatusCode == 429 {
 				c.note429()
 			} else {
 				c.reset429()
@@ -133,6 +135,7 @@ func (c *Client) Bytes(ctx context.Context, url string) ([]byte, error) {
 			c.Dump(lastBody, dumpName(resp.StatusCode, url))
 			return nil, fmt.Errorf("%s: HTTP %d", url, resp.StatusCode)
 		}
+		c.reset429()
 		return body, nil
 	}
 	// Denemeler tükendi — son hatalı yanıtı sakla.
@@ -186,7 +189,7 @@ func (c *Client) note429() {
 	}
 }
 
-// reset429, ardışık 429 sayacını sıfırlar (5xx'te).
+// reset429, ardışık 429 sayacını sıfırlar (200 OK ve 5xx'te).
 func (c *Client) reset429() {
 	c.mu.Lock()
 	defer c.mu.Unlock()

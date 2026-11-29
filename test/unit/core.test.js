@@ -1,40 +1,40 @@
 // Saf frontend fonksiyonlarının testleri. Çalıştırma:
-//   node --test docs/assets/core/
+//   node --test test/unit/core.test.js
 // (docs/package.json "type":"module" ile ES modüller olarak yüklenir.)
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { fold, normSearch, searchMatch, matchRow, markField, suggestDrop, trNum, termLabel, buildingOf, buildingName, parseTurkishDate, parseTurkishDateRange, calendarDayState, sessionHours, timeAgo, fillMeasured } from './utils.js';
-import { fillBar, quotaDisplay, quotaState, trendChart } from './chart.js';
-import { splitInstructors, obsDeepLink, gradePassPct, gradeMode, fillSpeedLabel, commonFields } from './course-detail.js';
-import { sortValue, parseWhen, timeBucket, matchesDay, buildTimetable, buildingGapWarnings, programList, groupCourseRows, cachedGroupCourseRows, quotaParts, whereText } from '../views/courses.js';
-import { parseReq, reqAlts, reqSatisfied } from '../prereq.js';
-import { courseProgress, gradeRank } from './passed.js';
-import { buildSnippet, parseTimeRange, examOverlap, finalsConflict, midtermWeeks } from '../views/program.js';
-import { examDateMatchesTerm, examScheduleMatchesTerm, examToIcs, examMapsQuery } from '../views/exams.js';
-import { topByCount } from '../views/history.js';
-import { icsText, hashShort, foldLine, formatInt } from './utils.js';
-import { methodToCode, codeToMethod, codeToSlug, slugToCode, scopeParams } from './urlcodes.js';
-import { parseCodes } from './taken.js';
-import { codeKey, sectionsForCode, joinCourse, joinElective, parseRange, itemLoad, semesterLoad, fmtLoad, planSummary, canonicalCode, codesMatch, groupSections, crnRangeText, courseMetaLabel, creditBadge } from './plan.js';
-import { GRADE_POINTS, EXEMPT, calcGPA, latestOnly, progress, isPassingGrade, targetNeeded, fmtTr2 } from './grades.js';
-import { setGrade, setRepeat, setElective, buildEntries, gpaEntries, exportJSON, importJSON, typeBuckets, internshipSummary, internshipList, mergeInternships, addInternship, removeInternship, setInternshipRequired } from './planstore.js';
-import * as fav from './favorites.js';
-import { formatProgramLabel, normalizeProgramLevel, programLevelLabel } from './programs.js';
-import { parseOBSTranscript, transcriptLatest, transcriptCountedAttempts, transcriptGpa, matchTranscriptToPlan, mergeTranscriptMatch, transcriptProgramCandidates, itbSntSlotOptions, transcriptUnmatchedList } from './transcript.js';
-import { versionedKey, readLocalState, writeLocalState, isPlainObject } from './persistence.js';
-import { createBackup, parseBackup, backupSummary, restoreBackup } from './backup.js';
-import { buildBalancedPlan } from './planner.js';
-import { termKey, firstTranscriptTerm, planVersions, pickPlanVersion, versionFile, versionLabel, termText } from './planversions.js';
-import { parseSessions, candidatesByCode, evaluate, findAlternatives, presetPrefs, WEEKDAYS } from './altfind.js';
-import { campusForLocation, isRemoteMethod, minimumTransitionMinutes, transitionIssue } from './campus.js';
-import { specialSectionKind } from './section-kind.js';
-import { courseSlug as canonicalCourseSlug, staticPageFor, hasAppQuery, syncStaticCanonical } from './canonical.js';
-import { I18N } from '../i18n.js';
-import trDict from '../i18n/tr.js';
-import enDict from '../i18n/en.js';
+import { fold, normSearch, searchMatch, matchRow, markField, suggestDrop, trNum, termLabel, buildingOf, buildingName, parseTurkishDate, parseTurkishDateRange, calendarDayState, sessionHours, timeAgo, fillMeasured } from '../../docs/assets/core/utils.js';
+import { fillBar, quotaDisplay, quotaState, trendChart } from '../../docs/assets/core/chart.js';
+import { splitInstructors, obsDeepLink, gradePassPct, gradeMode, fillSpeedLabel, commonFields } from '../../docs/assets/core/course-detail.js';
+import { sortValue, parseWhen, timeBucket, matchesDay, buildTimetable, buildingGapWarnings, programList, groupCourseRows, cachedGroupCourseRows, quotaParts, whereText } from '../../docs/assets/views/courses.js';
+import { parseReq, reqAlts, reqSatisfied } from '../../docs/assets/prereq.js';
+import { courseProgress, gradeRank } from '../../docs/assets/core/passed.js';
+import { buildSnippet, parseTimeRange, examOverlap, finalsConflict, midtermWeeks } from '../../docs/assets/views/program.js';
+import { examDateMatchesTerm, examScheduleMatchesTerm, examToIcs, examMapsQuery } from '../../docs/assets/views/exams.js';
+import { topByCount } from '../../docs/assets/views/history.js';
+import { icsText, hashShort, foldLine, formatInt } from '../../docs/assets/core/utils.js';
+import { methodToCode, codeToMethod, codeToSlug, slugToCode, scopeParams } from '../../docs/assets/core/urlcodes.js';
+import { parseCodes } from '../../docs/assets/core/taken.js';
+import { codeKey, sectionsForCode, joinCourse, joinElective, parseRange, itemLoad, semesterLoad, fmtLoad, planSummary, canonicalCode, codesMatch, groupSections, crnRangeText, courseMetaLabel, creditBadge } from '../../docs/assets/core/plan.js';
+import { GRADE_POINTS, EXEMPT, calcGPA, latestOnly, progress, isPassingGrade, targetNeeded, fmtTr2 } from '../../docs/assets/core/grades.js';
+import { setGrade, setRepeat, setElective, buildEntries, gpaEntries, exportJSON, importJSON, typeBuckets, internshipSummary, internshipList, mergeInternships, addInternship, removeInternship, setInternshipRequired } from '../../docs/assets/core/planstore.js';
+import * as fav from '../../docs/assets/core/favorites.js';
+import { formatProgramLabel, normalizeProgramLevel, programLevelLabel } from '../../docs/assets/core/programs.js';
+import { parseOBSTranscript, transcriptLatest, transcriptCountedAttempts, transcriptGpa, matchTranscriptToPlan, mergeTranscriptMatch, transcriptProgramCandidates, itbSntSlotOptions, transcriptUnmatchedList } from '../../docs/assets/core/transcript.js';
+import { versionedKey, readLocalState, writeLocalState, isPlainObject } from '../../docs/assets/core/persistence.js';
+import { createBackup, parseBackup, backupSummary, restoreBackup } from '../../docs/assets/core/backup.js';
+import { buildBalancedPlan } from '../../docs/assets/core/planner.js';
+import { termKey, firstTranscriptTerm, planVersions, pickPlanVersion, versionFile, versionLabel, termText } from '../../docs/assets/core/planversions.js';
+import { parseSessions, candidatesByCode, evaluate, findAlternatives, presetPrefs, WEEKDAYS } from '../../docs/assets/core/altfind.js';
+import { campusForLocation, isRemoteMethod, minimumTransitionMinutes, transitionIssue } from '../../docs/assets/core/campus.js';
+import { specialSectionKind } from '../../docs/assets/core/section-kind.js';
+import { courseSlug as canonicalCourseSlug, staticPageFor, hasAppQuery, syncStaticCanonical } from '../../docs/assets/core/canonical.js';
+import { I18N } from '../../docs/assets/i18n.js';
+import trDict from '../../docs/assets/i18n/tr.js';
+import enDict from '../../docs/assets/i18n/en.js';
 
 test('OBS özel kayıtlarını normal ders şubesinden ayırır', () => {
   assert.equal(specialSectionKind(['1', 'BLG 322E', 'Computer Architecture', 'BLG', '', '', 0, 0, 'LS', 'Ek Sınav']), 'extra-exam');
@@ -305,7 +305,7 @@ BLG 422E Computer Networks 3,00 CC`).records;
 
 // Kişisel verisi çıkarılmış gerçek OBS "Transkript Önizleme" metni. Son satır
 // "Toplam 122,00 82,00 101,00 191,38 1,89": GANO = 191,38 / 101.
-const OBS_FIXTURE = readFileSync(new URL('../../../test/fixtures/obs-transcript-redacted.txt', import.meta.url), 'utf8');
+const OBS_FIXTURE = readFileSync(new URL('../fixtures/obs-transcript-redacted.txt', import.meta.url), 'utf8');
 
 // Staj bölümü: sentetik metin (gerçek kurum/öğrenci yok).
 const STAJ_TRANSCRIPT = `Öğrenci Numarası : 000000000
@@ -2196,8 +2196,8 @@ test('syncStaticCanonical: sorgusuz, yalnız ?lang=, file: ve ağ hatası hiçbi
 // Sözlükler dil başına ayrı dosyadır; yalnız etkin dilinki yüklenir. Eski tek
 // dosyadaki düşüş `en[k] || tr[k] || k` idi: derlenen en.js bu düşüşü taşır.
 test('i18n: her Türkçe anahtar derlenen İngilizce sözlükte var ve eski düşüşle aynı çözülür', async () => {
-  const srcEn = (await import('../../../assets-src/i18n/en.js')).default;
-  const srcTr = (await import('../../../assets-src/i18n/tr.js')).default;
+  const srcEn = (await import('../../assets-src/i18n/en.js')).default;
+  const srcTr = (await import('../../assets-src/i18n/tr.js')).default;
   assert.deepEqual(trDict, srcTr, 'derlenen tr.js kaynakla aynı olmalı');
   // Bilinçli düşüş: kaynakta İngilizcesi boş bırakılan anahtarlar Türkçe metni alır.
   const fallback = Object.keys(srcTr).filter((k) => !srcEn[k]);
@@ -2264,7 +2264,7 @@ test('whereText çevrimiçi şubeyi Sanal, diğerlerini bina ve derslikle yazar'
 });
 
 test('grade-picker: ölçek sırası, renk tonu ve radiogroup işaretlemesi', async () => {
-  const { PICKER_GRADES, gradeTone, gradePickerHTML } = await import('./grade-picker.js');
+  const { PICKER_GRADES, gradeTone, gradePickerHTML } = await import('../../docs/assets/core/grade-picker.js');
   assert.deepEqual(PICKER_GRADES, ['AA', 'BA+', 'BA', 'BB+', 'BB', 'CB+', 'CB', 'CC+', 'CC', 'DC+', 'DC', 'DD+', 'DD', 'FF', 'VF']);
   assert.equal(gradeTone('AA'), 100);
   assert.equal(gradeTone('BB+'), 81);
@@ -2284,7 +2284,7 @@ test('grade-picker: ölçek sırası, renk tonu ve radiogroup işaretlemesi', as
 });
 
 test('taken-marks: son not belirler, FF/VF tekrar, notsuz aldığım ders geçti sayılır', async () => {
-  const { buildTakenMarks, normCode } = await import('./taken-marks.js');
+  const { buildTakenMarks, normCode } = await import('../../docs/assets/core/taken-marks.js');
   assert.equal(normCode(' blg  223e '), 'BLG 223E');
   const store = {
     BLG_LS: {
@@ -2306,7 +2306,7 @@ test('taken-marks: son not belirler, FF/VF tekrar, notsuz aldığım ders geçti
 });
 
 test('palette: kod boşluksuz, Türkçe katlamalı eşleşir; CRN ve sayfa grupları', async () => {
-  const { buildPaletteIndex, searchPalette, paletteNorm } = await import('./palette.js');
+  const { buildPaletteIndex, searchPalette, paletteNorm } = await import('../../docs/assets/core/palette.js');
   assert.equal(paletteNorm('İŞLETİM  Sistemleri'), 'isletim sistemleri');
   const rows = [
     ['21001', 'BLG 223E', 'Veri Yapıları', 'BLG', 'Gülşen Eryiğit , Ali Veli', '', 60, 50],
@@ -2331,7 +2331,7 @@ test('palette: kod boşluksuz, Türkçe katlamalı eşleşir; CRN ve sayfa grupl
 });
 
 test('looseIncludes: boşluk esnek arama', async () => {
-  const { looseIncludes } = await import('./utils.js');
+  const { looseIncludes } = await import('../../docs/assets/core/utils.js');
   const hay = 'cen 411e software engineering';
   assert.equal(looseIncludes(hay, 'cen  411'), true);
   assert.equal(looseIncludes(hay, 'cen411'), true);
@@ -2340,7 +2340,7 @@ test('looseIncludes: boşluk esnek arama', async () => {
 });
 
 test('transkript: OBS kırpılmış ders adı plandaki tam adla eşleşir', async () => {
-  const { abbreviatedNameMatch, parseOBSTranscript, matchTranscriptToPlan } = await import('./transcript.js');
+  const { abbreviatedNameMatch, parseOBSTranscript, matchTranscriptToPlan } = await import('../../docs/assets/core/transcript.js');
   assert.equal(abbreviatedNameMatch('linear algebra and applicat', 'linear algebra and applications'), true);
   assert.equal(abbreviatedNameMatch('linear algebra and applications', 'linear algebra and applications'), false);
   assert.equal(abbreviatedNameMatch('lin algebra and applications', 'linear algebra and applications'), false);
@@ -2362,7 +2362,7 @@ Toplam 3,00 3,00 3,00 4,50 1,50`;
 // -- Mezuniyete ne kaldı · akademik durum · tekrar önerisi (sentetik veri) --
 
 test('akademik durum: sınıf tamamlanan krediden (md. 15), gözetim eşiği sınıfa göre (md. 21)', async () => {
-  const { classYear, watchThreshold, academicStanding, STANDING } = await import('./grades.js');
+  const { classYear, watchThreshold, academicStanding, STANDING } = await import('../../docs/assets/core/grades.js');
   assert.equal(classYear(0), 1);
   assert.equal(classYear(29.5), 1);
   assert.equal(classYear(30), 2);
@@ -2395,7 +2395,7 @@ test('akademik durum: sınıf tamamlanan krediden (md. 15), gözetim eşiği sı
 });
 
 test('onur: yarıyıl ortalaması 3,00/3,50, 18 kredi, FF/VF yok, GANO ≥ 2,00 (md. 23)', async () => {
-  const { termHonor, academicStanding } = await import('./grades.js');
+  const { termHonor, academicStanding } = await import('../../docs/assets/core/grades.js');
   assert.deepEqual(termHonor({ gpa: 3.2, passedCredits: 18, hasFail: false }, 2.5), { level: 'honor', reason: '' });
   assert.deepEqual(termHonor({ gpa: 3.5, passedCredits: 20, hasFail: false }, 3.1), { level: 'high', reason: '' });
   assert.deepEqual(termHonor({ gpa: 3.495, passedCredits: 20, hasFail: false }, 3.1), { level: 'high', reason: '' });
@@ -2411,7 +2411,7 @@ test('onur: yarıyıl ortalaması 3,00/3,50, 18 kredi, FF/VF yok, GANO ≥ 2,00 
 });
 
 test('tekrar önerisi: kredi ağırlıklı GANO kazancına göre sıralanır, hedef değiştirilebilir', async () => {
-  const { retakeCandidates, fmtGain, RETAKE_GRADES, calcGPA, GRADE_POINTS } = await import('./grades.js');
+  const { retakeCandidates, fmtGain, RETAKE_GRADES, calcGPA, GRADE_POINTS } = await import('../../docs/assets/core/grades.js');
   assert.deepEqual(RETAKE_GRADES, ['FF', 'VF', 'DD', 'DD+', 'DC', 'DC+']);
   const entries = [
     { code: 'AAA 101', credits: 4, grade: 'FF' },
@@ -2446,7 +2446,7 @@ test('tekrar önerisi: kredi ağırlıklı GANO kazancına göre sıralanır, he
 });
 
 test('mezuniyete ne kaldı: kalan zorunlu ve seçmeli havuzlar, kalan kredi ve tahmini dönem', async () => {
-  const { remainingPlan, electiveGroup, estimateGraduation, nextRegularTerm, termSlugFromLabel, transcriptTerms } = await import('./planstore.js');
+  const { remainingPlan, electiveGroup, estimateGraduation, nextRegularTerm, termSlugFromLabel, transcriptTerms } = await import('../../docs/assets/core/planstore.js');
   assert.equal(electiveGroup({ title: '7.yy Seçime Bağlı Ders (ITB)' }), 'ITB');
   assert.equal(electiveGroup({ title: 'Elective Course (Functional-MT)' }), 'MT');
   assert.equal(electiveGroup({ title: 'TM Elective I' }), 'TM');
@@ -2498,7 +2498,7 @@ test('mezuniyete ne kaldı: kalan zorunlu ve seçmeli havuzlar, kalan kredi ve t
 });
 
 test('transkript dönem özeti: yarıyıl ortalaması tüm denemelerden, FF/VF işareti, ad/kod saklanmaz', async () => {
-  const { transcriptTermSummary } = await import('./transcript.js');
+  const { transcriptTermSummary } = await import('../../docs/assets/core/transcript.js');
   const parsed = parseOBSTranscript(`2024-2025 / Güz Dönemi
 AAA 101 Synthetic One 4,00 BA
 BBB 102 Synthetic Two 3,00 FF *
@@ -2523,7 +2523,7 @@ DDD 104 Synthetic Four 4,00 AA`);
 });
 
 test('transkript resmî akademik durumu dönem başına okur; devam eden dersler notlu kayıt olmaz', async () => {
-  const { officialStanding } = await import('./planstore.js');
+  const { officialStanding } = await import('../../docs/assets/core/planstore.js');
   const parsed = parseOBSTranscript(`Öğrenci Numarası : 000000000
 Adı : ÖRNEK KİŞİ
 2024-2025 / Güz Dönemi
@@ -2655,7 +2655,7 @@ test('plan sürümü JSON içe aktarımında korunur; eski kayıt sürümsüz y�
 });
 
 test('transkript: seçmeli listesindeki numarasız branş (CIN) o branşın her dersini kapsar', async () => {
-  const { parseOBSTranscript, matchTranscriptToPlan } = await import('./transcript.js');
+  const { parseOBSTranscript, matchTranscriptToPlan } = await import('../../docs/assets/core/transcript.js');
   const text = `2024-2025 / Bahar Dönemi
 CIN 101 Chinese I 3,00 AA
 Toplam 3,00 3,00 3,00 12,00 4,00`;
@@ -2668,7 +2668,7 @@ Toplam 3,00 3,00 3,00 12,00 4,00`;
 });
 
 test('önşart eşdeğerliği: eski kod, aynı İngilizce ad ve krediyle tek plan dersine eşlenir', async () => {
-  const { planEquivalents, normCourseName } = await import('./prereq-equiv.js');
+  const { planEquivalents, normCourseName } = await import('../../docs/assets/core/prereq-equiv.js');
   assert.equal(normCourseName('  Intr.to  Electronics-LAB '), 'intr to electronics lab');
   // Sentetik katalog: XYZ 222E yeni plandaki ABC 225E ile aynı ders.
   const catalog = {

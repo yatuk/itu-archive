@@ -15,7 +15,7 @@
 // aynıdır (#ders/<slug>). Yapışkan başlığın altındaki atlama çubuğu
 // (Şubeler · Özet · Önşart · Notlar · Geçmiş) tek sayfayı bölüme kaydırır.
 
-import { $, getJSON, esc, termLabel, sessionHours, fillMeasured, frozenMeasuredAt, fmtDay, buildingName, trNum, formatInt, isViewVisible } from './utils.js?v=dde1e9339338';
+import { $, getJSON, esc, termLabel, sessionHours, fillMeasured, formatFillDuration, frozenMeasuredAt, fmtDay, buildingName, trNum, formatInt, isViewVisible } from './utils.js?v=dde1e9339338';
 import { state } from './store.js?v=dde1e9339338';
 import { quotaState, trendChart } from './chart.js?v=dde1e9339338';
 import { parseReq, renderReqTree } from '../prereq.js?v=dde1e9339338';
@@ -79,12 +79,11 @@ export function fillSpeedLabel(minutes, tr = t) {
   return d === 1 ? tr('cdFillOneDay') : tr('cdFillDays', { n: d });
 }
 
-// Kesin süre (başlık ipucu): "ilk ölçümden 3 sa 20 dk sonra doldu".
+// Kesin süre (başlık ipucu): "ilk ölçümden 3 sa 20 dk sonra doldu" (≥48 sa: gün).
 function fillExact(m) {
   if (!m) return t('cdFillPrefilled');
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  const span = h ? `${h} ${t('progHourAbbr')}${rest ? ` ${rest} ${t('progMinAbbr')}` : ''}` : `${rest} ${t('progMinAbbr')}`;
+  const span = formatFillDuration(m, I18N.lang);
+  if (!span) return t('cdFillPrefilled');
   return I18N.lang === 'en' ? `filled ${span} after first measurement` : `ilk ölçümden ${span} sonra doldu`;
 }
 
@@ -866,7 +865,7 @@ async function loadPrereqTree(box, code) {
   try {
     const g = await loadReqGraph();
     const node = (g?.nodes || []).find((n) => n.code === code);
-    const req = node?.requirement;
+    const req = node?.requirement || (g?.edges || []).find((e) => e.to === code && e.requirement)?.requirement;
     if (!req) {
       box.innerHTML = `<p class="empty">${t('cdNoPrereqRegistered')}</p>`;
       return;

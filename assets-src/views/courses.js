@@ -54,7 +54,7 @@ const localizeSchedule = (value) => {
   return String(value || '').replace(/Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar/g, (day) => DAY_EN[day]);
 };
 
-const STAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>';
+const STAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>';
 const X_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const ALERT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
 
@@ -85,8 +85,17 @@ function watchTableWidth() {
     window.addEventListener('resize', () => syncTableWidth(el, el.getBoundingClientRect().width), { passive: true });
     return;
   }
+  let resizeFrame = 0;
+  let pendingWidth = 0;
   new ResizeObserver((entries) => {
-    for (const e of entries) syncTableWidth(e.target, e.contentBoxSize?.[0]?.inlineSize ?? e.contentRect.width);
+    const last = entries[entries.length - 1];
+    if (!last) return;
+    pendingWidth = last.contentBoxSize?.[0]?.inlineSize ?? last.contentRect.width;
+    if (resizeFrame) cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      syncTableWidth(el, pendingWidth || el.getBoundingClientRect().width);
+    });
   }).observe(el);
 }
 
@@ -1013,7 +1022,7 @@ function createRow(row, prev) {
     <span class="cl-fav" role="cell"><button type="button" class="fav-star${starred ? ' on' : ''}" data-key="${esc(key)}" aria-pressed="${starred}" aria-label="${esc(t(starred ? 'favRemoveLabel' : 'favAddLabel'))}">${STAR_SVG}</button></span>
     <span class="cl-code" role="cell"><button type="button" class="cl-open code" translate="no" aria-haspopup="dialog" aria-label="${esc(t('courseOpenSection', { code, name, crn }))}">${markField(code, 'code', hits.filter((h) => h.field === 'code'))}</button></span>
     <span class="cl-name" role="cell">${cont ? '' : takenMarkHtml(code)}<span class="cl-name-t">${markField(name, 'name', hits.filter((h) => h.field === 'name'))}</span>${badge}</span>
-    <span class="cl-crn crn" role="cell" translate="no"><button type="button" class="cl-copy" data-copy-crn="${esc(crn)}" title="${esc(t('courseCopyHint'))}" aria-label="${esc(t('courseCopyCRN', { crn }))}">${markField(crn, 'crn', hits.filter((h) => h.field === 'crn'))}</button></span>
+    <span class="cl-crn crn" role="cell" translate="no"><button type="button" class="cl-copy" translate="no" data-copy-crn="${esc(crn)}" title="${esc(t('courseCopyHint'))}" aria-label="${esc(t('courseCopyCRN', { crn }))}">${markField(crn, 'crn', hits.filter((h) => h.field === 'crn'))}</button></span>
     <span class="cl-ins" role="cell">${instructorLinks(instructor, hits.filter((h) => h.field === 'instructor'))}</span>
     <span class="cl-when" role="cell">${whenCell(row, kind)}</span>
     <span class="cl-where" role="cell">${where ? esc(where) : '<span class="course-none">·</span>'}</span>
@@ -1402,8 +1411,8 @@ function renderTimetable() {
     const lineText = t('ttConflictLine', {
       day: esc(dayLabel(c.day)),
       time: `<span class="when">${fmtMin(c.start)}–${fmtMin(c.end)}</span>`,
-      a: `<span class="code">${esc(c.a.row[1])}</span>`, ac: `<span class="crn">${esc(c.a.row[0])}</span>`,
-      b: `<span class="code">${esc(c.b.row[1])}</span>`, bc: `<span class="crn">${esc(c.b.row[0])}</span>`,
+      a: `<span class="code" translate="no">${esc(c.a.row[1])}</span>`, ac: `<span class="crn" translate="no">${esc(c.a.row[0])}</span>`,
+      b: `<span class="code" translate="no">${esc(c.b.row[1])}</span>`, bc: `<span class="crn" translate="no">${esc(c.b.row[0])}</span>`,
     });
     const more = conflicts.length > 1 ? ` · ${esc(t('ttMoreConflicts', { n: conflicts.length - 1 }))}` : '';
     status = `<p class="ctt-status is-conflict" role="status">${ALERT_SVG}<span><b>${esc(t('ttConflict'))}</b> · ${lineText}${more}</span></p>`;
@@ -1422,10 +1431,12 @@ function renderTimetable() {
     assignLanes(list);
     const blocks = list.map((s) => {
       const time = `${fmtMin(s.start)}–${fmtMin(s.end)}`;
+      const gap = s.lanes > 4 ? 1 : 2;
       const width = 100 / s.lanes;
-      const style = `top:${pct(s.start)};height:${(((s.end - s.start) / span) * 100).toFixed(3)}%;left:calc(${(s.lane * width).toFixed(3)}% + 2px);width:calc(${width.toFixed(3)}% - 4px)`;
+      const dense = s.lanes >= 4 ? ' is-dense' : '';
+      const style = `top:${pct(s.start)};height:${(((s.end - s.start) / span) * 100).toFixed(3)}%;left:calc(${(s.lane * width).toFixed(3)}% + ${gap}px);width:calc(${width.toFixed(3)}% - ${gap * 2}px)`;
       const conflict = inConflict.has(s);
-      return `<button type="button" class="ctt-block${conflict ? ' is-conflict' : ''}" style="${style}" data-code="${esc(s.row[1])}" title="${esc(`${s.row[1]} ${s.row[2]} · CRN ${s.row[0]}`)}" aria-label="${esc(t('ttOpenBlock', { code: s.row[1], time: `${dayLabel(day)} ${time}` }))}${conflict ? `, ${esc(t('ttConflict'))}` : ''}">`
+      return `<button type="button" class="ctt-block${dense}${conflict ? ' is-conflict' : ''}" style="${style}" data-code="${esc(s.row[1])}" title="${esc(`${s.row[1]} ${s.row[2]} · CRN ${s.row[0]}`)}" aria-label="${esc(t('ttOpenBlock', { code: s.row[1], time: `${dayLabel(day)} ${time}` }))}${conflict ? `, ${esc(t('ttConflict'))}` : ''}">`
         + `<b class="code" translate="no">${esc(s.row[1])}</b><span class="when">${time}</span>${s.where ? `<span class="ctt-room">${esc(s.where)}</span>` : ''}</button>`;
     }).join('');
     return `<div class="ctt-day">${hourLines}${blocks}</div>`;

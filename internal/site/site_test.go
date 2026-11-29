@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"itu-scraper/internal/model"
@@ -752,5 +753,111 @@ func TestTranslatedDataPagesNoindexWithoutHreflang(t *testing.T) {
 		if !strings.Contains(sm, "<loc>"+want+"</loc>") {
 			t.Errorf("EN sitemap dizine açık sayfayı içermeli: %s", want)
 		}
+	}
+}
+
+func TestGenerateParallelDiffWritePrunesStaleAndLinksStaticCSS(t *testing.T) {
+	root := t.TempDir()
+	// Minimal dataset for full Builder.Generate() with multiple courses, instructors, branches, terms.
+	writeFixture(t, root, "assets/css/static.css", "body{margin:0}")
+	writeFixture(t, root, "assets/static-page.js", "console.log(1)")
+	writeFixture(t, root, "data/index.json", `{
+ "currentSlug": "2025-2026-bahar",
+ "scrapedAt": "2026-03-01T10:00:00Z",
+ "terms": [
+  {"slug": "2025-2026-bahar", "label": "2025-2026 Bahar Dönemi", "scrapedAt": "2026-03-01T10:00:00Z"},
+  {"slug": "2025-2026-guz", "label": "2025-2026 Güz Dönemi", "scrapedAt": "2025-10-01T10:00:00Z"}
+ ]
+}`)
+	writeFixture(t, root, "data/terms/2025-2026-bahar/meta.json", `{
+ "scrapedAt": "2026-03-01T10:00:00Z", "live": true, "courses": 3, "sections": 3,
+ "branches": [{"code": "BLG", "levels": ["LS"], "sections": 2}, {"code": "MAT", "levels": ["LS"], "sections": 1}]
+}`)
+	writeFixture(t, root, "data/terms/2025-2026-bahar/search.json", `[
+ ["10001","BLG 101E","Intro","BLG","Ali Veli","Pazartesi 09:30/11:29",50,40,"LS","Fiziksel"],
+ ["10002","BLG 102E","C Prog","BLG","Ayşe Kaya","Salı 09:30/11:29",50,45,"LS","Fiziksel"],
+ ["10003","MAT 103E","Math I","MAT","Mehmet Öz","Çarşamba 09:30/11:29",60,55,"LS","Fiziksel"]
+]`)
+	writeFixture(t, root, "data/terms/2025-2026-guz/meta.json", `{
+ "scrapedAt": "2025-10-01T10:00:00Z", "courses": 1, "sections": 1,
+ "branches": [{"code": "BLG", "levels": ["LS"], "sections": 1}]
+}`)
+	writeFixture(t, root, "data/terms/2025-2026-guz/search.json", `[
+ ["20001","BLG 101E","Intro","BLG","Ali Veli","Pazartesi 09:30/11:29",50,40,"LS","Fiziksel"]
+]`)
+	writeFixture(t, root, "data/history/courses/BLG.json", `{
+ "BLG 101E": {"name":"Intro","terms":["2025-2026-bahar","2025-2026-guz"],"rows":[["2025-2026-bahar","Ali Veli",50,40,"Pazartesi"],["2025-2026-guz","Ali Veli",50,40,"Pazartesi"]]},
+ "BLG 102E": {"name":"C Prog","terms":["2025-2026-bahar"],"rows":[["2025-2026-bahar","Ayşe Kaya",50,45,"Salı"]]}
+}`)
+	writeFixture(t, root, "data/history/courses/MAT.json", `{
+ "MAT 103E": {"name":"Math I","terms":["2025-2026-bahar"],"rows":[["2025-2026-bahar","Mehmet Öz",60,55,"Çarşamba"]]}
+}`)
+	writeFixture(t, root, "data/history/instructors/a.json", `{
+ "Ali Veli": {"name":"Ali Veli","terms":2,"rows":[["2025-2026-bahar","BLG 101E","Intro",50,40],["2025-2026-guz","BLG 101E","Intro",50,40]]},
+ "Ayşe Kaya": {"name":"Ayşe Kaya","terms":1,"rows":[["2025-2026-bahar","BLG 102E","C Prog",50,45]]}
+}`)
+	writeFixture(t, root, "data/history/instructors/m.json", `{
+ "Mehmet Öz": {"name":"Mehmet Öz","terms":1,"rows":[["2025-2026-bahar","MAT 103E","Math I",60,55]]}
+}`)
+	writeFixture(t, root, "data/curriculum/BLG_LS.json", `{"programCode":"BLG_LS","programName":"Bilgisayar Mühendisliği","faculty":"Bilgisayar ve Bilişim Fakültesi","level":"LS","semesters":[]}`)
+	writeFixture(t, root, "data/curriculum/index.json", `[]`)
+
+	// Stale directories that must be pruned after Generate().
+	for _, stale := range []string{
+		"ders/eski-ders/index.html",
+		"hoca/eski-hoca/index.html",
+		"brans/ESKI/index.html",
+		"dersler/2010-2011-guz/index.html",
+	} {
+		writeFixture(t, root, stale, "<html>stale</html>")
+	}
+
+	versions := map[string]string{
+		"css/static.css": "static123456",
+		"static-page.js": "js1234567890",
+	}
+	b1 := New(root, "tr", "fallback")
+	b1.SetAssetVersions(versions)
+	if err := b1.Generate(); err != nil {
+		t.Fatalf("ilk Generate başarısız: %v", err)
+	}
+
+	// Stale directories should be removed.
+	for _, staleDir := range []string{"ders/eski-ders", "hoca/eski-hoca", "brans/ESKI", "dersler/2010-2011-guz"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(staleDir))); !os.IsNotExist(err) {
+			t.Errorf("eski dizin budanmadı: %s", staleDir)
+		}
+	}
+
+	// Generated static page must link css/static.css (not style.css).
+	coursePath := filepath.Join(root, "ders", "blg-101e", "index.html")
+	raw1, err := os.ReadFile(coursePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(raw1)
+	if !strings.Contains(html, `href="/assets/css/static.css?v=static123456"`) {
+		t.Errorf("statik sayfa css/static.css bağlamalı:\n%s", html)
+	}
+	if strings.Contains(html, `/assets/style.css`) {
+		t.Error("statik sayfa artık /assets/style.css bağlamamalı")
+	}
+
+	// Diff-write: set an older mtime and re-run Generate(); unchanged page must not be rewritten.
+	oldTime := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := os.Chtimes(coursePath, oldTime, oldTime); err != nil {
+		t.Fatal(err)
+	}
+	b2 := New(root, "tr", "fallback")
+	b2.SetAssetVersions(versions)
+	if err := b2.Generate(); err != nil {
+		t.Fatalf("ikinci Generate başarısız: %v", err)
+	}
+	info, err := os.Stat(coursePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.ModTime().Equal(oldTime) {
+		t.Errorf("değişmeyen sayfa yeniden yazıldı: mtime=%v, want=%v", info.ModTime(), oldTime)
 	}
 }

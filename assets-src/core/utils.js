@@ -453,6 +453,25 @@ export function fillMeasured(lastIso, now = Date.now(), lang = 'tr') {
   return ago ? (lang === 'en' ? `measured ${ago}` : `en son ${ago} ölçüldü`) : '';
 }
 
+// Dolma süresi biçimlendirici (detay ipucu + program notu ortak).
+// 48 saatten uzun süreler gün cinsinden yazılır ("41 gün 9 sa", "993 sa 43 dk" değil).
+export function formatFillDuration(minutes, lang = 'tr') {
+  const m = Math.round(Number(minutes));
+  if (!Number.isFinite(m) || m <= 0) return '';
+  const en = lang === 'en';
+  const hU = en ? 'h' : 'sa';
+  const mU = en ? 'min' : 'dk';
+  if (m >= 48 * 60) {
+    const d = Math.floor(m / 1440);
+    const remH = Math.floor((m % 1440) / 60);
+    const dU = en ? (d === 1 ? 'day' : 'days') : 'gün';
+    return `${d} ${dU}${remH ? ` ${remH} ${hU}` : ''}`;
+  }
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  return h ? `${h} ${hU}${rest ? ` ${rest} ${mU}` : ''}` : `${rest} ${mU}`;
+}
+
 // Donmuş dönemde (ekle-bırak bitti, tarama durdu) son ölçümün zamanı; dönem
 // donmuş değilse ya da başka bir döneme bakılıyorsa ''. Göreli "N sa önce"
 // haftalarca büyüyüp veriyi hâlâ güncelleniyor gibi gösterirdi.

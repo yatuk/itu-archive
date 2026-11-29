@@ -238,6 +238,7 @@ func clean(s string) string {
 // o da yoksa boş kalır.
 func BuildGraph(rows []Row, names map[string]string) *model.PrereqGraph {
 	nodes := map[string]*model.PrereqNode{}
+	branchSources := map[string]string{}
 	edgeSeen := map[string]bool{}
 	var edges []model.PrereqEdge
 
@@ -262,6 +263,11 @@ func BuildGraph(rows []Row, names map[string]string) *model.PrereqGraph {
 			}
 			tn.Requirement = r.Text
 			tn.ClassReq = r.ClassReq
+			if r.SourceURL != "" {
+				if _, ok := branchSources[tn.Branch]; !ok {
+					branchSources[tn.Branch] = r.SourceURL
+				}
+			}
 			for _, req := range r.Required {
 				if req == target {
 					continue // kendi kendine kenar üretme
@@ -270,14 +276,20 @@ func BuildGraph(rows []Row, names map[string]string) *model.PrereqGraph {
 				key := req + ">" + target
 				if !edgeSeen[key] {
 					edgeSeen[key] = true
-					edges = append(edges, model.PrereqEdge{From: req, To: target, Requirement: r.Text, ClassReq: r.ClassReq,
-						SourceURL: r.SourceURL, SourceTitle: "İTÜ OBS önşart kaydı", Status: "verified"})
+					edge := model.PrereqEdge{From: req, To: target}
+					if r.SourceURL != "" && r.SourceURL != branchSources[tn.Branch] {
+						edge.SourceURL = r.SourceURL
+					}
+					edges = append(edges, edge)
 				}
 			}
 		}
 	}
 
 	g := &model.PrereqGraph{}
+	if len(branchSources) > 0 {
+		g.BranchSources = branchSources
+	}
 	for _, n := range nodes {
 		g.Nodes = append(g.Nodes, *n)
 	}

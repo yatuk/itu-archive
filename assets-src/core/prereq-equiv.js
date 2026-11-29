@@ -5,13 +5,14 @@
 // biliniyorsa eşit olmalıdır. Yalnız TEK plan dersi eşleşirse kabul edilir —
 // belirsiz eşleşme hiç eşleşme sayılmaz. Saf — test edilebilir.
 
-// normCourseName: küçük harf (tr-TR, ı→i), harf/rakam dışı her şey boşluk, tek boşluk.
+import { fold } from './utils.js';
+
+// normCourseName: Türkçe/aksan katlamalı küçük harf (utils.fold), harf/rakam dışı her şey tek boşluk.
 export function normCourseName(s) {
-  return String(s || '')
-    .toLocaleLowerCase('tr-TR')
-    // tr-TR'de "I" → "ı"; İngilizce adlarda büyük/küçük farkı eşleşmeyi bozmasın.
-    .replace(/ı/g, 'i')
-    .replace(/[^a-z0-9çğıöşü]+/g, ' ')
+  return fold(String(s || ''))
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }
 

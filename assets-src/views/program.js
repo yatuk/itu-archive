@@ -5,7 +5,7 @@
 // kurulur. Birden fazla program (liste) tutulur, localStorage'da saklanır.
 // Seçili liste + çakışma listesi solda, haftalık ızgara sağda.
 
-import { $, getJSON, esc, fold, looseIncludes, debounce, downloadCSV, downloadICS, parseTurkishDate, trNum, copyText } from '../core/utils.js?v=dde1e9339338';
+import { $, getJSON, esc, fold, looseIncludes, debounce, downloadCSV, downloadICS, parseTurkishDate, trNum, copyText, formatFillDuration } from '../core/utils.js?v=dde1e9339338';
 import { state, indexReady } from '../core/store.js?v=dde1e9339338';
 import { quotaDisplay } from '../core/chart.js?v=dde1e9339338';
 import { buildTimetable, buildingGapWarnings, parseWhen, openDetail, effectiveQuota } from './courses.js?v=dde1e9339338';
@@ -1154,16 +1154,14 @@ export async function creditTotals(items) {
   return { local, localKnown, ects, ectsKnown, all: items.length };
 }
 
-// Dolma hızı notu (Faz 4.4): quota kaydından "geçen sefer X sa sonra doldu".
+// Dolma hızı notu (Faz 4.4): quota kaydından "geçen sefer X sa/gün sonra doldu".
 export function fillSpeedNote(crn) {
   const q = state.quota?.get(String(crn));
   if (!q || !q.filledAt) return '';
   const m = q.fillMinutes;
   if (!m) return I18N.t('progFillSpeedFirst');
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  const hourU = I18N.t('progHourAbbr'), minU = I18N.t('progMinAbbr');
-  const span = h ? `${h} ${hourU}${rest ? ` ${rest} ${minU}` : ''}` : `${rest} ${minU}`;
+  const span = formatFillDuration(m, I18N.lang);
+  if (!span) return I18N.t('progFillSpeedFirst');
   const suffix = I18N.t('progFillSpeedAfterSuffix');
   return `${I18N.t('progFillSpeedAfterPrefix')} ${span}${suffix ? ` ${suffix}` : ''}`;
 }

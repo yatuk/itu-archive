@@ -167,3 +167,83 @@ func TestCourseCurriculaAndSimilar(t *testing.T) {
 		t.Errorf("benzer ders bağlantısı yok:\n%s", html)
 	}
 }
+
+func TestLoadCourseExtrasSupportsLegacyAndSlimPrereqGraph(t *testing.T) {
+	t.Run("legacy edges", func(t *testing.T) {
+		root := t.TempDir()
+		writeFixture(t, root, "data/prereq/graph.json", `{
+ "nodes":[
+  {"code":"MAT 101","branch":"MAT"},
+  {"code":"MAT 102","branch":"MAT"}
+ ],
+ "edges":[
+  {"from":"MAT 101","to":"MAT 102","requirement":"MAT 101 MIN. DD","classReq":"30,00","sourceUrl":"https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=10"}
+ ]
+}`)
+		b := New(root, "tr", "test")
+		b.courses = map[string]*histCourse{
+			"MAT 101": {Name: "Matematik I"},
+			"MAT 102": {Name: "Matematik II"},
+		}
+		if err := b.loadCourseExtras(); err != nil {
+			t.Fatal(err)
+		}
+		got := b.extras.prereq["MAT 102"]
+		if got.Requirement != "MAT 101 MIN. DD" {
+			t.Errorf("requirement = %q, want %q", got.Requirement, "MAT 101 MIN. DD")
+		}
+		if got.ClassReq != "30,00" {
+			t.Errorf("classReq = %q, want %q", got.ClassReq, "30,00")
+		}
+		if got.SourceURL != "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=10" {
+			t.Errorf("sourceUrl = %q", got.SourceURL)
+		}
+		if html := b.renderCoursePrereqs("MAT 102"); !strings.Contains(html, `<a href="/ders/mat-101/"><code>MAT 101</code></a>`) {
+			t.Errorf("önşart HTML'i eksik:\n%s", html)
+		}
+	})
+
+	t.Run("slim edges with branchSources", func(t *testing.T) {
+		root := t.TempDir()
+		writeFixture(t, root, "data/prereq/graph.json", `{
+ "branchSources":{
+  "BLG":"https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=42",
+  "MAT":"https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=10"
+ },
+ "nodes":[
+  {"code":"BLG 101E","branch":"BLG"},
+  {"code":"BLG 102E","branch":"BLG","requirement":"BLG 101E MIN. DD","classReq":"45,00"},
+  {"code":"MAT 104E","requirement":"MAT 103E MIN. DD"}
+ ],
+ "edges":[
+  {"from":"BLG 101E","to":"BLG 102E"},
+  {"from":"MAT 103E","to":"MAT 104E"}
+ ]
+}`)
+		b := New(root, "tr", "test")
+		b.courses = map[string]*histCourse{
+			"BLG 101E": {Name: "Intro"},
+			"BLG 102E": {Name: "C"},
+			"MAT 103E": {Name: "Math I"},
+			"MAT 104E": {Name: "Math II"},
+		}
+		if err := b.loadCourseExtras(); err != nil {
+			t.Fatal(err)
+		}
+		got := b.extras.prereq["BLG 102E"]
+		if got.Requirement != "BLG 101E MIN. DD" || got.ClassReq != "45,00" {
+			t.Errorf("BLG 102E prereq = %+v", got)
+		}
+		if got.SourceURL != "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=42" {
+			t.Errorf("BLG 102E sourceUrl = %q", got.SourceURL)
+		}
+		// Branch alanı boş düğümde branş ders kodundan türetilir.
+		mat := b.extras.prereq["MAT 104E"]
+		if mat.SourceURL != "https://obs.itu.edu.tr/public/GenelTanimlamalar/OnsartAra?DersBransKoduId=10" {
+			t.Errorf("MAT 104E sourceUrl = %q", mat.SourceURL)
+		}
+		if html := b.renderCoursePrereqs("BLG 102E"); !strings.Contains(html, `<a href="/ders/blg-101e/"><code>BLG 101E</code></a>`) {
+			t.Errorf("slim önşart HTML'i eksik:\n%s", html)
+		}
+	})
+}

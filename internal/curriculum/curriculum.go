@@ -175,6 +175,10 @@ type Client struct {
 	// MinVersionYear: geçerliliği bu yılın Güz döneminde ya da daha önce biten
 	// sürümler atlanır (o yıllarda kaydolup hâlâ okuyan öğrenci kalmadı). 0 = hepsi.
 	MinVersionYear int
+	// SkipArchived, eski (güncel olmayan) bir plan sürümü diskte zaten arşivlenmişse
+	// true döndürür; böylece değişmez eski sürümler yeniden çekilmez, ancak
+	// Plan.Versions metadata listesinde yer almaya devam eder.
+	SkipArchived func(programCode string, planID int) bool
 
 	mu     sync.Mutex
 	groups map[string][]Course // grupId -> alternatifler, programlar arası paylaşılıyor
@@ -414,6 +418,10 @@ func (c *Client) plan(ctx context.Context, p Program, warn func(string, ...any))
 	var kept []PlanVersion
 	for _, v := range vs[:len(vs)-1] {
 		if !c.keepVersion(v) {
+			continue
+		}
+		if !v.Latest && c.SkipArchived != nil && c.SkipArchived(p.Code, v.PlanID) {
+			kept = append(kept, v)
 			continue
 		}
 		old, err := c.PlanByID(ctx, p, v)

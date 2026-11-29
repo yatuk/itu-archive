@@ -55,7 +55,7 @@
 <link rel="preload" href="assets/vendor/fonts/space-grotesk-latin-ext-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Uygulama çekirdek CSS'i (kabuk + Dersler + paylaşılan bileşenler). Diğer
      sekmelerin stilleri css/<sekme>.css olarak sekme açılınca yüklenir. -->
-<link rel="stylesheet" href="assets/css/app.css?v=8e6b68fb8bea">
+<link rel="stylesheet" href="assets/css/app.css?v=405aabd8d244">
 <!-- Yalnız etkin dilin sözlüğü yüklenir (assets/i18n.js üst düzey await ile
      bekler). Aynı dil seçimi burada yapılıp sözlük modül ağacıyla paralel
      istenir; adresleri cmd/site sürümler. -->
@@ -275,6 +275,7 @@
     <button type="button" id="f-more-toggle" class="btn-ghost course-more-toggle" aria-expanded="false" aria-controls="filters-more" data-i18n="filterMore">Diğer filtreler</button>
     <div class="filters-more" id="filters-more" hidden>
      <label class="course-field"><span data-i18n="filterLevel">seviye</span> <select id="f-level">
+      <option value="" data-i18n="filterAll">hepsi</option>
       <option value="OL" data-i18n="levelAssociate">Önlisans</option>
       <option value="LS" selected data-i18n="levelBachelor">Lisans</option>
       <option value="LU" data-i18n="levelMaster">Yüksek Lisans</option>
@@ -734,7 +735,7 @@ curl.exe -fL --output index.json https://<span class="host">SİTE</span>/data/in
  <span id="foot-visits-row" hidden>· <span id="foot-visits"></span> ziyaret (30g)</span>
 </footer>
 
-<script type="module" src="assets/app.js?v=b7f57c8fc6d6"></script>
+<script type="module" src="assets/app.js?v=f1aa3c5e253b"></script>
 <script>
 (function () {
   var root = document.documentElement;

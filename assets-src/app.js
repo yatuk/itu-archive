@@ -3,7 +3,7 @@
    her sekmenin mantığı views/ altındaki kendi modülünde. Tüm veri docs/data
    altındaki statik JSON'lardan geliyor; sunucu tarafı yok. */
 
-import { $, getJSON, fmtDate, esc, setStatus, formatInt } from './core/utils.js?v=dde1e9339338';
+import { $, getJSON, fmtDate, esc, setStatus, formatInt, termLabel } from './core/utils.js?v=dde1e9339338';
 import { state, markIndexReady, indexReady } from './core/store.js?v=dde1e9339338';
 import { I18N } from './i18n.js?v=dde1e9339338';
 import { readLocalState, writeLocalState, isPlainObject } from './core/persistence.js?v=dde1e9339338';
@@ -152,9 +152,10 @@ async function boot() {
 
   // Dönem seçici (dersler görünümüne ait) + paylaşılabilir URL durumu.
   const termSel = $('#f-term');
+  const liveSuffix = I18N.lang === 'en' ? ' · live' : ' · canlı';
   termSel.innerHTML = ix.terms
     .filter((t) => !t.missing)
-    .map((t) => `<option value="${t.slug}">${t.label}${t.live ? ' · canlı' : ''}</option>`)
+    .map((t) => `<option value="${t.slug}">${esc(termLabel(t.slug, t.label))}${t.live ? liveSuffix : ''}</option>`)
     .join('');
   const params = new URLSearchParams(location.search);
   const coursePref = readLocalState('itu-courses-state', { fallback: {}, validate: isPlainObject });

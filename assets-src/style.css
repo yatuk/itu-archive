@@ -7324,7 +7324,7 @@ details.ab-faq summary:focus-visible { outline: 2px solid var(--cyan); outline-o
   /* Alt sekme çubuğu */
   html.mshell[data-theme="sade"] .tabs.app-tabs {
     position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 50;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.18fr); gap: 2px;
     margin: 0;
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
     border: 0; border-top: 1px solid var(--hairline-strong); border-radius: 0;

@@ -21,17 +21,17 @@ const GROUP_MAX = 8;
 
 // Sayfalar: sekmeler (SPA içi) ve ayrı araç sayfaları. kw: ek arama sözcükleri.
 const PAGES = [
-  { view: 'dersler', label: 'tabDersler', kw: 'courses ders arama sube' },
-  { view: 'dersplanim', label: 'tabDersplanim', kw: 'mufredat gpa gano not transkript curriculum' },
-  { view: 'onsart', label: 'tabOnsart', kw: 'onsart prerequisite harita' },
-  { view: 'sinavlar', label: 'tabSinavlar', kw: 'sinav exam final vize' },
-  { view: 'takvim', label: 'tabTakvim', kw: 'takvim calendar akademik' },
-  { view: 'program', label: 'tabProgram', kw: 'program haftalik schedule cizelge' },
-  { view: 'gecmis', label: 'tabGecmis', kw: 'gecmis history arsiv' },
-  { view: 'donemler', label: 'tabDonemler', kw: 'donem terms' },
-  { view: 'hakkinda', label: 'tabHakkinda', kw: 'hakkinda about api' },
-  { href: '/gano-hesaplama/', label: 'cmdkPageGpaCalc', kw: 'gano gpa hesaplama hesapla calculator' },
-  { href: '/kontenjan/', label: 'cmdkPageQuota', kw: 'kontenjan bos yer quota capacity' },
+  { view: 'dersler', label: 'tabDersler', desc: { tr: 'Aktif dönem şube ve kontenjanları', en: 'Active term sections and capacity' }, kw: 'courses ders arama sube' },
+  { view: 'dersplanim', label: 'tabDersplanim', desc: { tr: 'Ders planı, notlar ve GANO', en: 'Degree plan, grades and GPA' }, kw: 'mufredat gpa gano not transkript curriculum' },
+  { view: 'onsart', label: 'tabOnsart', desc: { tr: 'Bölüm önşart haritası', en: 'Department prerequisite map' }, kw: 'onsart prerequisite harita' },
+  { view: 'sinavlar', label: 'tabSinavlar', desc: { tr: 'Final ve mazeret sınav takvimi', en: 'Final and make-up exam schedule' }, kw: 'sinav exam final vize' },
+  { view: 'takvim', label: 'tabTakvim', desc: { tr: 'Kayıt, ders ve sınav tarihleri', en: 'Registration, class and exam dates' }, kw: 'takvim calendar akademik' },
+  { view: 'program', label: 'tabProgram', desc: { tr: 'Çakışmasız ders çizelgesi', en: 'Conflict-free weekly timetable' }, kw: 'program haftalik schedule cizelge' },
+  { view: 'gecmis', label: 'tabGecmis', desc: { tr: "2016'dan bugüne ders ve hoca arşivi", en: 'Course and instructor archive since 2016' }, kw: 'gecmis history arsiv' },
+  { view: 'donemler', label: 'tabDonemler', desc: { tr: 'Dönem dönem arşiv ve ham veri', en: 'Term-by-term archive and raw data' }, kw: 'donem terms' },
+  { view: 'hakkinda', label: 'tabHakkinda', desc: { tr: 'Veri kaynakları, API ve MCP', en: 'Data sources, API and MCP' }, kw: 'hakkinda about api' },
+  { href: '/gano-hesaplama/', label: 'cmdkPageGpaCalc', desc: { tr: 'Hızlı YANO ve GANO hesaplayıcı', en: 'Quick term and cumulative GPA' }, kw: 'gano gpa hesaplama hesapla calculator' },
+  { href: '/kontenjan/', label: 'cmdkPageQuota', desc: { tr: 'Kontenjan doluluk ve boş yer', en: 'Seat availability and fill rates' }, kw: 'kontenjan bos yer quota capacity' },
 ];
 
 const NO_INSTRUCTOR = new Set(['', '-', '--', '·', '.', '***']);
@@ -131,6 +131,7 @@ export function searchPalette(index, query, pages = PAGES, pageLabel = (p) => p.
     if (hits.length) groups.push({ id: 'instructors', items: hits.slice(0, GROUP_MAX).map(([, ins]) => ({ kind: 'instructor', instructor: ins })) });
   }
 
+  const hasActiveHits = groups.length > 0;
   const pageItems = [];
   for (const p of pages) {
     if (!q) { pageItems.push({ kind: 'page', page: p }); continue; }
@@ -138,6 +139,9 @@ export function searchPalette(index, query, pages = PAGES, pageLabel = (p) => p.
     if (wordScore(terms, hay.split(' '), hay) > 0) pageItems.push({ kind: 'page', page: p });
   }
   if (pageItems.length) groups.push({ id: 'pages', items: pageItems.slice(0, q ? GROUP_MAX : pages.length) });
+  if (index && qc.length >= 2 && !/^\d+$/.test(qc) && !hasActiveHits) {
+    groups.push({ id: 'history', items: [{ kind: 'history', query: String(query ?? '').trim() }] });
+  }
   return groups;
 }
 
@@ -226,6 +230,7 @@ function ensureHost() {
 function pageLabel(p) { return t(p.label); }
 
 function groupTitle(id) {
+  if (id === 'history') return I18N.lang === 'en' ? 'Past terms' : 'Geçmiş dönemler';
   return t({ crn: 'cmdkGroupCrn', courses: 'cmdkGroupCourses', instructors: 'cmdkGroupInstructors', pages: 'cmdkGroupPages' }[id]);
 }
 
@@ -242,8 +247,15 @@ function itemHtml(it) {
     const ins = it.instructor;
     return `<span class="cmdk-main">${esc(ins.name)}</span><span class="cmdk-meta">${esc(t('cmdkSections', { n: ins.sections }))}</span>`;
   }
+  if (it.kind === 'history') {
+    const label = I18N.lang === 'en'
+      ? `Search "${it.query}" in past terms`
+      : `"${it.query}" için Geçmiş dönemlerde ara`;
+    return `<span class="cmdk-main">${esc(label)}</span><span class="cmdk-meta" style="font-family:var(--sans)">${esc(t('tabGecmis'))}</span>`;
+  }
   const p = it.page;
-  return `<span class="cmdk-main">${esc(pageLabel(p))}</span><span class="cmdk-meta">${esc(p.href || `#${p.view}`)}</span>`;
+  const desc = p.desc ? (p.desc[I18N.lang] || p.desc.tr || '') : (p.href || `#${p.view}`);
+  return `<span class="cmdk-main">${esc(pageLabel(p))}</span><span class="cmdk-meta" style="font-family:var(--sans)">${esc(desc)}</span>`;
 }
 
 function render() {
@@ -256,7 +268,8 @@ function render() {
     for (const it of g.items) {
       const i = items.length;
       items.push(it);
-      html += `<div class="cmdk-opt is-${it.kind}" role="option" id="cmdk-o-${i}" data-i="${i}" aria-selected="false">${itemHtml(it)}</div>`;
+      const cls = it.kind === 'history' ? 'is-page is-history' : `is-${it.kind}`;
+      html += `<div class="cmdk-opt ${cls}" role="option" id="cmdk-o-${i}" data-i="${i}" aria-selected="false">${itemHtml(it)}</div>`;
     }
     html += '</div>';
   });
@@ -325,6 +338,11 @@ function run(i) {
     closePalette({ restore: false });
     opts.showView?.(p.view);
     document.getElementById(`tab-${p.view}`)?.focus({ preventScroll: true });
+    return;
+  }
+  if (it.kind === 'history') {
+    closePalette({ restore: false });
+    window.dispatchEvent(new CustomEvent('itu:goto-history', { detail: it.query }));
     return;
   }
   if (it.kind === 'instructor') {

@@ -30,9 +30,9 @@ let crnsApplied = false;
 let showWeekend = false;
 let showFullDay = false;
 // Takvim görünümü: 'grid' (haftalık ızgara) ya da 'agenda' (gün gün liste).
-// null → otomatik: dar ekranda (≤600px) gün gün, geniş ekranda ızgara.
+// null → otomatik: dar ekranda (≤640px) gün gün, geniş ekranda ızgara.
 let viewPref = null;
-const COMPACT_MQ = '(max-width: 600px)';
+const COMPACT_MQ = '(max-width: 640px)';
 // Mobil tek-gün sekmesi: FULL dizisindeki gün indeksi (0=Pzt); null → ilk
 // render'da bugüne (ya da dersi olan ilk güne) düşer, oturum boyunca kalıcı.
 let mobileDay = null;
@@ -172,6 +172,9 @@ export function initProgram() {
   });
   $('#p-favs').addEventListener('click', addFavorites);
   $('#p-altfind').addEventListener('click', openAltFind);
+  $('#p-conflict')?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-p-altfind]')) openAltFind();
+  });
   $('#p-full').addEventListener('change', () => { saveProgramView(); render(); });
   // Görünüm (ızgara / gün gün) ve ızgara seçenekleri (hafta sonu / tam gün aralığı).
   for (const radio of document.querySelectorAll('input[name="p-view"]')) {
@@ -395,6 +398,14 @@ async function loadTerm(slug) {
   render();
 }
 
+function shortInstructor(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '-' || s === '—') return '';
+  const parts = s.split(/\s*[,/]\s*/).map((p) => p.trim()).filter((p) => p && p !== '-');
+  if (!parts.length) return '';
+  return parts.length > 1 ? `${parts[0]} +${parts.length - 1}` : parts[0];
+}
+
 function search() {
   const q = fold($('#p-q').value.trim());
   const box = $('#p-results');
@@ -405,11 +416,17 @@ function search() {
     if (looseIncludes(hay[i], q)) hits.push(rows[i]);
   }
   box.hidden = false;
-  box.innerHTML = hits.map((r, idx) => { const [cap, enr] = effectiveQuota(r); return `
+  box.innerHTML = hits.map((r, idx) => {
+    const [cap, enr] = effectiveQuota(r);
+    const instr = shortInstructor(r[4]);
+    const quota = cap ? `${enr}/${cap}` : '·';
+    return `
     <button type="button" class="p-result" data-i="${idx}">
       <b>${esc(r[1])}</b><span>${esc(r[2])}</span>
-      <em>${esc(r[5] || '·')}</em><em>${cap ? `${enr}/${cap}` : '·'}</em>
-    </button>`; }).join('') || `<p class="empty">${esc(I18N.t('emptyRow'))}</p>`;
+      <em class="p-result-meta"><code class="p-result-crn" translate="no">CRN ${esc(r[0])}</code>${instr ? ` · ${esc(instr)}` : ''}</em>
+      <em class="p-result-when">${esc(r[5] || '·')} · ${esc(quota)}</em>
+    </button>`;
+  }).join('') || `<p class="empty">${esc(I18N.t('emptyRow'))}</p>`;
 }
 
 function hideResults() {
@@ -558,7 +575,7 @@ function renderConflicts({ pairs }) {
     const body = lines.length === 1
       ? ` · ${lines[0]}.`
       : `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
-    html = `${ICON_ALERT}<p><strong>${esc(I18N.t('progConflictTitle'))}</strong>${body} <span class="p-alert-hint">${esc(I18N.t('progConflictAltHint'))}</span></p>`;
+    html = `${ICON_ALERT}<div class="p-alert-body"><p><strong>${esc(I18N.t('progConflictTitle'))}</strong>${body} <span class="p-alert-hint">${esc(I18N.t('progConflictAltHint'))}</span></p><div class="p-alert-actions"><button type="button" class="btn-primary p-alert-cta" data-p-altfind>${esc(I18N.t('progAltFindBtn'))}</button></div></div>`;
   }
   // Aynı içerik yeniden yazılmaz: ekran okuyucu her render'da tekrar okumasın.
   if (html === lastConflictHtml) return;
@@ -1011,13 +1028,18 @@ function renderSummary(items, t) {
 }
 
 let summaryGen = 0;
-let finalsCache = null;
+const finalsCache = new Map();
 async function loadFinalsNote(items, box, gen) {
   try {
-    if (finalsCache === null) {
-      finalsCache = await getJSON(`data/exams/${term}.json`).catch(() => null);
+    const slug = term;
+    if (!slug) return;
+    if (!finalsCache.has(slug)) {
+      const list = state.index?.exams;
+      const hasExam = !Array.isArray(list) || list.includes(slug);
+      finalsCache.set(slug, hasExam ? await getJSON(`data/exams/${slug}.json`).catch(() => null) : null);
     }
-    const exams = finalsCache ? finalsCache.exams : null;
+    const sched = finalsCache.get(slug);
+    const exams = sched ? sched.exams : null;
     const crns = items.map((i) => i.row[0]);
     const conf = finalsConflict(exams, crns);
     if (!conf.length || gen !== summaryGen) return;
@@ -1531,7 +1553,11 @@ function ensureAltFindHost() {
 function closeAltFind() {
   if (afHost) afHost.hidden = true;
   document.body.classList.remove('modal-open');
-  if (afReturnFocus && document.contains(afReturnFocus)) afReturnFocus.focus();
+  if (afReturnFocus && document.contains(afReturnFocus) && !afReturnFocus.closest('[hidden]')) afReturnFocus.focus();
+  else {
+    const btn = $('#p-altfind');
+    if (btn && !btn.disabled) btn.focus();
+  }
   afReturnFocus = null;
 }
 

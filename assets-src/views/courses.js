@@ -99,15 +99,36 @@ function watchTableWidth() {
   }).observe(el);
 }
 
+let filterTimer = 0;
+function scheduleFilters() {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => {
+    filterTimer = 0;
+    applyFilters();
+  }, 120);
+}
+function cancelScheduledFilters() {
+  if (filterTimer) {
+    clearTimeout(filterTimer);
+    filterTimer = 0;
+  }
+}
+
 export function initCourses() {
-  $('#q').addEventListener('input', debounce(applyFilters, 120));
+  $('#q').addEventListener('input', () => {
+    renderChips();
+    scheduleFilters();
+  });
   $('#f-branch').addEventListener('change', applyFilters);
   $('#f-day').addEventListener('change', applyFilters);
   $('#f-time').addEventListener('change', applyFilters);
   $('#f-level').addEventListener('change', () => syncProgramFilter().then(applyFilters));
   $('#f-method').addEventListener('change', applyFilters);
   $('#f-program').addEventListener('change', applyFilters);
-  $('#f-code').addEventListener('input', debounce(applyFilters, 120));
+  $('#f-code').addEventListener('input', () => {
+    renderChips();
+    scheduleFilters();
+  });
   $('#f-open').addEventListener('change', applyFilters);
   $('#f-taken-hide')?.addEventListener('change', applyFilters);
   refreshTakenMarks();
@@ -271,10 +292,11 @@ export async function loadTerm(slug) {
 export async function syncProgramFilter(preferred = '') {
   const pSel = $('#f-program');
   if (!pSel) return;
-  const level = normalizeProgramLevel($('#f-level')?.value || 'LS');
+  const rawLevel = $('#f-level')?.value;
+  const level = rawLevel ? normalizeProgramLevel(rawLevel) : '';
   const map = await loadProgramMap();
   const programs = [...new Set((state.rows || []).flatMap((r) => programList(r)))]
-    .filter((code) => normalizeProgramLevel(map.get(code)?.level, code) === level)
+    .filter((code) => !level || normalizeProgramLevel(map.get(code)?.level, code) === level)
     .sort((a, b) => {
       const an = map.get(a)?.name || a;
       const bn = map.get(b)?.name || b;
@@ -318,6 +340,7 @@ export async function loadQuota(slug) {
 }
 
 export function applyFilters() {
+  cancelScheduledFilters();
   const q = fold($('#q').value.trim());
   const branch = $('#f-branch').value;
   const day = $('#f-day').value;
@@ -509,9 +532,9 @@ function renderChips() {
   if ($('#f-code').value.trim()) chips.push({ key: 'code', label: t('filterCode'), value: $('#f-code').value.trim() });
   if ($('#f-day').value) chips.push({ key: 'day', label: t('filterDay'), value: $('#f-day option:checked').textContent });
   if ($('#f-time').value) chips.push({ key: 'time', label: t('filterTime'), value: timeLabel($('#f-time').value) });
-  // Lisans varsayılandır; yalnızca kullanıcı başka bir seviye seçtiyse çip olur.
+  // Varsayılan Lisans dahil seçili seviye her zaman çip olarak görünür; × ile "hepsi"ne döner.
   const level = $('#f-level').value;
-  if (level && level !== 'LS') chips.push({ key: 'level', label: t('filterLevel'), value: programLevelLabel(level, I18N.lang) });
+  if (level) chips.push({ key: 'level', label: t('filterLevel'), value: programLevelLabel(level, I18N.lang) });
   if ($('#f-method').value) chips.push({ key: 'method', label: t('filterMethod'), value: $('#f-method').value });
   if ($('#f-program').value) chips.push({ key: 'program', label: t('filterProgram'), value: $('#f-program').value });
   if ($('#f-open').checked) chips.push({ key: 'open', text: t('filterOpen') });
@@ -537,7 +560,7 @@ async function clearFilter(key) {
     case 'code': $('#f-code').value = ''; break;
     case 'day': $('#f-day').value = ''; break;
     case 'time': $('#f-time').value = ''; break;
-    case 'level': $('#f-level').value = 'LS'; await syncProgramFilter(); break;
+    case 'level': $('#f-level').value = ''; await syncProgramFilter(); break;
     case 'method': $('#f-method').value = ''; break;
     case 'program': $('#f-program').value = ''; break;
     case 'open': $('#f-open').checked = false; break;
@@ -546,8 +569,7 @@ async function clearFilter(key) {
 }
 
 function resetFilterControls({ keepQuery = false } = {}) {
-  for (const sel of ['#f-branch', '#f-day', '#f-time', '#f-method', '#f-program']) $(sel).value = '';
-  $('#f-level').value = 'LS';
+  for (const sel of ['#f-branch', '#f-day', '#f-time', '#f-level', '#f-method', '#f-program']) $(sel).value = '';
   $('#f-code').value = '';
   $('#f-open').checked = false;
   if ($('#f-taken-hide')) $('#f-taken-hide').checked = false;
@@ -1359,10 +1381,61 @@ export function timetableConflicts(sessions) {
   return out;
 }
 
-// Bir gün içindeki oturumlara yan yana şerit atar: üst üste binen bir küme
-// kendi içinde eşit genişlikli şeritlere bölünür.
-function assignLanes(list) {
-  list.sort((a, b) => a.start - b.start || b.end - a.end);
+const TT_MAX_LANES = 3;
+
+function shortInstructor(instr) {
+  const first = String(instr ?? '').split(/[;,|]/)[0].trim();
+  if (NO_INSTRUCTOR.has(first)) return '';
+  const words = first.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return first;
+  return `${words[0][0]}. ${words[words.length - 1]}`;
+}
+
+function timetableQuotaStatus(row) {
+  const [cap, enr] = effectiveQuota(row);
+  if (!(Number(cap) > 0)) return '';
+  const q = quotaState(cap, enr);
+  if (q.kind === 'unknown') return '';
+  if (q.kind === 'full') {
+    const over = Math.max(0, q.enrolled - q.capacity);
+    return over ? t('quotaFullOver', { n: formatInt(over) }) : t('quotaFull');
+  }
+  return t('quotaLeft', { n: formatInt(q.remaining) });
+}
+
+// Bir gün içindeki oturumlara en çok maxLanes (varsayılan 3) yan yana şerit
+// atar. Aynı saat diliminde >3 şube çakışırsa ilk 2'si ayrı kart kalır, kalanı
+// tek bir "+N şube" özet kartında toplanır; karmaşık örtüşen kümelerde de şerit
+// sayısı 3'te sabitlenerek okunmaz dar şeritler önlenir. Saf fonksiyon.
+export function layoutTimetableDay(list, maxLanes = TT_MAX_LANES) {
+  const keepSlots = Math.max(1, maxLanes - 1);
+  const bySlot = new Map();
+  for (const s of list) {
+    const k = `${s.start}-${s.end}`;
+    if (!bySlot.has(k)) bySlot.set(k, []);
+    bySlot.get(k).push(s);
+  }
+  const items = [];
+  for (const group of bySlot.values()) {
+    if (group.length <= maxLanes) {
+      for (const s of group) items.push({ ...s, orig: s, kind: 'session' });
+    } else {
+      for (let i = 0; i < keepSlots; i++) items.push({ ...group[i], orig: group[i], kind: 'session' });
+      const rest = group.slice(keepSlots);
+      items.push({
+        kind: 'overflow',
+        day: rest[0].day,
+        start: rest[0].start,
+        end: rest[0].end,
+        sessions: rest,
+        count: rest.length,
+        codes: [...new Set(rest.map((x) => x.row[1]))],
+      });
+    }
+  }
+
+  items.sort((a, b) => a.start - b.start || b.end - a.end || (a.kind === 'overflow' ? 1 : 0) - (b.kind === 'overflow' ? 1 : 0));
+  const out = [];
   let cluster = [];
   let clusterEnd = -1;
   const flush = () => {
@@ -1372,15 +1445,40 @@ function assignLanes(list) {
       if (lane < 0) { lane = laneEnds.length; laneEnds.push(s.end); } else laneEnds[lane] = s.end;
       s.lane = lane;
     }
-    for (const s of cluster) s.lanes = laneEnds.length;
+    if (laneEnds.length <= maxLanes) {
+      for (const s of cluster) { s.lanes = laneEnds.length; out.push(s); }
+    } else {
+      const kept = [];
+      const collapsed = [];
+      for (const s of cluster) {
+        if (s.lane < keepSlots) { s.lanes = maxLanes; kept.push(s); }
+        else if (s.kind === 'overflow') collapsed.push(...s.sessions);
+        else collapsed.push(s.orig);
+      }
+      if (collapsed.length) {
+        kept.push({
+          kind: 'overflow',
+          day: collapsed[0].day,
+          start: Math.min(...collapsed.map((x) => x.start)),
+          end: Math.max(...collapsed.map((x) => x.end)),
+          sessions: collapsed,
+          count: collapsed.length,
+          codes: [...new Set(collapsed.map((x) => x.row[1]))],
+          lane: keepSlots,
+          lanes: maxLanes,
+        });
+      }
+      out.push(...kept);
+    }
     cluster = [];
   };
-  for (const s of list) {
+  for (const s of items) {
     if (cluster.length && s.start >= clusterEnd) flush();
     cluster.push(s);
     clusterEnd = Math.max(clusterEnd, s.end);
   }
   if (cluster.length) flush();
+  return out;
 }
 
 function renderTimetable() {
@@ -1426,18 +1524,46 @@ function renderTimetable() {
   const hourLabels = hours.map((h) => `<span style="top:${pct(h * 60)}">${String(h).padStart(2, '0')}:00</span>`).join('');
   const hourLines = hours.map((h) => `<i class="ctt-hl" style="top:${pct(h * 60)}"></i>`).join('');
 
+  const overflows = [];
   const dayCols = days.map((day) => {
-    const list = sessions.filter((s) => s.day === day);
-    assignLanes(list);
+    const list = layoutTimetableDay(sessions.filter((s) => s.day === day));
     const blocks = list.map((s) => {
       const time = `${fmtMin(s.start)}–${fmtMin(s.end)}`;
-      const gap = s.lanes > 4 ? 1 : 2;
+      const gap = 2;
       const width = 100 / s.lanes;
-      const dense = s.lanes >= 4 ? ' is-dense' : '';
-      const style = `top:${pct(s.start)};height:${(((s.end - s.start) / span) * 100).toFixed(3)}%;left:calc(${(s.lane * width).toFixed(3)}% + ${gap}px);width:calc(${width.toFixed(3)}% - ${gap * 2}px)`;
-      const conflict = inConflict.has(s);
-      return `<button type="button" class="ctt-block${dense}${conflict ? ' is-conflict' : ''}" style="${style}" data-code="${esc(s.row[1])}" title="${esc(`${s.row[1]} ${s.row[2]} · CRN ${s.row[0]}`)}" aria-label="${esc(t('ttOpenBlock', { code: s.row[1], time: `${dayLabel(day)} ${time}` }))}${conflict ? `, ${esc(t('ttConflict'))}` : ''}">`
-        + `<b class="code" translate="no">${esc(s.row[1])}</b><span class="when">${time}</span>${s.where ? `<span class="ctt-room">${esc(s.where)}</span>` : ''}</button>`;
+      const heightPct = (((s.end - s.start) / span) * 100).toFixed(3);
+      const pos = `top:${pct(s.start)};height:${heightPct}%;left:calc(${(s.lane * width).toFixed(3)}% + ${gap}px);width:calc(${width.toFixed(3)}% - ${gap * 2}px)`;
+
+      if (s.kind === 'overflow') {
+        const ovIdx = overflows.length;
+        overflows.push(s);
+        const conflict = s.sessions.some((x) => inConflict.has(x));
+        const moreLabel = I18N.lang === 'en'
+          ? `+${s.count} ${s.count === 1 ? 'section' : 'sections'}`
+          : `+${s.count} şube`;
+        const singleCode = s.codes.length === 1 ? s.codes[0] : '';
+        const subText = singleCode || `${s.codes.slice(0, 2).join(', ')}${s.codes.length > 2 ? '…' : ''}`;
+        const aria = I18N.lang === 'en'
+          ? `${moreLabel} (${subText}) on ${dayLabel(day)} ${time}, show in list`
+          : `${dayLabel(day)} ${time} · ${moreLabel} (${subText}), listede göster`;
+        const titleText = `${moreLabel} · ${s.codes.join(', ')} · ${dayLabel(day)} ${time}`;
+        const ovStyle = `${pos};background:var(--panel-2);border-style:dashed;justify-content:center`;
+        return `<button type="button" class="ctt-block ctt-overflow${conflict ? ' is-conflict' : ''}" style="${ovStyle}" data-overflow="${ovIdx}" title="${esc(titleText)}" aria-label="${esc(aria)}${conflict ? `, ${esc(t('ttConflict'))}` : ''}">`
+          + `<b class="ctt-more" style="color:var(--acid)">${esc(moreLabel)}</b>`
+          + (singleCode ? `<span class="code" translate="no">${esc(singleCode)}</span>` : `<span class="ctt-room">${esc(subText)}</span>`)
+          + `<span class="when">${time}</span></button>`;
+      }
+
+      const dense = s.lanes >= 3 ? ' is-dense' : '';
+      const conflict = inConflict.has(s.orig);
+      const blockPx = ((s.end - s.start) / 60) * 52;
+      const roomy = s.lanes <= 2 && blockPx >= (s.where ? 68 : 50);
+      const meta = roomy
+        ? [String(s.row[0]), shortInstructor(s.row[4]), timetableQuotaStatus(s.row)].filter(Boolean).join(' · ')
+        : '';
+      return `<button type="button" class="ctt-block${dense}${conflict ? ' is-conflict' : ''}" style="${pos}" data-code="${esc(s.row[1])}" data-crn="${esc(s.row[0])}" title="${esc(`${s.row[1]} ${s.row[2]} · CRN ${s.row[0]}`)}" aria-label="${esc(t('ttOpenBlock', { code: s.row[1], time: `${dayLabel(day)} ${time}` }))}${conflict ? `, ${esc(t('ttConflict'))}` : ''}">`
+        + `<b class="code" translate="no">${esc(s.row[1])}</b><span class="when">${time}</span>${s.where ? `<span class="ctt-room">${esc(s.where)}</span>` : ''}`
+        + `${meta ? `<span class="ctt-meta" style="font-family:var(--mono);font-size:10px;color:var(--dimmer)">${esc(meta)}</span>` : ''}</button>`;
     }).join('');
     return `<div class="ctt-day">${hourLines}${blocks}</div>`;
   }).join('');
@@ -1453,9 +1579,21 @@ function renderTimetable() {
       </div>
     </div>`;
 
-  // Bloğa tıklayınca ders detay paneli açılır (Faz 2.2: her yerden aynı panel).
+  // Bloğa tıklayınca ders detay paneli açılır (Faz 2.2: her yerden aynı panel);
+  // "+N şube" özet kartı ilgili gün/dersle liste görünümüne döner.
   wrap.querySelectorAll('.ctt-block').forEach((block) => {
     block.addEventListener('click', () => {
+      if (block.dataset.overflow !== undefined) {
+        const ov = overflows[Number(block.dataset.overflow)];
+        if (!ov) return;
+        if ($('#sel-only')?.checked) $('#sel-only').checked = false;
+        $('#f-day').value = ov.day;
+        if (ov.codes.length === 1) $('#f-code').value = ov.codes[0];
+        else $('#f-time').value = timeBucket(ov.start);
+        setTimetable(false);
+        applyFilters();
+        return;
+      }
       window.dispatchEvent(new CustomEvent('itu:course-detail', { detail: { code: block.dataset.code, source: 'tt' } }));
     });
   });

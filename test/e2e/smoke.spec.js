@@ -1400,10 +1400,10 @@ test.describe('Önşart haritası', () => {
       Math.abs(el.width - Math.round(el.clientWidth * (window.devicePixelRatio || 1))) <= 1,
     )).toBe(true);
     if ((page.viewportSize()?.width || 0) > 1000) {
-      // Ders/havuz kartı artık haritanın altında tam genişlikte: panel açıkken
-      // harita daralmaz, kapanınca da aynı genişlikte kalır.
-      expect(detailWidth).toBeGreaterThan(900);
-      await expect.poll(() => canvas.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(detailWidth - 1);
+      // Masaüstünde detay/havuz paneli haritanın sağında (340px) açılır;
+      // harita okunur genişlikte kalır, kapanınca tam genişliğe döner.
+      expect(detailWidth).toBeGreaterThan(600);
+      await expect.poll(() => canvas.evaluate((el) => el.clientWidth)).toBeGreaterThan(detailWidth + 200);
     }
     expect(new URL(page.url()).searchParams.has('pool')).toBe(false);
   });

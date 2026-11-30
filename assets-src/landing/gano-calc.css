@@ -14,26 +14,28 @@
 .lpg-calc { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; margin: 0; }
 
 /* --- ders defteri */
-/* Dar kapta haplar ad + kredinin altında tam genişlikte bir şerit olur;
-   kap yeterince genişse (@container) defter tek satıra iner. */
+/* 1020px altındaki kaplarda temiz iki satırlı kart düzeni (ad+kredi+sil üstte,
+   15 harf hapı ferah bir tepside tam genişlikte altta); geniş kaplarda
+   (@container min-width: 1020px) tek satıra iner. */
 .lpg-input { container-type: inline-size; }
 .lpg-head, .lpg-row {
   display: grid; grid-template-columns: minmax(0, 1fr) 116px 36px;
-  gap: 8px 10px; align-items: center; padding: 0 14px;
+  gap: 10px 10px; align-items: center; padding: 0 16px;
 }
 .lpg-head {
-  padding-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  padding-top: 11px; padding-bottom: 9px; border-bottom: 1px solid var(--line);
   color: var(--dimmer); font-weight: 600; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
 }
 .lpg-h-gr { display: none; }
 .lpg-row .lpg-gp { grid-column: 1 / -1; grid-row: 2; }
-@container (min-width: 900px) {
-  .lpg-head, .lpg-row { grid-template-columns: minmax(110px, 170px) 116px minmax(0, 1fr) 36px; }
+@container (min-width: 1020px) {
+  .lpg-head, .lpg-row { grid-template-columns: minmax(140px, 200px) 116px minmax(0, 1fr) 36px; gap: 8px 12px; }
   .lpg-h-gr { display: block; grid-column: 3 / -1; }
-  .lpg-row .lpg-gp { grid-column: 3; grid-row: 1; }
+  .lpg-row .lpg-gp { grid-column: 3; grid-row: 1; padding: 3px; gap: 3px; }
 }
 .lpg-rows { min-width: 0; }
-.lpg-row { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+.lpg-row { padding-top: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--line); min-width: 0; }
+.lpg-row:hover { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
 .lpg-c-nm { min-width: 0; }
 .lpg-ex {
   display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; letter-spacing: .07em;
@@ -66,18 +68,30 @@
 .lpg-sb:hover { color: var(--acid); }
 .lpg-sb:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 
-/* Harf hapları: seçili olan katsayı rengiyle dolar; diğerleri altta ince
-   bir renk çizgisiyle rampayı gösterir. Harf her zaman yazılıdır. */
-.lpg-gp { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; min-width: 0; }
+/* Harf hapları: hafif zeminli tepsi içinde seçili olan katsayı rengiyle dolar
+   ve hafifçe yükselir; diğerleri altta ince bir renk çizgisiyle rampayı gösterir.
+   Harf her zaman yazılıdır. */
+.lpg-gp {
+  display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; min-width: 0;
+  padding: 4px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line);
+}
 .lpg-gp-pill {
   --gp-c: color-mix(in hsl, var(--gp-hi) var(--gp-w, 50%), var(--gp-lo));
-  min-width: 0; height: 32px; margin: 0; padding: 0; border-radius: 6px; cursor: pointer;
+  min-width: 0; height: 34px; margin: 0; padding: 0; border-radius: 6px; cursor: pointer;
   border: 1px solid var(--line); background: var(--panel); color: var(--dim);
   font: 600 12px/1 var(--mono); letter-spacing: -.01em;
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--gp-c) 70%, transparent);
 }
-.lpg-gp-pill:hover { color: var(--fg); border-color: var(--line-hot); }
-.lpg-gp-pill[aria-checked="true"] { background: var(--gp-c); border-color: var(--gp-c); color: var(--gp-on); box-shadow: none; }
+.lpg-gp-pill:hover {
+  color: var(--fg); border-color: var(--line-hot);
+  background: color-mix(in srgb, var(--gp-c) 12%, var(--panel));
+}
+.lpg-gp-pill[aria-checked="true"] {
+  background: var(--gp-c); border-color: var(--gp-c); color: var(--gp-on);
+  font-weight: 700;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--gp-c) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22);
+  transform: translateY(-1px);
+}
 .lpg-gp-pill:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; position: relative; z-index: 1; }
 
 .lpg-rm {
@@ -184,8 +198,9 @@
 }
 @media (max-width: 520px) {
   /* Telefonda 5 × 3: her hap en az 44 px genişlikte kalır. */
-  .lpg-row .lpg-gp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lpg-row .lpg-gp { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; gap: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lpg-gp-pill { transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .lpg-row { transition: background-color .15s ease; }
+  .lpg-gp-pill { transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 }

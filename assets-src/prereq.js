@@ -118,6 +118,10 @@ import { planEquivalents } from './core/prereq-equiv.js';
   const MAX_ZOOM = 3;
 
   const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cleanCourseName = (name) => {
+    const s = String(name || '').trim();
+    return (!s || s === '-' || s === '—' || s === '·') ? '' : s;
+  };
 
   class PlanGraph {
     constructor(root) {
@@ -134,11 +138,63 @@ import { planEquivalents } from './core/prereq-equiv.js';
       this.drag = null;
       this.nodes = null;
       this.resizeFrame = 0;
+      const wrap = root.querySelector('.pg-canvas-wrap');
+      this.initZoomBar(wrap);
       // Kutu boyu değişince (pencere, detay kartı, görünüm geçişi) bitmap ve
       // kamera tek frame'de birlikte yenilenir; aksi halde CSS bitmap'i sıkıştırır.
       this.ro = new ResizeObserver(() => this.queueResize());
-      this.ro.observe(root.querySelector('.pg-canvas-wrap'));
+      this.ro.observe(wrap);
       this.bindInput();
+    }
+
+    initZoomBar(wrap) {
+      if (!wrap) return;
+      let bar = wrap.querySelector('.pg-zoom-bar');
+      if (!bar) {
+        const en = I18N.lang === 'en';
+        bar = document.createElement('div');
+        bar.className = 'pg-zoom-bar';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', en ? 'Map zoom controls' : 'Harita yakınlaştırma kontrolleri');
+        bar.innerHTML = `
+          <button type="button" class="pg-zoom-btn" data-pg-zoom="out" aria-label="${en ? 'Zoom out' : 'Uzaklaştır'}" title="${en ? 'Zoom out' : 'Uzaklaştır'}" disabled>−</button>
+          <button type="button" class="pg-zoom-btn" data-pg-zoom="in" aria-label="${en ? 'Zoom in' : 'Yakınlaştır'}" title="${en ? 'Zoom in' : 'Yakınlaştır'}" disabled>+</button>
+          <button type="button" class="pg-zoom-btn" data-pg-zoom="fit" aria-label="${en ? 'Fit map to view' : 'Haritayı ekrana sığdır'}" title="${en ? 'Fit map to view' : 'Haritayı ekrana sığdır'}" disabled>${en ? 'Fit' : 'Sığdır'}</button>`;
+        wrap.appendChild(bar);
+      }
+      this.zoomBar = bar;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pg-zoom]');
+        if (!btn || btn.disabled) return;
+        const act = btn.dataset.pgZoom;
+        if (act === 'in') this.zoomBy(1.25);
+        else if (act === 'out') this.zoomBy(1 / 1.25);
+        else if (act === 'fit') this.fitView();
+      });
+    }
+
+    syncZoomButtons() {
+      if (!this.zoomBar) return;
+      const off = !this.nodes || !this.nodes.length;
+      this.zoomBar.querySelectorAll('.pg-zoom-btn').forEach((b) => { b.disabled = off; });
+    }
+
+    zoomBy(factor) {
+      if (!this.nodes) return;
+      const cx = this.canvas.clientWidth / 2;
+      const cy = this.canvas.clientHeight / 2;
+      const [wx, wy] = this.screenToWorld(cx, cy);
+      this.cam.k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.cam.k * factor));
+      const [sx, sy] = this.worldToScreen(wx, wy);
+      this.cam.x += cx - sx;
+      this.cam.y += cy - sy;
+      this.draw();
+    }
+
+    fitView() {
+      if (!this.nodes) return;
+      this.fitToView();
+      this.draw();
     }
 
     queueResize() {
@@ -151,12 +207,13 @@ import { planEquivalents } from './core/prereq-equiv.js';
 
     // build: node = { code, label, name, kind:'course'|'elective', lane, requirement, options, offPlan }
     // edge = { from, to } (kod)
-    async build(nodes, edges, laneTitles, statusLabel) {
+    async build(nodes, edges, laneTitles, statusLabel, equiv = null) {
       this.laneTitles = laneTitles;
       this.nodes = nodes.map((n) => ({ ...n, x: 0, y: 0, deg: 0 }));
       this.byCode = new Map(this.nodes.map((n) => [n.code, n]));
-      this.equiv = new Map();
+      this.equiv = equiv ? new Map(equiv) : new Map();
       this.indexEdges(edges);
+      this.syncZoomButtons();
 
       this.hay = this.nodes.map((n) => fold(`${n.label || ''} ${n.name || ''}`));
       this.focus = null; this.related = null;
@@ -360,14 +417,33 @@ import { planEquivalents } from './core/prereq-equiv.js';
       });
 
       // Kenarlar: önce sönük olanlar, sonra odak zinciri üstte.
+      // Birden fazla dönem sütunu atlayan kenarlar (örn. 3. yy → 5. yy) ara
+      // sütunlardaki kart metinlerini kesmemek için satırlar arası boş koridordan geçer.
       const edgeOn = (e) => focused && this.related.has(e.from.code) && this.related.has(e.to.code);
       const ordered = [...this.edges].sort((a, b) => edgeOn(a) - edgeOn(b));
+      const gutterUse = new Map();
+      const gapHalf = (ROW_H - NODE_H) / 2;
+      const colGapHalf = (LANE_W - NODE_W) / 2;
       for (const e of ordered) {
         const on = edgeOn(e);
-        const [x1, y1] = this.worldToScreen(e.from.x + NODE_W / 2, e.from.y);
-        const [x2, y2] = this.worldToScreen(e.to.x - NODE_W / 2, e.to.y);
+        const wx1 = e.from.x + NODE_W / 2, wy1 = e.from.y;
+        const wx2 = e.to.x - NODE_W / 2, wy2 = e.to.y;
+        const [x1, y1] = this.worldToScreen(wx1, wy1);
+        const [x2, y2] = this.worldToScreen(wx2, wy2);
+        let route = null;
+        if (e.to.lane - e.from.lane > 1) {
+          const midY = (wy1 + wy2) / 2;
+          const gIdx = Math.max(1, Math.round((midY - TOP + gapHalf) / ROW_H));
+          const used = gutterUse.get(gIdx) || 0;
+          gutterUse.set(gIdx, used + 1);
+          const spread = used === 0 ? 0 : (used % 2 === 1 ? 1 : -1) * Math.min(4, Math.ceil(used / 2) * 2.5);
+          const wGy = TOP + gIdx * ROW_H - gapHalf + spread;
+          const [exitX, gy] = this.worldToScreen(wx1 + colGapHalf, wGy);
+          const [enterX] = this.worldToScreen(wx2 - colGapHalf, wGy);
+          route = { exitX, enterX, gy };
+        }
         ctx.globalAlpha = (this.alpha ?? 1) * (on ? 1 : (focused ? 0.18 : 0.5));
-        drawEdge(ctx, [x1, y1], [x2, y2], on ? c.acid : c.hot, on ? 2.2 : 1.3, e.alt || e.equiv, k);
+        drawEdge(ctx, [x1, y1], [x2, y2], on ? c.acid : c.hot, on ? 2.2 : 1.3, e.alt || e.equiv, k, route);
       }
 
       // Düğümler
@@ -429,12 +505,29 @@ import { planEquivalents } from './core/prereq-equiv.js';
             ctx.fillStyle = sel ? c.bg : c.dim;
             ctx.fillText(fitText(ctx, n.name, (NODE_W - 30) * k), x + 25 * k, y + 24 * k);
           } else {
-            ctx.font = codeFont;
-            ctx.fillStyle = sel ? c.bg : c.fg;
-            ctx.fillText(n.label || '·', x + 8 * k, y + 17 * k);
-            ctx.font = nameFont;
-            ctx.fillStyle = sel ? c.bg : c.dim;
-            ctx.fillText(fitText(ctx, n.name || '', (NODE_W - 14) * k), x + 8 * k, y + 31 * k);
+            const title = cleanCourseName(n.name);
+            if (!n.label) {
+              ctx.font = nameFont;
+              ctx.fillStyle = sel ? c.bg : c.dimmer;
+              ctx.fillText(I18N.lang === 'en' ? 'Unmapped' : 'Kodsuz', x + 8 * k, y + 16 * k);
+              ctx.font = elecFont;
+              ctx.fillStyle = sel ? c.bg : c.fg;
+              ctx.fillText(fitText(ctx, title || (I18N.lang === 'en' ? 'Title unavailable' : 'Ders adı yok'), (NODE_W - 14) * k), x + 8 * k, y + 31 * k);
+            } else if (!title) {
+              ctx.font = codeFont;
+              ctx.fillStyle = sel ? c.bg : c.fg;
+              ctx.fillText(n.label, x + 8 * k, y + 17 * k);
+              ctx.font = nameFont;
+              ctx.fillStyle = sel ? c.bg : c.dimmer;
+              ctx.fillText(fitText(ctx, I18N.lang === 'en' ? 'Title unavailable' : 'Ders adı yok', (NODE_W - 14) * k), x + 8 * k, y + 31 * k);
+            } else {
+              ctx.font = codeFont;
+              ctx.fillStyle = sel ? c.bg : c.fg;
+              ctx.fillText(n.label, x + 8 * k, y + 17 * k);
+              ctx.font = nameFont;
+              ctx.fillStyle = sel ? c.bg : c.dim;
+              ctx.fillText(fitText(ctx, title, (NODE_W - 14) * k), x + 8 * k, y + 31 * k);
+            }
           }
         }
         // Geçilen ders: sağ üst köşede onay işareti (renk körlüğüne karşı
@@ -516,6 +609,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       this.byCode = null;
       this.focus = null;
       this.related = null;
+      this.syncZoomButtons();
       prereqModule?.unmountPrereqDetail();
       this.detail.innerHTML = '';
       this.root.classList.remove('pg-has-detail');
@@ -589,11 +683,12 @@ import { planEquivalents } from './core/prereq-equiv.js';
         return `<li><button type="button" class="pg-dep" data-pan="${esc(c)}"><span><span class="num" translate="no">${esc(d.label || c)}</span> ${esc(d.name || '')}</span><span class="num pg-dep-sem">${laneOf(c)}.</span></button></li>`;
       }).join('');
 
+      const cleanName = cleanCourseName(n.name);
       this.detail.innerHTML = `<div class="pg-det">
         <div class="pg-det-col pg-det-main">
           <div class="pg-det-top"><span class="pg-k">${esc(tf('pgFocusedCourse', { n: semNo }))}</span>
             <button type="button" class="pg-detail-close" aria-label="${esc(I18N.t('pgDetailCloseAriaLabel'))}">×</button></div>
-          <h3><span class="num" translate="no">${esc(n.label || '·')}</span> ${esc(n.name || I18N.t('pgCourseNameUnavailable'))}</h3>
+          <h3>${n.label ? `<span class="num" translate="no">${esc(n.label)}</span> ` : ''}${esc(cleanName || I18N.t('pgCourseNameUnavailable'))}</h3>
           ${facts.length ? `<div class="pg-facts">${facts.join('')}</div>` : ''}
           <p class="pg-term-line">${n.nocode ? esc(I18N.t('dpNoCodeInPlan')) : esc(I18N.t('statLoading'))}</p>
           ${n.nocode ? '' : `<div class="pg-det-actions">
@@ -825,9 +920,10 @@ import { planEquivalents } from './core/prereq-equiv.js';
           this.tip.hidden = false;
           this.tip.style.left = (e.clientX - rect.left + 14) + 'px';
           this.tip.style.top = (e.clientY - rect.top + 10) + 'px';
+          const tipTitle = cleanCourseName(n.name);
           this.tip.textContent = n.kind === 'elective'
             ? `${n.name} · ${(n.options || []).length} ${I18N.t('pgOptionsWord')}`
-            : (n.name ? `${n.label || '·'}: ${n.name}` : n.label);
+            : (n.label ? (tipTitle ? `${n.label}: ${tipTitle}` : n.label) : (tipTitle || (I18N.lang === 'en' ? 'Unmapped course' : 'Kodsuz ders')));
         } else {
           this.tip.hidden = true;
         }
@@ -842,13 +938,27 @@ import { planEquivalents } from './core/prereq-equiv.js';
   // drawEdge, iki sütun arasında yumuşak bir eğri çizer ve hedefe küçük bir
   // ok ucu ekler — önşart ilişkisinin yönü (A, B'nin önşartıysa A→B) her
   // zaman görünsün diye. dash=true ise "alternatif" (VEYA) kenarı çizilir.
-  function drawEdge(ctx, [x1, y1], [x2, y2], color, width, dash, k = 1) {
+  // Birden fazla sütun atlayan kenarlarda route = { exitX, enterX, gy } verilir:
+  // çizgi satırlar arasındaki yatay boşluktan (gy) yuvarlak köşelerle geçer.
+  function drawEdge(ctx, [x1, y1], [x2, y2], color, width, dash, k = 1, route = null) {
     const ah = 6 * Math.max(0.7, k);
     const ex = x2 - ah * 0.8;
-    const midX = (x1 + ex) / 2;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.bezierCurveTo(midX, y1, midX, y2, ex, y2);
+    if (route && route.enterX > route.exitX && ex > route.enterX) {
+      const { exitX, enterX, gy } = route;
+      const halfSpan = (enterX - exitX) / 2;
+      const r1 = Math.max(0, Math.min(8 * k, (exitX - x1) * 0.85, Math.abs(gy - y1) / 2, halfSpan));
+      const r2 = Math.max(0, Math.min(8 * k, (ex - enterX) * 0.85, Math.abs(y2 - gy) / 2, halfSpan));
+      ctx.arcTo(exitX, y1, exitX, gy, r1);
+      ctx.arcTo(exitX, gy, enterX, gy, r1);
+      ctx.arcTo(enterX, gy, enterX, y2, r2);
+      ctx.arcTo(enterX, y2, ex, y2, r2);
+      ctx.lineTo(ex, y2);
+    } else {
+      const midX = (x1 + ex) / 2;
+      ctx.bezierCurveTo(midX, y1, midX, y2, ex, y2);
+    }
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     if (dash) ctx.setLineDash([5, 4]);
@@ -1405,33 +1515,24 @@ import { planEquivalents } from './core/prereq-equiv.js';
     const seq = ++selectSeq;
     delete root.dataset.equivReady;
     const slotCodes = readAllGrades()?.[code]?.requiredSlots || {};
-    const { nodes, edges, laneTitles } = buildProgramGraph(plan, reqByCode.edges, reqByCode.req, slotCodes);
-    // Eşdeğerlik katalog dosyalarına bağlı: harita önce çizilir, katalog
-    // geldikçe (arka planda) kenarlar ve uyarılar yerinde tazelenir.
-    const equivPromise = findPlanEquivalents(nodes, reqByCode.req);
+    const initial = buildProgramGraph(plan, reqByCode.edges, reqByCode.req, slotCodes);
+    // Katalog tabanlı eşdeğerlikleri çizimden önce çöz: Harita, Liste, durum
+    // satırı ve planda-yok uyarısı ilk andan itibaren tutarlı sayıları gösterir.
+    const equiv = await findPlanEquivalents(initial.nodes, reqByCode.req);
+    if (seq !== selectSeq) return;
+    const { nodes, edges, laneTitles } = equiv.size
+      ? buildProgramGraph(plan, reqByCode.edges, reqByCode.req, slotCodes, equiv)
+      : initial;
 
     root.querySelector('.pg-plan-label').textContent = plan.planLabel || '';
     renderSemesterList(root, plan, nodes, graph);
     renderWarnBox(root, nodes);
     const statusOf = (n, e) => [plan.programName, `${n} ${I18N.t('pgCourseSlotWord')}`, tf('pgEdgeCount', { n: e })].join(' · ');
-    await graph.build(nodes, edges, laneTitles, statusOf(nodes.length, edges.length));
+    await graph.build(nodes, edges, laneTitles, statusOf(nodes.length, edges.length), equiv);
+    if (seq !== selectSeq) return;
     renderMobileExplorer(root, plan, graph);
     applyProgress(root);
     statusEl.classList.remove('busy');
-
-    const builtNodes = graph.nodes;
-    const equiv = await equivPromise;
-    // Bu arada başka program seçildiyse (ya da graf yeniden kurulduysa) bırak.
-    if (seq !== selectSeq || graph.nodes !== builtNodes) return;
-    if (!equiv.size) { root.dataset.equivReady = '1'; return; }
-    const rich = buildProgramGraph(plan, reqByCode.edges, reqByCode.req, slotCodes, equiv);
-    graph.enrich(rich.nodes, rich.edges, equiv);
-    graph.statusLabel = statusOf(rich.nodes.length, rich.edges.length);
-    graph.renderStatus();
-    renderSemesterList(root, plan, graph.nodes, graph);
-    if (graph.focus) markListFocus(root, graph.focus);
-    renderWarnBox(root, graph.nodes);
-    applyProgress(root);
     root.dataset.equivReady = '1';
   }
   let selectSeq = 0;
@@ -1480,9 +1581,10 @@ import { planEquivalents } from './core/prereq-equiv.js';
     const txt = (tr, english) => en ? english : tr;
     const courseButton = (code, rel = '') => {
       const n = byCode.get(code) || { code, name: '' };
+      const title = cleanCourseName(n.name);
       return `<button type="button" class="pg-mobile-course" data-focus-code="${esc(code)}">
         <span><b>${esc(n.code)}</b>${rel ? `<small>${esc(rel)}</small>` : ''}</span>
-        <em>${esc(n.name || txt('Ders adı arşivde bulunamadı', 'Course name unavailable in archive'))}</em><i aria-hidden="true">›</i>
+        <em>${esc(title || txt('Ders adı arşivde bulunamadı', 'Course name unavailable in archive'))}</em><i aria-hidden="true">›</i>
       </button>`;
     };
     const renderIndex = () => {
@@ -1510,7 +1612,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       box.innerHTML = `<div class="pg-mobile-explorer-head"><button type="button" class="pg-mobile-back">← ${txt('Dönemler', 'Terms')}</button><button type="button" class="pg-mobile-detail" data-detail-code="${esc(code)}">${txt('Ders detayı', 'Course details')}</button></div>
         <div class="pg-mobile-flow">
           <section><h3>${txt('Önce alınması gerekenler', 'Required before')}</h3>${logic ? `<p class="pg-mobile-logic">${esc(logic)}</p>` : ''}${before.length ? before.map((c) => courseButton(c, txt('önşart', 'prerequisite'))).join('') : `<p class="pg-mobile-empty">${txt('Kayıtlı önşart yok.', 'No recorded prerequisite.')}</p>`}</section>
-          <article class="pg-mobile-selected"><span>${txt('Seçili ders', 'Selected course')}</span><b>${esc(n.code)}</b><h2>${esc(n.name || txt('Ders adı arşivde bulunamadı', 'Course name unavailable in archive'))}</h2>${n.requirement ? `<p>${esc(n.requirement)}</p>` : ''}${source ? `<p class="pg-mobile-source">${txt('Kaynak', 'Source')}: <a href="${esc(source.sourceUrl)}" target="_blank" rel="noopener">İTÜ OBS ↗</a>${source.verifiedAt ? ` · ${new Date(source.verifiedAt).toLocaleDateString('tr-TR')}` : ''}</p>` : ''}</article>
+          <article class="pg-mobile-selected"><span>${txt('Seçili ders', 'Selected course')}</span><b>${esc(n.code)}</b><h2>${esc(cleanCourseName(n.name) || txt('Ders adı arşivde bulunamadı', 'Course name unavailable in archive'))}</h2>${n.requirement ? `<p>${esc(n.requirement)}</p>` : ''}${source ? `<p class="pg-mobile-source">${txt('Kaynak', 'Source')}: <a href="${esc(source.sourceUrl)}" target="_blank" rel="noopener">İTÜ OBS ↗</a>${source.verifiedAt ? ` · ${new Date(source.verifiedAt).toLocaleDateString('tr-TR')}` : ''}</p>` : ''}</article>
           <section><h3>${txt('Bu dersten sonra açılanlar', 'Courses unlocked after')}</h3>${after.length ? after.map((c) => courseButton(c, txt('bu dersi ister', 'requires this course'))).join('') : `<p class="pg-mobile-empty">${txt('Bu dersi doğrudan isteyen başka ders yok.', 'No course directly requires this course.')}</p>`}</section>
         </div>`;
       wire();
@@ -1549,9 +1651,10 @@ import { planEquivalents } from './core/prereq-equiv.js';
           pre = `${I18N.t('pgListPrereq')} ${n.reqSummary}${n.offPlan ? ` (${I18N.t('pgNotInPlan')})` : ''}`;
           if (n.offPlan) cls = ' w';
         } else pre = I18N.t('pgListNoPrereq');
+        const cleanName = cleanCourseName(n.name);
         const title = n.kind === 'elective'
           ? `<span class="pg-li-name">${esc(n.name)}</span>`
-          : `<span class="pg-li-name">${n.label ? `<span class="pg-li-code num" translate="no">${esc(n.label)}</span> ` : ''}${esc(n.name || '')}</span>`;
+          : `<span class="pg-li-name">${n.label ? `<span class="pg-li-code num" translate="no">${esc(n.label)}</span> ` : ''}${esc(cleanName || (I18N.lang === 'en' ? 'Title unavailable' : 'Ders adı yok'))}</span>`;
         return `<li><button type="button" class="pg-li" data-code="${esc(n.code)}">${title}<small class="pg-li-pre${cls}">${esc(pre)}</small></button></li>`;
       }).join('');
       return `<li class="pg-lsem"><h3>${esc(laneTitle(sem.title))}</h3><ul>${items}</ul></li>`;

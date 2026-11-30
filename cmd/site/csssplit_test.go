@@ -208,7 +208,7 @@ func TestAppCSSBucketClassesOnlyRenderedByOwners(t *testing.T) {
 		}
 		units[rel] = string(b)
 	}
-	for _, pattern := range []string{"assets-src/*.js", "assets-src/*/*.js", reactUI + "*.tsx"} {
+	for _, pattern := range []string{"assets-src/*.js", "assets-src/*/*.js"} {
 		matches, err := filepath.Glob(filepath.Join(root, filepath.FromSlash(pattern)))
 		if err != nil {
 			t.Fatal(err)

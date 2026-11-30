@@ -52,8 +52,6 @@ func tokenRE(prefixes ...string) []*regexp.Regexp {
 	return out
 }
 
-const reactUI = "react-widgets/dersler-table/src/components/ui/"
-
 // appCSSBuckets: bir seçici birden çok kovaya uyuyorsa çekirdekte kalır.
 // #view-<ad> kimliği diğer belirteçlerden önce gelir: o görünümün içindeki her
 // şey, başka bir kovanın sınıfını taşısa bile o görünüme aittir. Kova adları
@@ -66,10 +64,10 @@ var appCSSBuckets = []cssBucket{
 		tokens: tokenRE("#view-dersplanim", "#dp-", ".dp-", ".curriculum-", ".gpa-", ".transcript-"),
 		owners: []string{"assets-src/views/dersplanim.js", "assets-src/core/transcript.js", "assets-src/core/planstore.js",
 			"assets-src/core/planner.js", "assets-src/core/grades.js", "assets-src/core/backup.js", "assets-src/core/pdf-extract.js",
-			reactUI + "curriculum-plan.tsx", "index#view-dersplanim"}},
+			"assets-src/core/curriculum-plan.js", "index#view-dersplanim"}},
 	{name: "onsart", app: true,
 		tokens: tokenRE("#view-onsart", "#pg-", ".pg-"),
-		owners: []string{"assets-src/prereq.js", reactUI + "prereq-detail.tsx", "index#view-onsart"}},
+		owners: []string{"assets-src/prereq.js", "assets-src/core/prereq-detail.js", "index#view-onsart"}},
 	{name: "program", app: true,
 		tokens: tokenRE("#view-program", "#p-", ".p-", "#af-", ".af-"), shared: []string{".p-danger"},
 		owners: []string{"assets-src/views/program.js", "assets-src/core/altfind.js", "index#view-program"}},

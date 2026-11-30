@@ -9,7 +9,7 @@
   --gp-hi: #22c55e; --gp-lo: #ef4444; --gp-on: #08120c;
   --lpg-up: #4ade80; --lpg-down: #f87171;
 }
-[data-theme="sade"] .lpg { --gp-hi: #15803d; --gp-lo: #dc2626; --gp-on: #ffffff; --lpg-up: #15803d; --lpg-down: #dc2626; }
+[data-theme="sade"] .lpg { --gp-hi: #14532d; --gp-lo: #991b1b; --gp-on: #ffffff; --lpg-up: #15803d; --lpg-down: #dc2626; }
 .lpg-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
 .lpg-calc { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; margin: 0; }
 

@@ -6,14 +6,19 @@
 // altında son ilan edilmiş takvim gösterilir. Sınavlar güne göre gruplanır;
 // aynı ders + öğretim üyesi + saat + yer taşıyan şubeler tek satıra birleşir.
 
-import { $, getJSON, esc, fold, looseIncludes, debounce, buildingOf, setStatus, downloadICS, parseTurkishDate, isViewVisible } from '../core/utils.js?v=dde1e9339338';
+import { $, getJSON, esc, fold, normSearch, looseIncludes, debounce, buildingOf, setStatus, downloadICS, parseTurkishDate, isViewVisible } from '../core/utils.js?v=dde1e9339338';
 import { state } from '../core/store.js?v=dde1e9339338';
 import { toast } from '../core/toast.js?v=dde1e9339338';
 import { readLocalState, writeLocalState, isPlainObject } from '../core/persistence.js?v=dde1e9339338';
+import { readPrograms, PROGRAMS_KEY, PROGRAMS_CHANGED } from '../core/program-store.js';
 import { I18N } from '../i18n.js?v=dde1e9339338';
 
 let inited = false;
 let currentHits = []; // son filtre sonucu — .ics dışa aktarımı için
+let myOnly = false; // "Programımdaki dersler" filtresi etkin mi
+let myMatchedExams = []; // aktif programla eşleşen sınav kayıtları
+const termRowsCache = new Map(); // termSlug → search.json satırları (CRN → kod çözümü için)
+const termRowsPending = new Set();
 // Sınav listesi sayfalama: satır (birleşik) sayısı üzerinden "daha fazla" ile artar.
 let examsShown = 400;
 
@@ -84,11 +89,33 @@ export function initExams() {
       window.dispatchEvent(new CustomEvent('itu:course-detail', { detail: { code: btn.dataset.examCode, source: 'sinavlar' } }));
     });
   }
+  const mybarMount = ensureMyBarMount();
+  if (mybarMount) {
+    mybarMount.addEventListener('click', (ev) => {
+      if (ev.target.closest('.xm-my-toggle')) {
+        myOnly = !myOnly;
+        renderExams(true);
+        return;
+      }
+      if (ev.target.closest('.xm-ics-btn')) {
+        exportMyExamsICS();
+      }
+    });
+  }
+  const syncProgram = () => {
+    ensureProgramTermRows();
+    if (state.exams) renderExams(true);
+  };
+  window.addEventListener(PROGRAMS_CHANGED, syncProgram);
+  window.addEventListener('storage', (ev) => {
+    if (!ev.key || ev.key === PROGRAMS_KEY || ev.key.startsWith(`${PROGRAMS_KEY}:`)) syncProgram();
+  });
   inited = true;
 }
 
 export function onShow() {
   initExams();
+  ensureProgramTermRows();
   // Hash/query navigasyonu uygulama yüklenirken gerçekleşmiş olsa bile görünüm
   // açıldığında en güncel URL/yerel tercihi forma geri uygula.
   const pref = examPreference();
@@ -134,6 +161,7 @@ async function loadExams() {
         getJSON(`data/exams/${slug}.json?v=${revision()}`),
         getJSON(`data/terms/${slug}/search.json`),
       ]);
+      if (Array.isArray(termRows)) termRowsCache.set(slug, termRows);
       // OBS'nin sınav servisi dönem parametresi kabul etmiyor ve yeni takvim
       // açıklanana kadar geçen dönemin sınavlarını döndürebiliyor. Dosya yanlış
       // dönem adıyla cache'lenmiş olsa bile CRN örtüşmesi bunu yakalar.
@@ -161,6 +189,7 @@ async function loadExams() {
   }
   state.examHay = state.exams.exams.map((e) => fold(`${e.crn} ${e.code} ${e.name} ${e.instructor}`));
   fillExamFilters(state.exams.exams);
+  ensureProgramTermRows();
   renderExamStatus();
   renderExams();
   if (loadError) setStatus($('#eresultline'), `${I18N.t('examLoadError')} (${loadError.message})`, { error: true });
@@ -426,7 +455,9 @@ function renderExams(append) {
   const terms = q ? q.split(/\s+/) : [];
 
   const all = state.exams.exams;
+  const matchedSet = renderMyExamsBar(all);
   const hits = all.filter((e, i) => {
+    if (myOnly && matchedSet && !matchedSet.has(e)) return false;
     if (type && e.type !== type) return false;
     if (bld && buildingOf(e.place) !== bld) return false;
     if (ebranch && e.branch !== ebranch) return false;
@@ -537,4 +568,296 @@ function exportExamsICS() {
   const slug = state.exams?.published ? state.index.currentSlug : (state.exams?.fallback?.slug || state.index.currentSlug);
   downloadICS(`itu-final-${slug}.ics`, events);
   toast(`${events.length} ${I18N.t('examIcsExportedSuffix')}`);
+}
+
+// --- Programımdaki sınavlar, aynı gün / çakışma uyarısı ve kişisel .ics ---
+
+function activeProgramItems() {
+  const ps = readPrograms();
+  const active = ps?.programs?.find((x) => x.id === ps.active) || ps?.programs?.[0];
+  return Array.isArray(active?.items) ? active.items : [];
+}
+
+function ensureMyBarMount() {
+  let el = $('#exam-mybar-mount');
+  if (el) return el;
+  const listMount = $('#exam-list-mount');
+  if (!listMount || !listMount.parentNode) return null;
+  el = document.createElement('div');
+  el.id = 'exam-mybar-mount';
+  el.className = 'xm-mywrap';
+  el.hidden = true;
+  listMount.parentNode.insertBefore(el, listMount);
+  return el;
+}
+
+// Aktif programdaki CRN'lerin ders kodlarını çözmek için ilgili dönemlerin
+// search.json verisini tembel (önbellekli) olarak çeker.
+function ensureProgramTermRows() {
+  const items = activeProgramItems();
+  if (!items.length) return;
+  const terms = new Set(items.map((it) => String(it?.term || '').trim()).filter(Boolean));
+  for (const slug of terms) {
+    if (termRowsCache.has(slug) || termRowsPending.has(slug)) continue;
+    if (state.termSlug === slug && Array.isArray(state.rows) && state.rows.length) {
+      termRowsCache.set(slug, state.rows);
+      continue;
+    }
+    termRowsPending.add(slug);
+    getJSON(`data/terms/${slug}/search.json`)
+      .then((rows) => {
+        if (Array.isArray(rows)) termRowsCache.set(slug, rows);
+        if (state.exams) renderExams(true);
+      })
+      .catch(() => {})
+      .finally(() => termRowsPending.delete(slug));
+  }
+}
+
+function buildProgramMatcher() {
+  const items = activeProgramItems();
+  const crns = new Set();
+  const codes = new Set();
+  if (!items.length) return { crns, codes };
+
+  const crnToCode = new Map();
+  const indexRows = (rows) => {
+    if (!Array.isArray(rows)) return;
+    for (const r of rows) {
+      const crn = String(r?.[0] || '').trim();
+      const code = String(r?.[1] || '').trim();
+      if (crn && code && !crnToCode.has(crn)) crnToCode.set(crn, code);
+    }
+  };
+  indexRows(state.rows);
+  for (const rows of termRowsCache.values()) indexRows(rows);
+
+  for (const it of items) {
+    const crn = String(it?.crn || '').trim();
+    if (crn) crns.add(crn);
+    const rawCode = String(it?.code || crnToCode.get(crn) || '').trim();
+    if (rawCode) codes.add(normSearch(rawCode));
+  }
+  return { crns, codes };
+}
+
+// Saf · test edilebilir: aktif programın CRN/kodlarıyla sınavları eşleştirir.
+// Önce exam.crn birebir eşleşir; CRN ile eşleşmeyen dersler için normalize
+// exam.code yedek eşleştirmesi uygulanır.
+export function matchProgramExams(exams, crns, codes) {
+  if (!Array.isArray(exams) || !exams.length) return [];
+  const crnSet = crns instanceof Set ? crns : new Set(crns || []);
+  const codeSet = codes instanceof Set ? codes : new Set((codes || []).map((c) => normSearch(c)));
+  if (!crnSet.size && !codeSet.size) return [];
+
+  const crnMatchedCodes = new Set();
+  for (const e of exams) {
+    const crn = String(e?.crn || '').trim();
+    if (crn && crnSet.has(crn)) {
+      const nc = normSearch(e?.code || '');
+      if (nc) crnMatchedCodes.add(nc);
+    }
+  }
+  const fallbackCodes = new Set();
+  for (const c of codeSet) {
+    if (c && !crnMatchedCodes.has(c)) fallbackCodes.add(c);
+  }
+  return exams.filter((e) => {
+    const crn = String(e?.crn || '').trim();
+    if (crn && crnSet.has(crn)) return true;
+    const nc = normSearch(e?.code || '');
+    return Boolean(nc && fallbackCodes.has(nc));
+  });
+}
+
+function dedupeExamSessions(exams) {
+  const seen = new Set();
+  const out = [];
+  for (const e of exams || []) {
+    const key = `${String(e?.date || '').trim()}|${String(e?.time || '').trim()}|${normSearch(e?.code || '')}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(e);
+  }
+  return out;
+}
+
+function parseExamTimeRange(timeStr) {
+  const m = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const startH = Number(m[1]);
+  const startM = Number(m[2]);
+  const endH = Number(m[3]);
+  const endM = Number(m[4]);
+  return {
+    startH, startM, endH, endM,
+    startMin: startH * 60 + startM,
+    endMin: endH * 60 + endM,
+  };
+}
+
+// Saf · test edilebilir: eşleşen sınavlar arasında aynı gün veya saat çakışması
+// olan günleri döndürür. Saat örtüşmesi "critical", yalnızca aynı gün "warning".
+export function detectExamConflicts(exams) {
+  const sessions = dedupeExamSessions(exams);
+  if (sessions.length < 2) return [];
+  const byDay = new Map();
+  for (const e of sessions) {
+    const rawDate = String(e?.date || '').trim();
+    if (!rawDate) continue;
+    const d = parseTurkishDate(rawDate);
+    const key = d
+      ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      : rawDate;
+    let group = byDay.get(key);
+    if (!group) {
+      group = { dateKey: key, date: d, dateText: rawDate, dayName: String(e?.day || ''), exams: [] };
+      byDay.set(key, group);
+    }
+    group.exams.push({ ...e, _range: parseExamTimeRange(e.time) });
+  }
+  const conflicts = [];
+  for (const g of byDay.values()) {
+    if (g.exams.length < 2) continue;
+    g.exams.sort((a, b) => {
+      const ta = a._range ? a._range.startMin : Infinity;
+      const tb = b._range ? b._range.startMin : Infinity;
+      if (ta !== tb) return ta - tb;
+      return String(a.code || '').localeCompare(String(b.code || ''), 'tr');
+    });
+    const overlaps = [];
+    for (let i = 0; i < g.exams.length; i++) {
+      for (let j = i + 1; j < g.exams.length; j++) {
+        const a = g.exams[i]._range;
+        const b = g.exams[j]._range;
+        if (a && b && a.startMin < b.endMin && b.startMin < a.endMin) {
+          overlaps.push([g.exams[i], g.exams[j]]);
+        }
+      }
+    }
+    conflicts.push({
+      dateKey: g.dateKey,
+      date: g.date,
+      dateText: g.dateText,
+      dayName: g.dayName,
+      severity: overlaps.length ? 'critical' : 'warning',
+      exams: g.exams,
+      overlaps,
+    });
+  }
+  conflicts.sort((a, b) => {
+    const da = a.date ? a.date.getTime() : Infinity;
+    const db = b.date ? b.date.getTime() : Infinity;
+    return da - db || a.dateKey.localeCompare(b.dateKey);
+  });
+  return conflicts;
+}
+
+function shortExamType(type) {
+  const t = String(type || '').trim();
+  if (!t || /final/i.test(t)) return 'Final';
+  return t;
+}
+
+// Kişisel sınav dışa aktarımı için RFC 5545 VEVENT nesnesi:
+// SUMMARY ("MAT 103E Final") ve LOCATION (bina/salon). Saf · test edilebilir.
+export function myExamToIcs(e) {
+  const start = parseTurkishDate(e?.date);
+  if (!start) return null;
+  const r = parseExamTimeRange(e?.time);
+  if (!r) return null;
+  const p = (n) => String(n).padStart(2, '0');
+  const ymd = `${start.getFullYear()}-${p(start.getMonth() + 1)}-${p(start.getDate())}`;
+  const iso = (h, mi) => `${ymd}T${p(h)}:${p(mi)}:00`;
+  const place = formatExamPlace(e.place) || (realPlace(e.place) ? String(e.place).trim() : '');
+  return {
+    uid: `my-${String(e.crn || 'x')}-${normSearch(e.code || '')}-${ymd}`,
+    title: `${String(e.code || '').trim()} ${shortExamType(e.type)}`.trim(),
+    startISO: iso(r.startH, r.startM),
+    endISO: iso(r.endH, r.endM),
+    desc: [e.name, e.instructor, realPlace(e.place) ? e.place : ''].filter(Boolean).join(' · '),
+    location: place,
+  };
+}
+
+function exportMyExamsICS() {
+  const source = myOnly ? currentHits : myMatchedExams;
+  const sessions = dedupeExamSessions(source);
+  const events = sessions.map(myExamToIcs).filter(Boolean);
+  if (!events.length) {
+    toast(I18N.t('examNoneToast'), { kind: 'warn' });
+    return;
+  }
+  const slug = state.exams?.published ? state.index.currentSlug : (state.exams?.fallback?.slug || state.index.currentSlug);
+  downloadICS(`itu-sinavlarim-${slug}.ics`, events);
+  toast(`${events.length} ${I18N.t('examIcsExportedSuffix')}`);
+}
+
+function formatConflictDate(c) {
+  if (I18N.lang === 'en' && c.date) {
+    return c.date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+  }
+  return c.date
+    ? c.date.toLocaleDateString('tr-TR', { weekday: 'short', day: '2-digit', month: 'short' })
+    : c.dateText;
+}
+
+function renderMyExamsBar(allExams) {
+  const mount = ensureMyBarMount();
+  if (!mount) return null;
+  const { crns, codes } = buildProgramMatcher();
+  myMatchedExams = matchProgramExams(allExams, crns, codes);
+  if (!myMatchedExams.length) {
+    myOnly = false;
+    mount.hidden = true;
+    mount.innerHTML = '';
+    return null;
+  }
+  const en = I18N.lang === 'en';
+  const sessionCount = dedupeExamSessions(myMatchedExams).length;
+  const toggleLabel = en ? `My schedule (${sessionCount})` : `Programımdaki dersler (${sessionCount})`;
+  const icsLabel = en ? 'Export .ics' : 'Takvime aktar (.ics)';
+  const barAria = en ? 'My schedule exams' : 'Programımdaki sınavlar';
+  const conflicts = detectExamConflicts(myMatchedExams);
+
+  let conflictHTML = '';
+  if (conflicts.length) {
+    const hasCritical = conflicts.some((c) => c.severity === 'critical');
+    const title = hasCritical
+      ? (en ? 'Overlapping exam times in your schedule' : 'Programında çakışan sınav saatleri var')
+      : (en ? 'Multiple exams on the same day' : 'Programında aynı gün birden fazla sınav var');
+    const itemsHTML = conflicts.map((c) => {
+      const crit = c.severity === 'critical';
+      const tag = crit
+        ? (en ? 'Overlap' : 'Çakışıyor')
+        : (en ? 'Same day' : 'Aynı gün');
+      const examNames = c.exams.map((e) => {
+        const tm = e.time ? ` (${e.time.replace(/\s*-\s*/, '–')})` : '';
+        return `<span class="xm-conflict-code" translate="no">${esc(e.code)}</span>${esc(tm)}`;
+      }).join(' · ');
+      return `<li class="xm-conflict-item ${crit ? 'is-critical' : 'is-warning'}">` +
+        `<span class="xm-conflict-tag">${esc(tag)}</span>` +
+        `<span class="xm-conflict-date num">${esc(formatConflictDate(c))}</span>` +
+        `<span class="xm-conflict-exams">${examNames}</span>` +
+        `</li>`;
+    }).join('');
+    conflictHTML = `<div class="xm-conflict-alert ${hasCritical ? 'is-critical' : 'is-warning'}" role="${hasCritical ? 'alert' : 'status'}">` +
+      `<div class="xm-conflict-head"><strong class="xm-conflict-title">${esc(title)}</strong></div>` +
+      `<ul class="xm-conflict-list">${itemsHTML}</ul>` +
+      `</div>`;
+  }
+
+  mount.innerHTML =
+    `<div class="xm-mybar" role="region" aria-label="${esc(barAria)}">` +
+      `<button type="button" class="xm-my-toggle${myOnly ? ' is-active' : ''}" aria-pressed="${myOnly ? 'true' : 'false'}">` +
+        `<span class="xm-my-dot" aria-hidden="true"></span><span>${esc(toggleLabel)}</span>` +
+      `</button>` +
+      `<button type="button" class="xm-ics-btn" title="${esc(icsLabel)}">` +
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>` +
+        `<span>${esc(icsLabel)}</span>` +
+      `</button>` +
+    `</div>` +
+    conflictHTML;
+  mount.hidden = false;
+  return new Set(myMatchedExams);
 }

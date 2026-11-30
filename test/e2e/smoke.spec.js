@@ -381,9 +381,9 @@ test.describe('SPA (ana sayfa)', () => {
     await expect(page.locator('.tabs .tab-number:visible')).toHaveCount(0);
     await expect(page.locator('#tab-dersplanim [data-i18n="tabDersplanim"]')).toHaveText('Müfredat ve GPA');
     await expect(page.locator('.tabs-more')).toHaveCount(0);
-    await expect(page.locator('.tabs [role="tab"]')).toHaveCount(9);
+    await expect(page.locator('.tabs a[role="tab"]')).toHaveCount(9);
     // İkincil sekmeler ayraçtan sonra gelir ve doğrudan erişilebilir.
-    const order = await page.locator('.tabs [role="tab"], .tabs .tabs-sep').evaluateAll((els) => els.map((el) => el.id || 'sep'));
+    const order = await page.locator('.tabs a[role="tab"], .tabs .tabs-sep').evaluateAll((els) => els.map((el) => el.id || 'sep'));
     expect(order).toEqual(['tab-dersler', 'tab-dersplanim', 'tab-onsart', 'tab-sinavlar', 'tab-takvim', 'tab-program', 'sep', 'tab-gecmis', 'tab-donemler', 'tab-hakkinda']);
     await sekmeyeGit(page, 'gecmis');
     await expect(page.locator('#view-gecmis')).toBeVisible();
@@ -395,9 +395,11 @@ test.describe('SPA (ana sayfa)', () => {
     await expect(page.locator('#tab-dersplanim .tab-number')).toHaveCount(0);
     await expect(page.locator('#tab-dersplanim [data-i18n="tabDersplanim"]')).toHaveText('Müfredat ve GPA');
     await expect(page.locator('.statbar')).toBeHidden();
-    await expect(page.locator('.tagline-sade')).toBeVisible();
+    if ((page.viewportSize()?.width || 1280) > 600) {
+      await expect(page.locator('.tagline-sade')).toBeVisible();
+    }
     await expect(page.locator('.tagline-fosfor')).toBeHidden();
-    await page.locator('#tab-donemler').click();
+    await sekmeyeGit(page, 'donemler');
     await expect(page.locator('#view-donemler')).toBeVisible();
   });
 

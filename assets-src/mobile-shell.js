@@ -1,4 +1,4 @@
-/* Mobil kabuk (yalnız sade tema, ≤600px).
+/* Mobil kabuk (sade ve fosfor temaları, ≤600px).
    Uygulamanın kendi sekme çubuğu (.app-tabs) mobilde alt sekme çubuğuna
    dönüşür: dört birincil görünüm + "Daha fazla". Daha fazla, ikincil görünümleri
    ve tema/dil ayarlarını alttan açılan bir sayfada (sheet) toplar. Müfredat
@@ -8,8 +8,7 @@
    Bu modül yalnız DOM ekler ve mevcut denetimleri (sekme bağlantıları, tema
    düğmeleri, dil düğmesi, Müfredat seçicileri) TIKLAR / DEĞİŞTİRİR; kendi
    durumunu tutmaz. Görsel kuralların tamamı style.css'teki "MOBİL KABUK"
-   bölümündedir ve `html.mshell[data-theme="sade"]` ile sınırlıdır: fosfor
-   (data-theme="dark") ve masaüstü bu modülden etkilenmez. */
+   bölümündedir; masaüstü (>600px) bu modülden etkilenmez. */
 
 import { I18N } from './i18n.js?v=dde1e9339338';
 
@@ -40,7 +39,7 @@ const svg = (name, size = 24) =>
   `<svg class="mshell-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isSade = () => document.documentElement.getAttribute('data-theme') === 'sade';
-const isActive = () => isSade() && window.matchMedia(MOBILE).matches;
+const isActive = () => window.matchMedia(MOBILE).matches;
 
 let sheet = null;
 let scrim = null;
@@ -61,6 +60,8 @@ function enhanceTabs() {
   const more = document.createElement('button');
   more.type = 'button';
   more.className = 'mshell-more';
+  more.setAttribute('role', 'tab');
+  more.setAttribute('aria-selected', 'false');
   more.setAttribute('aria-haspopup', 'dialog');
   more.setAttribute('aria-expanded', 'false');
   more.innerHTML = `<span class="mshell-ico" aria-hidden="true">${svg('more')}</span><span class="mshell-more-label">${escHtml(t('mshMore'))}</span>`;
@@ -233,6 +234,13 @@ function rerender() {
   if (nb) nb.scrollTop = scroll;
 }
 
+function onDocKey(e) {
+  if (e.key === 'Escape' && sheet && !sheet.hidden) {
+    e.preventDefault();
+    closeSheet();
+  }
+}
+
 function openSheet(mode, opener) {
   ensureSheet();
   if (sheet.hidden) lastFocus = opener || document.activeElement;
@@ -241,6 +249,7 @@ function openSheet(mode, opener) {
   sheet.querySelector('.mshell-sh-body').scrollTop = 0;
   scrim.hidden = false;
   sheet.hidden = false;
+  document.addEventListener('keydown', onDocKey, true);
   document.documentElement.classList.add('mshell-open');
   document.querySelector('.mshell-more')?.setAttribute('aria-expanded', String(mode !== 'picker'));
   sheet.querySelector('.mshell-close')?.focus();
@@ -251,6 +260,7 @@ function closeSheet() {
   sheet.hidden = true;
   scrim.hidden = true;
   sheetMode = '';
+  document.removeEventListener('keydown', onDocKey, true);
   document.documentElement.classList.remove('mshell-open');
   document.querySelector('.mshell-more')?.setAttribute('aria-expanded', 'false');
   if (lastFocus && document.contains(lastFocus) && lastFocus.offsetParent !== null) lastFocus.focus();
@@ -270,9 +280,10 @@ function onSheetClick(e) {
   }
   if (el.hasAttribute('data-mshell-settings')) { sheetMode = 'settings'; rerender(); sheet.querySelector('.mshell-close')?.focus(); return; }
   if (el.dataset.mshellTheme) {
-    document.querySelector(`.theme-btn[data-theme="${el.dataset.mshellTheme}"]`)?.click();
-    // Fosfor seçildiyse mobil kabuk kapanır: fosfor yerleşimi değişmez.
-    if (!isSade()) closeSheet(); else rerender();
+    const picked = el.dataset.mshellTheme;
+    document.querySelector(`.theme-btn[data-theme="${picked}"]`)?.click();
+    rerender();
+    sheet.querySelector(`[data-mshell-theme="${picked}"]`)?.focus();
     return;
   }
   if (el.dataset.mshellLang) {
@@ -292,9 +303,12 @@ export function initMobileShell() {
   document.documentElement.classList.add('mshell');
   enhanceTabs();
   watchPlan();
-  // Tema masaüstüne/fosfora geçince ya da pencere genişleyince sayfa kapanır.
+  // Pencere masaüstüne genişleyince sayfa kapanır; tema değişince açık ayarlar tazelenir.
   const mq = window.matchMedia(MOBILE);
-  const onChange = () => { if (!isActive()) closeSheet(); };
+  const onChange = () => {
+    if (!isActive()) { closeSheet(); return; }
+    if (sheet && !sheet.hidden && (sheetMode === 'more' || sheetMode === 'settings')) rerender();
+  };
   mq.addEventListener?.('change', onChange);
   new MutationObserver(onChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // Sekme değişince açık sayfa kapanır.

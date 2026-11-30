@@ -55,11 +55,11 @@
 <link rel="preload" href="assets/vendor/fonts/space-grotesk-latin-ext-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Uygulama çekirdek CSS'i (kabuk + Dersler + paylaşılan bileşenler). Diğer
      sekmelerin stilleri css/<sekme>.css olarak sekme açılınca yüklenir. -->
-<link rel="stylesheet" href="assets/css/app.css?v=5d8a67157690">
+<link rel="stylesheet" href="assets/css/app.css?v=f807c987a40f">
 <!-- Yalnız etkin dilin sözlüğü yüklenir (assets/i18n.js üst düzey await ile
      bekler). Aynı dil seçimi burada yapılıp sözlük modül ağacıyla paralel
      istenir; adresleri cmd/site sürümler. -->
-<template id="i18n-preload"><link rel="modulepreload" href="assets/i18n/tr.js?v=cf21e95cedd0" data-lang="tr"><link rel="modulepreload" href="assets/i18n/en.js?v=5b7dafab5bae" data-lang="en"></template>
+<template id="i18n-preload"><link rel="modulepreload" href="assets/i18n/tr.js?v=906962b4548e" data-lang="tr"><link rel="modulepreload" href="assets/i18n/en.js?v=83e07fbd11b7" data-lang="en"></template>
 <script>
 (function () {
   try {
@@ -271,6 +271,7 @@
       <option value="aksam" data-i18n="timeEvening">akşam (≥17:00)</option>
     </select></label>
     <label class="check course-open-check"><input type="checkbox" id="f-open"> <span data-i18n="filterOpen">yalnızca kontenjanı olanlar</span></label>
+    <label class="check course-open-check course-taken-check" id="f-noconf-wrap" hidden><input id="f-noconf" type="checkbox"> <span data-i18n="filterNoConflict">çakışmayanlar</span></label>
     <label class="check course-open-check course-taken-check" id="f-taken-wrap" hidden><input type="checkbox" id="f-taken-hide"> <span data-i18n="filterHideTaken">geçtiklerimi gizle</span></label>
     <button type="button" id="f-more-toggle" class="btn-ghost course-more-toggle" aria-expanded="false" aria-controls="filters-more" data-i18n="filterMore">Diğer filtreler</button>
     <div class="filters-more" id="filters-more" hidden>
@@ -524,7 +525,7 @@
     <label class="p-field p-term-field"><span data-i18n="prgTerm">dönem</span><select id="p-term"></select></label>
    </div>
    <div id="p-results" class="p-results" hidden></div>
-   <div id="p-rows" class="p-rows" data-i18n-aria-label="progRowsAria" aria-label="Ders satırları"></div>
+   <div id="p-rows" class="p-rows" role="group" data-i18n-aria-label="progRowsAria" aria-label="Ders satırları"></div>
   </section>
 
   <div class="p-toolbar">
@@ -555,7 +556,7 @@
      <button type="button" id="p-clear" class="p-clear-link" data-i18n="prgClear">Tümünü temizle</button>
     </div>
     <p class="p-panel-hint label-desktop" data-i18n="progDragHint">Sürükleyerek sıralayabilirsin.</p>
-    <div id="p-list" class="p-list" role="table" data-i18n-aria-label="progListAria" aria-label="Programa eklenen dersler" aria-live="polite"></div>
+    <div id="p-list" class="p-list" role="region" data-i18n-aria-label="progListAria" aria-label="Programa eklenen dersler" aria-live="polite"></div>
     <div class="p-ptools">
      <label class="check p-full-toggle"><input type="checkbox" id="p-full"> <span data-i18n="prgFull">dolu şubeleri işaretle</span></label>
      <button type="button" id="p-favs" class="btn-ghost p-btn p-favs" data-i18n="prgFavs">Favorilerimi ekle</button>
@@ -735,7 +736,7 @@ curl.exe -fL --output index.json https://<span class="host">SİTE</span>/data/in
  <span id="foot-visits-row" hidden>· <span id="foot-visits"></span> ziyaret (30g)</span>
 </footer>
 
-<script type="module" src="assets/app.js?v=16042022faaa"></script>
+<script type="module" src="assets/app.js?v=78e04e1c4a42"></script>
 <script>
 (function () {
   var root = document.documentElement;

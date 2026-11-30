@@ -38,6 +38,9 @@ const COMPACT_MQ = '(max-width: 640px)';
 let mobileDay = null;
 let gridContextMenu = null;
 let gridContextReturnFocus = null;
+// Hayalet şube önizlemesi: { code, sourceCrn } | null.
+let ghostSwap = null;
+let selfProgramWrite = false;
 
 // --- çoklu program (liste) ---
 const PROGRAM_PREF_KEY = 'itu-program-view';
@@ -50,6 +53,11 @@ function loadPrograms() {
 }
 function savePrograms(ps) {
   writePrograms(ps);
+  if (typeof window !== 'undefined') {
+    selfProgramWrite = true;
+    try { window.dispatchEvent(new CustomEvent(PROGRAMS_CHANGED)); }
+    finally { selfProgramWrite = false; }
+  }
 }
 
 function saveProgramView() {
@@ -109,7 +117,9 @@ function renderProgSelector() {
 export function initProgram() {
   if (inited) return;
   // Ders detay panelindeki "Programda" düğmesi kaydı değiştirince liste/ızgara tazelenir.
-  window.addEventListener(PROGRAMS_CHANGED, () => { renderProgSelector(); });
+  window.addEventListener(PROGRAMS_CHANGED, () => {
+    if (!selfProgramWrite) renderProgSelector();
+  });
   const pref = readLocalState(PROGRAM_PREF_KEY, { fallback: {}, validate: isPlainObject });
   // Eski kayıt { grid: true } "ızgarayı zorla" demekti; yeni { view } ile eşlenir.
   viewPref = pref.view === 'grid' || pref.view === 'agenda' ? pref.view : (pref.grid === true ? 'grid' : null);
@@ -133,7 +143,7 @@ export function initProgram() {
   $('#p-dl').addEventListener('click', downloadPNG);
   $('#p-print').addEventListener('click', printSchedule);
   window.addEventListener('afterprint', () => document.body.classList.remove('print-program'));
-  $('#p-prog').addEventListener('change', (e) => { const ps = loadPrograms(); ps.active = Number(e.target.value); savePrograms(ps); renderProgSelector(); });
+  $('#p-prog').addEventListener('change', (e) => { ghostSwap = null; const ps = loadPrograms(); ps.active = Number(e.target.value); savePrograms(ps); renderProgSelector(); });
   $('#p-prog-new').addEventListener('click', progNew);
   $('#p-prog-copy').addEventListener('click', progCopy);
   $('#p-prog-del').addEventListener('click', progDel);
@@ -152,6 +162,7 @@ export function initProgram() {
       danger: true,
     }).then((yes) => {
       if (!yes) return;
+      ghostSwap = null;
       setProgItems([]);
       renderProgSelector();
       toast(I18N.t('prgCleared'));
@@ -194,14 +205,17 @@ export function initProgram() {
     if (!e.target.closest('.p-progmenu')) $('.p-progmenu').open = false;
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && gridContextMenu && !gridContextMenu.hidden) closeGridContextMenu(true);
-    if (e.key === 'Escape' && openMenuKey) {
+    if (e.key !== 'Escape') return;
+    if (gridContextMenu && !gridContextMenu.hidden) { closeGridContextMenu(true); return; }
+    if (openMenuKey) {
       const trigger = document.querySelector(`[data-menu="${openMenuKey}"]`);
       closeMenus();
       trigger?.focus();
+      return;
     }
     const menu = $('.p-progmenu');
-    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    if (menu?.open) { menu.open = false; menu.querySelector('summary').focus(); return; }
+    if (ghostSwap) clearGhostSwap();
   });
   inited = true;
 }
@@ -226,6 +240,7 @@ export async function addProgramItems(detail = {}) {
 // --- program yönetimi ---
 
 function progNew() {
+  ghostSwap = null;
   const ps = loadPrograms();
   const id = Math.max(0, ...ps.programs.map((p) => p.id)) + 1;
   const name = `${I18N.t('progNewProgramWord')} ${ps.programs.length + 1}`;
@@ -236,6 +251,7 @@ function progNew() {
   toast(I18N.lang === 'en' ? `New schedule "${name}" created` : `Yeni program "${name}" oluşturuldu`);
 }
 function progCopy() {
+  ghostSwap = null;
   const ps = loadPrograms();
   const p = ps.programs.find((x) => x.id === ps.active);
   if (!p) return;
@@ -260,6 +276,7 @@ function progDel() {
     danger: true,
   }).then((yes) => {
     if (!yes) return;
+    ghostSwap = null;
     ps.programs.splice(i, 1);
     ps.active = ps.programs[0].id;
     savePrograms(ps);
@@ -389,6 +406,7 @@ export async function onShow() {
 
 async function loadTerm(slug) {
   term = slug;
+  ghostSwap = null;
   try {
     rows = await getJSON(`data/terms/${slug}/search.json`);
   } catch (e) {
@@ -526,14 +544,101 @@ function placeDay(events) {
   }
   flush();
   for (const o of out) {
-    o.conflict = out.some((o2) => o2 !== o && o2.row !== o.row && o.start < o2.end && o2.start < o.end);
+    if (o.isGhost) {
+      o.conflict = Boolean(o.ghostConflict);
+    } else {
+      o.conflict = out.some((o2) => o2 !== o && !o2.isGhost && o2.row !== o.row && o.start < o2.end && o2.start < o.end);
+    }
   }
   return out;
+}
+
+// Aktif dönemdeki satırlardan verilen dersin kaynak dışındaki zamanlı alternatif şubeleri.
+export function alternativeTimedSections(allRows, code, sourceCrn, excludeCrns = null) {
+  const src = String(sourceCrn);
+  return (allRows || []).filter((r) => {
+    if (r[1] !== code) return false;
+    const crn = String(r[0]);
+    if (crn === src) return false;
+    if (excludeCrns && excludeCrns.has(crn)) return false;
+    return parseWhen(r[5]).length > 0;
+  });
+}
+
+function ghostCandidates(code, sourceCrn, activeCrns = null) {
+  return alternativeTimedSections(rows, code, sourceCrn, activeCrns);
+}
+
+function sectionOverlapsRows(candidateRow, otherRows) {
+  const candSessions = parseWhen(candidateRow[5]);
+  if (!candSessions.length) return false;
+  for (const other of otherRows) {
+    for (const os of parseWhen(other[5])) {
+      for (const cs of candSessions) {
+        if (cs.day === os.day && cs.start < os.end && os.start < cs.end) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function clearGhostSwap() {
+  if (!ghostSwap) return;
+  ghostSwap = null;
+  render();
+}
+
+function applyGhostSwap(branch, candidateCrn) {
+  if (!ghostSwap) return;
+  const { code, sourceCrn } = ghostSwap;
+  const before = progItems();
+  const idx = before.findIndex((rec) => String(rec.crn) === String(sourceCrn));
+  if (idx < 0) { clearGhostSwap(); return; }
+  const next = before.map((rec, i) => (i === idx ? { ...rec, branch, crn: String(candidateCrn) } : rec));
+  if (next[idx].backup && String(next[idx].backup) === String(candidateCrn)) delete next[idx].backup;
+  ghostSwap = null;
+  setProgItems(next);
+  const addedRow = rows.find((r) => r[3] === branch && String(r[0]) === String(candidateCrn));
+  const firstSession = addedRow ? parseWhen(addedRow[5])[0] : null;
+  if (firstSession) {
+    const di = P_DAYS.indexOf(firstSession.day);
+    if (di >= 0) mobileDay = di;
+  }
+  renderProgSelector();
+  toast(`${code} → CRN ${candidateCrn}`, {
+    kind: 'ok',
+    action: { label: I18N.t('progUndo'), fn: () => { setProgItems(before); renderProgSelector(); } },
+  });
+}
+
+function renderGhostBar(candidates) {
+  const grid = $('#p-grid');
+  const parent = grid?.parentElement;
+  if (!parent) return;
+  let bar = parent.querySelector('.p-ghost-bar');
+  if (!ghostSwap || !candidates.length) {
+    bar?.remove();
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'p-ghost-bar';
+    bar.setAttribute('role', 'status');
+    parent.insertBefore(bar, grid);
+  }
+  bar.innerHTML = `<span class="p-ghost-msg">${esc(I18N.t('progGhostBar', { code: ghostSwap.code, n: candidates.length }))}</span>`
+    + `<button type="button" class="p-ghost-cancel">${esc(I18N.t('detailClose'))}</button>`;
+  bar.querySelector('.p-ghost-cancel').addEventListener('click', clearGhostSwap);
 }
 
 function render() {
   const items = currentItems();
   const itemRows = items.map((i) => i.row);
+  const activeCrns = new Set(itemRows.map((r) => String(r[0])));
+  if (ghostSwap && (!itemRows.some((r) => r[1] === ghostSwap.code && String(r[0]) === String(ghostSwap.sourceCrn))
+    || !ghostCandidates(ghostSwap.code, ghostSwap.sourceCrn, activeCrns).length)) {
+    ghostSwap = null;
+  }
   const t = buildTimetable(itemRows);
   const conflicts = findConflicts(t);
   $('#p-count').textContent = items.length;
@@ -619,9 +724,12 @@ function renderList(items, conflicts) {
   const markFull = $('#p-full').checked;
   const en = I18N.lang === 'en';
   if (!items.length) {
+    box.setAttribute('role', 'region');
     box.innerHTML = `<p class="empty">${esc(I18N.t('prgEmpty'))}</p>`;
     return;
   }
+  box.setAttribute('role', 'table');
+  const activeCrns = new Set(items.map(({ row }) => String(row[0])));
   const rowsHtml = items.map(({ rec, row }, idx) => {
     const [crn, code, name, branch, instructor, when] = row;
     const [cap, enr] = effectiveQuota(row);
@@ -641,6 +749,8 @@ function renderList(items, conflicts) {
       ? I18N.t('progItemConflict', { days: [...cfDays].sort((a, b) => dayIndex(a) - dayIndex(b)).map(dayName).join(', ') })
       : '';
     const instr = instructor && instructor !== '-' ? instructor : I18N.t('progInstructorUnknown');
+    const hasAlts = ghostCandidates(code, crn, activeCrns).length > 0;
+    const isSwapping = Boolean(ghostSwap && ghostSwap.code === code && String(ghostSwap.sourceCrn) === String(crn));
     return `<div class="p-item${markFull && full ? ' p-full' : ''}${cfDays ? ' is-conflict' : ''}" role="row" draggable="true" data-idx="${idx}" data-key="${esc(key)}">
       <div class="p-item-main" role="cell">
         <div class="p-code"><span class="code" translate="no">${esc(code)}</span> <span class="p-name">${esc(name)}</span>${kindLabel ? ` <span class="section-kind-badge ${kind}">${esc(kindLabel)}</span>` : ''}</div>
@@ -652,6 +762,7 @@ function renderList(items, conflicts) {
       <div class="p-item-side" role="cell">
         <span class="p-fill num">${cap ? quotaDisplay(cap, enr) : '·'}</span>
         <span class="p-item-acts">
+          ${hasAlts ? `<button type="button" class="p-swap-btn${isSwapping ? ' active' : ''}" data-swap-code="${esc(code)}" data-swap-crn="${esc(crn)}" aria-pressed="${isSwapping}" aria-label="${esc(I18N.t('progSwapSectionAria', { code }))}" title="${esc(I18N.t('progSwapSection'))}">⇄</button>` : ''}
           <button type="button" class="p-remove" data-remove="${esc(key)}" aria-label="${en ? `Remove ${esc(code)} from schedule` : `${esc(code)} dersini programdan çıkar`}" title="${esc(I18N.t('progRemoveBtn'))}">${ICON_X}</button>
           <button type="button" class="p-menu" data-menu="${esc(key)}" aria-label="${en ? `More actions for ${esc(code)}` : `${esc(code)} için diğer eylemler`}" aria-haspopup="menu" aria-expanded="false">${ICON_MORE}</button>
         </span>
@@ -687,6 +798,21 @@ function renderList(items, conflicts) {
       reorderSchedule(from, idx);
     });
     item.addEventListener('dragend', () => { item.classList.remove('drag', 'over'); dragFrom = null; });
+  });
+
+  box.querySelectorAll('.p-swap-btn').forEach((btn) => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const code = btn.dataset.swapCode;
+      const crn = btn.dataset.swapCrn;
+      if (ghostSwap && ghostSwap.code === code && String(ghostSwap.sourceCrn) === String(crn)) {
+        clearGhostSwap();
+      } else {
+        ghostSwap = { code, sourceCrn: crn };
+        render();
+        document.querySelector('.p-ghost-bar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
   });
 
   box.querySelectorAll('.p-remove').forEach((btn) => {
@@ -808,6 +934,17 @@ function renderGrid(itemRows, t) {
   const wrap = $('#p-grid');
   if (!wrap) return;
   placedRefs = [];
+  const activeCrns = new Set(itemRows.map((r) => String(r[0])));
+  const candidates = ghostSwap ? ghostCandidates(ghostSwap.code, ghostSwap.sourceCrn, activeCrns) : [];
+  const otherRows = ghostSwap ? itemRows.filter((r) => String(r[0]) !== String(ghostSwap.sourceCrn)) : [];
+  const ghostSessions = [];
+  for (const cand of candidates) {
+    const conflictsOther = sectionOverlapsRows(cand, otherRows);
+    for (const s of parseWhen(cand[5])) {
+      ghostSessions.push({ ...s, row: cand, where: cand[11] || '', isGhost: true, ghostConflict: conflictsOther });
+    }
+  }
+  renderGhostBar(candidates);
   // Zaman bilgisi olmayan şubeyi sessizce yutma — ızgaranın altına not düş (G).
   const noTime = itemRows.filter((r) => !parseWhen(r[5]).length && !specialSectionKind(r));
   const specialUntimed = itemRows.filter((r) => !parseWhen(r[5]).length && specialSectionKind(r));
@@ -825,32 +962,34 @@ function renderGrid(itemRows, t) {
     wrap.innerHTML = `<p class="empty p-grid-empty">${esc(I18N.t('prgEmpty'))}</p>`;
     return;
   }
-  if (!t || !t.all.length) {
+  const scheduledSessions = t?.all || [];
+  if (!scheduledSessions.length && !ghostSessions.length) {
     wrap.innerHTML = specialNote + (noTime.length ? `<p class="empty">${esc(I18N.t('prgNoTime'))}</p>` : '') + noTimeNote;
     return;
   }
 
+  const allDisplaySessions = [...scheduledSessions, ...ghostSessions];
   // Görünür günler: seçili şubelerin hiçbiri hafta sonuna denk gelmiyorsa CMT/PAZ
   // gizlenir; "hafta sonu" ile açılabilir (D).
-  const hasDay = P_DAYS.map((d) => t.all.some((s) => s.day === d));
+  const hasDay = P_DAYS.map((d) => allDisplaySessions.some((s) => s.day === d));
   const weekIdx = showWeekend || hasDay[5] || hasDay[6] ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4];
   const byDay = P_DAYS.map(() => []);
-  for (const s of t.all) {
+  for (const s of allDisplaySessions) {
     const di = dayIndex(s.day);
     if (di >= 0) byDay[di].push(s);
   }
   const markFull = Boolean($('#p-full')?.checked);
   const fullTag = (row) => (markFull && isFullRow(row) ? ` · <span class="p-full-tag">${esc(I18N.t('progFullWord'))}</span>` : '');
 
-  if (currentView() === 'agenda') {
+  if (currentView() === 'agenda' && !ghostSessions.length) {
     renderAgenda(wrap, { hasDay, weekIdx, byDay, fullTag, notes: specialNote + noTimeNote });
     return;
   }
 
   // Izgara aralığı içeriğe göre daralır (ilk dersin saat başından son dersin
   // bittiği saate); "Tüm gün" açıksa en az 07:00-23:00 (D).
-  const first = Math.min(...t.all.map((s) => s.start));
-  const last = Math.max(...t.all.map((s) => s.end));
+  const first = Math.min(...allDisplaySessions.map((s) => s.start));
+  const last = Math.max(...allDisplaySessions.map((s) => s.end));
   let startH = Math.floor(first / 60);
   let endH = Math.ceil(last / 60);
   if (showFullDay) { startH = Math.min(7, startH); endH = Math.max(23, endH); }
@@ -868,7 +1007,7 @@ function renderGrid(itemRows, t) {
 
   const hours = [];
   for (let h = startH; h <= endH; h++) hours.push(h);
-  let html = `<p class="tt-note"><b>${t.all.length}</b> ${esc(I18N.t('prgSessions'))} · <b>${itemRows.length}</b> ${esc(I18N.t('prgSube'))}</p>`;
+  let html = `<p class="tt-note"><b>${scheduledSessions.length}</b> ${esc(I18N.t('prgSessions'))} · <b>${itemRows.length}</b> ${esc(I18N.t('prgSube'))}</p>`;
   html += `<div class="p-wk" role="region" aria-label="${esc(I18N.t('progGridRegionAria'))}" tabindex="0">`;
   html += `<div class="p-wk-in" style="--p-days:${weekIdx.length}">`;
   html += `<div class="p-wk-head"><span aria-hidden="true"></span>${weekIdx.map((di) => `<span>${esc(dayName(P_DAYS[di]))}</span>`).join('')}</div>`;
@@ -884,10 +1023,24 @@ function renderGrid(itemRows, t) {
       const h = Math.max(22, y(p.end) - top);
       const w = 100 / p.laneCount;
       const instructor = p.row[4] && p.row[4] !== '-' ? p.row[4] : '';
+      if (p.isGhost) {
+        const [cap, enr] = effectiveQuota(p.row);
+        const quotaText = cap ? `${enr}/${cap}` : '·';
+        const ghostTooltip = [p.row[1], `CRN ${p.row[0]}`, fmtRange(p.start, p.end), instructor, p.where, quotaText,
+          p.conflict ? I18N.t('progConflictTitle') : ''].filter(Boolean).join(' · ');
+        html += `<button type="button" class="tt-block p-ghost${p.conflict ? ' is-conflict' : ''}${h < 52 ? ' is-short' : ''}" data-ghost-crn="${esc(p.row[0])}" data-ghost-branch="${esc(p.row[3])}" style="top:${top}px;height:${h}px;left:calc(${p.lane * w}% + 2px);width:calc(${w}% - 4px);--p-course:${colorFor(p.row[1])}" title="${esc(ghostTooltip)}">
+          <b class="code" translate="no">${esc(p.row[1])}</b>
+          <span class="when">${fmtRange(p.start, p.end)}</span>
+          <span class="p-wk-room"><span class="crn" translate="no">CRN ${esc(p.row[0])}</span> · <span class="num">${esc(quotaText)}</span></span>
+          ${p.conflict ? `<span class="p-wk-cf">${esc(I18N.t('progConflictTitle'))}</span>` : ''}
+        </button>`;
+        continue;
+      }
       const tooltip = [p.row[1], p.row[2], fmtRange(p.start, p.end), instructor, p.where, `CRN ${p.row[0]}`,
         p.conflict ? I18N.t('progConflictTitle') : ''].filter(Boolean).join(' · ');
+      const isSwapSource = Boolean(ghostSwap && String(p.row[0]) === String(ghostSwap.sourceCrn));
       placedRefs.push(p.row);
-      html += `<button type="button" class="tt-block${p.conflict ? ' tt-block-conf' : ''}${h < 52 ? ' is-short' : ''}" style="top:${top}px;height:${h}px;left:calc(${p.lane * w}% + 2px);width:calc(${w}% - 4px);--p-course:${colorFor(p.row[1])}" title="${esc(tooltip)}">
+      html += `<button type="button" class="tt-block${p.conflict ? ' tt-block-conf' : ''}${isSwapSource ? ' p-swap-source' : ''}${h < 52 ? ' is-short' : ''}" data-crn="${esc(p.row[0])}"${isSwapSource ? ' aria-pressed="true"' : ''} style="top:${top}px;height:${h}px;left:calc(${p.lane * w}% + 2px);width:calc(${w}% - 4px);--p-course:${colorFor(p.row[1])}" title="${esc(tooltip)}">
         <b class="code" translate="no">${esc(p.row[1])}</b>
         <span class="when">${fmtRange(p.start, p.end)}</span>
         <span class="p-wk-room">${p.where ? esc(p.where) : `CRN ${esc(p.row[0])}`}${fullTag(p.row)}</span>
@@ -900,9 +1053,22 @@ function renderGrid(itemRows, t) {
   html += specialNote + noTimeNote;
   wrap.innerHTML = html;
 
-  wrap.querySelectorAll('.tt-block').forEach((b, i) => {
+  wrap.querySelectorAll('.tt-block:not(.p-ghost)').forEach((b, i) => {
     const row = placedRefs[i];
-    b.addEventListener('click', () => openDetail(row, term));
+    b.addEventListener('click', () => {
+      if (ghostSwap && String(row[0]) === String(ghostSwap.sourceCrn)) {
+        clearGhostSwap();
+        return;
+      }
+      const alts = ghostCandidates(row[1], row[0], activeCrns);
+      if (alts.length > 0) {
+        ghostSwap = { code: row[1], sourceCrn: String(row[0]) };
+        render();
+      } else {
+        if (ghostSwap) clearGhostSwap();
+        openDetail(row, term);
+      }
+    });
     b.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
       openGridContextMenu(row, b, ev.clientX, ev.clientY);
@@ -914,6 +1080,10 @@ function renderGrid(itemRows, t) {
         openGridContextMenu(row, b, rect.left + Math.min(rect.width, 40), rect.top + 28);
       }
     });
+  });
+
+  wrap.querySelectorAll('.tt-block.p-ghost').forEach((b) => {
+    b.addEventListener('click', () => applyGhostSwap(b.dataset.ghostBranch, b.dataset.ghostCrn));
   });
 }
 
@@ -1564,6 +1734,7 @@ function closeAltFind() {
 function openAltFind() {
   const items = currentItems();
   if (items.length < 2) { toast(I18N.t('progAFMinTwoCourses'), { kind: 'warn' }); return; }
+  if (ghostSwap) { ghostSwap = null; render(); }
   afCodes = new Set(items.map(({ row }) => row[1]));
   afCurrentByCode = new Map(items.map(({ row }) => [row[1], row[0]]));
   afCurrentRowByCode = new Map(items.map(({ row }) => [row[1], row]));

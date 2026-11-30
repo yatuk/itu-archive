@@ -3,12 +3,14 @@
 // açık, sonrakiler <details> içinde kapalı durur; geçmiş etkinlikler isteğe
 // bağlı gizlenir.
 
-import { $, getJSON, esc, fmtDate, downloadICS, hashShort, parseTurkishDateRange } from '../core/utils.js?v=dde1e9339338';
+import { $, getJSON, esc, fmtDate, downloadICS, hashShort, foldLine, parseTurkishDateRange } from '../core/utils.js?v=dde1e9339338';
 import { state } from '../core/store.js?v=dde1e9339338';
+import { toast } from '../core/toast.js?v=dde1e9339338';
 import { readLocalState, writeLocalState, isPlainObject } from '../core/persistence.js?v=dde1e9339338';
 import { I18N } from '../i18n.js?v=dde1e9339338';
 
 let inited = false;
+let nextCriticalItems = []; // sıradaki 3 kritik tarih (.cal-ics-btn için)
 
 function calendarPreference() {
   const params = new URLSearchParams(location.search);
@@ -69,6 +71,15 @@ export function initCalendar() {
   $('#f-upcoming').addEventListener('change', () => { saveCalendarPreference(); renderCalendar(); });
   const ics = $('#cal-ics');
   if (ics) ics.addEventListener('click', exportICS);
+  const nextStrip = ensureNextStripMount();
+  if (nextStrip) {
+    nextStrip.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.cal-ics-btn[data-cal-idx]');
+      if (!btn) return;
+      const item = nextCriticalItems[Number(btn.dataset.calIdx)];
+      if (item) downloadSingleEventICS(item, state.calendar?.yearId || '');
+    });
+  }
   inited = true;
 }
 
@@ -78,7 +89,7 @@ export function onShow() {
 }
 
 function setSummaryHidden(hidden) {
-  for (const id of ['#cal-now', '#cal-strip']) {
+  for (const id of ['#cal-now', '#cal-strip', '#cal-next-strip']) {
     const el = $(id);
     if (el) el.hidden = hidden;
   }
@@ -385,6 +396,7 @@ function renderCalendar() {
   const items = normalizeCalendarEvents(cal.events, today);
   renderNow(items, today);
   renderStrip(items, today);
+  renderNextStrip(items, today);
   renderMonths(items, today, $('#f-upcoming').checked);
   renderFoot(items);
 }
@@ -404,4 +416,130 @@ function exportICS() {
     desc: e.remaining,
   }));
   downloadICS(`itu-takvim-${cal.yearId}.ics`, events);
+}
+
+// --- Sıradaki 3 kritik tarih şeridi ve tek etkinlik .ics ---
+
+function ensureNextStripMount() {
+  let el = $('#cal-next-strip');
+  if (el) return el;
+  const calendar = $('#calendar');
+  if (!calendar || !calendar.parentNode) return null;
+  el = document.createElement('section');
+  el.id = 'cal-next-strip';
+  el.className = 'cal-next-strip';
+  el.hidden = true;
+  calendar.parentNode.insertBefore(el, calendar);
+  return el;
+}
+
+// Saf · test edilebilir: bugünden itibaren devam eden veya sıradaki en çok N
+// (varsayılan 3) takvim etkinliğini kronolojik sırayla döndürür.
+export function nextCriticalEvents(items, today = todayMidnight(), limit = 3) {
+  const active = (Array.isArray(items) ? items : [])
+    .filter((item) => item?.range && item.status !== 'past');
+  active.sort((a, b) => {
+    const sa = a.range.start.getTime();
+    const sb = b.range.start.getTime();
+    if (sa !== sb) return sa - sb;
+    const ea = a.range.end.getTime();
+    const eb = b.range.end.getTime();
+    if (ea !== eb) return ea - eb;
+    return String(a.ev?.title || '').localeCompare(String(b.ev?.title || ''), 'tr');
+  });
+  return active.slice(0, limit);
+}
+
+function countdownBadge(item, today) {
+  const en = I18N.lang === 'en';
+  const startDiff = Math.round((item.range.start - today) / DAY);
+  if (startDiff < 0) return { text: en ? 'Ongoing' : 'Devam ediyor', cls: 'is-now' };
+  if (startDiff === 0) return { text: en ? 'Today' : 'Bugün', cls: 'is-today' };
+  const text = en
+    ? (startDiff === 1 ? 'In 1 day' : `In ${startDiff} days`)
+    : `${startDiff} gün sonra`;
+  return { text, cls: startDiff <= 7 ? 'is-soon' : 'is-upcoming' };
+}
+
+function yyyymmdd(d) {
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Saf · test edilebilir: tek akademik takvim etkinliği için tüm gün
+// (VALUE=DATE) RFC 5545 VEVENT .ics metni üretir.
+export function singleEventIcsText(item, yearId = '', stamp = new Date().toISOString().slice(0, 19)) {
+  if (!item?.range) return '';
+  const escTxt = (v) => String(v ?? '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+  const startStr = yyyymmdd(item.range.start);
+  // RFC 5545: tüm gün etkinliklerde DTEND hariç (exclusive) ertesi gündür.
+  const endExclusive = new Date(item.range.end.getFullYear(), item.range.end.getMonth(), item.range.end.getDate() + 1);
+  const endStr = yyyymmdd(endExclusive);
+  const stampClean = String(stamp).replace(/[-:]/g, '').replace(/\..*/, '') + 'Z';
+  const title = String(item.ev?.title || '').trim();
+  const desc = [item.ev?.table, item.ev?.date].filter(Boolean).join(' · ');
+  const uid = `${hashShort(`${yearId}|${title}|${startStr}`)}@itu-ders.com`;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//itu-ders//Akademik Takvim//TR',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${escTxt(uid)}`,
+    `DTSTAMP:${stampClean}`,
+    `DTSTART;VALUE=DATE:${startStr}`,
+    `DTEND;VALUE=DATE:${endStr}`,
+    `SUMMARY:${escTxt(title)}`,
+  ];
+  if (desc) lines.push(`DESCRIPTION:${escTxt(desc)}`);
+  lines.push('END:VEVENT', 'END:VCALENDAR');
+  return lines.map((ln) => foldLine(ln)).join('\r\n');
+}
+
+function downloadSingleEventICS(item, yearId) {
+  const text = singleEventIcsText(item, yearId);
+  if (!text) return;
+  const startStr = yyyymmdd(item.range.start);
+  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `itu-takvim-${yearId || 'etkinlik'}-${startStr}.ics`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(I18N.lang === 'en' ? 'Calendar event (.ics) downloaded' : 'Etkinlik takvim dosyası (.ics) indirildi');
+}
+
+function renderNextStrip(items, today) {
+  const box = ensureNextStripMount();
+  if (!box) return;
+  const next = nextCriticalEvents(items, today, 3);
+  nextCriticalItems = next;
+  if (!next.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const en = I18N.lang === 'en';
+  const heading = en ? 'Next 3 key dates' : 'Sıradaki 3 kritik tarih';
+  const btnLabel = en ? 'Add .ics' : 'Takvime ekle (.ics)';
+  const cardsHTML = next.map((item, idx) => {
+    const badge = countdownBadge(item, today);
+    const dateText = fmtRange(item.range, item.ev?.date);
+    return `<article class="cal-next-card">` +
+      `<div class="cal-next-top">` +
+        `<span class="cal-next-badge ${badge.cls}">${esc(badge.text)}</span>` +
+        `<span class="cal-next-date num" title="${esc(item.ev?.date || '')}">${esc(dateText)}</span>` +
+      `</div>` +
+      `<p class="cal-next-title">${esc(item.ev?.title || '')}</p>` +
+      `<button type="button" class="cal-ics-btn" data-cal-idx="${idx}" title="${esc(btnLabel)}">` +
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>` +
+        `<span>${esc(btnLabel)}</span>` +
+      `</button>` +
+    `</article>`;
+  }).join('');
+
+  box.setAttribute('aria-labelledby', 'cal-next-heading');
+  box.innerHTML =
+    `<div class="cal-next-head"><h3 id="cal-next-heading" class="cal-next-heading">${esc(heading)}</h3></div>` +
+    `<div class="cal-next-grid">${cardsHTML}</div>`;
+  box.hidden = false;
 }

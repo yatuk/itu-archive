@@ -23,21 +23,7 @@ import { I18N } from './i18n.js?v=dde1e9339338';
 import { courseProgress, readAllGrades, lastGradesProgram, gradeRank } from './core/passed.js?v=dde1e9339338';
 import { planVersions, versionFile } from './core/planversions.js';
 import { planEquivalents } from './core/prereq-equiv.js';
-
-  // Düğüm detay paneli (ders önşart ağacı / seçmeli havuz listesi) React'te —
-  // akış şemasının kendisi (canvas çizimi, sürükleme, yakınlaştırma) kasten
-  // vanilla'da kalıyor (bkz. prereq-detail.tsx başındaki not).
-  let prereqModule = null;
-  let prereqModulePromise = null;
-  function loadPrereqWidget() {
-    if (!prereqModulePromise) {
-      prereqModulePromise = import('./react/dersler-table.js').then((mod) => {
-        prereqModule = mod;
-        return mod;
-      });
-    }
-    return prereqModulePromise;
-  }
+import { mountPrereqDetail, unmountPrereqDetail } from './core/prereq-detail.js';
 
   function prereqDetailLabels() {
     return {
@@ -217,7 +203,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
 
       this.hay = this.nodes.map((n) => fold(`${n.label || ''} ${n.name || ''}`));
       this.focus = null; this.related = null;
-      prereqModule?.unmountPrereqDetail();
+      unmountPrereqDetail();
       this.detail.innerHTML = '';
       this.root.classList.remove('pg-has-detail');
       const reset = this.root.querySelector('.pg-reset');
@@ -588,7 +574,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
     clearFocus() {
       this.focus = null;
       this.related = null;
-      prereqModule?.unmountPrereqDetail();
+      unmountPrereqDetail();
       this.detail.innerHTML = '';
       this.root.classList.remove('pg-has-detail');
       const reset = this.root.querySelector('.pg-reset');
@@ -610,7 +596,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       this.focus = null;
       this.related = null;
       this.syncZoomButtons();
-      prereqModule?.unmountPrereqDetail();
+      unmountPrereqDetail();
       this.detail.innerHTML = '';
       this.root.classList.remove('pg-has-detail');
       const reset = this.root.querySelector('.pg-reset');
@@ -637,7 +623,7 @@ import { planEquivalents } from './core/prereq-equiv.js';
       const n = this.byCode.get(code);
       if (!n) return;
       if (n.kind === 'elective') { this.renderPool(n); return; }
-      prereqModule?.unmountPrereqDetail();
+      unmountPrereqDetail();
       lastPoolNode = null;
       const en = I18N.lang === 'en';
       const semNo = n.lane + 1;
@@ -744,26 +730,23 @@ import { planEquivalents } from './core/prereq-equiv.js';
 
     // Seçmeli slotun alternatiflerini aranabilir, branş gruplu, canlı dönem
     // durumlu bir listeye döker. Veri çekme paralel + önbellekli; liste ilk
-    // anda iskeletle gelir, durumlar geldikçe dolar (her aşamada React'i
-    // yeniden monte ederek). Kullanıcı başka düğüme geçerse eski yükleme
-    // kendini iptal eder (version + focus guard).
+    // anda iskeletle gelir, durumlar geldikçe dolar (aynı havuz için arama/sıra
+    // korunur). Kullanıcı başka düğüme geçerse eski yükleme kendini iptal eder.
     async renderPool(n) {
       lastPoolNode = n; // TAKEN_CHANGED'te yeniden çizmek için (Faz D)
       const opts = (n.options || []).slice();
       const version = (this.poolVersion = (this.poolVersion || 0) + 1);
       const fresh = () => this.poolVersion === version && this.focus === n.code;
-      const mod = await loadPrereqWidget();
-      if (!fresh()) return;
-      // Ders kartından havuza geçerken vanilla içerik React kökünden önce temizlenir.
+      // Ders kartından havuza geçerken önceki ders detayı temizlenir.
       if (!this.detail.querySelector('.pg-detail-head')) {
-        mod.unmountPrereqDetail();
+        unmountPrereqDetail();
         this.detail.innerHTML = '';
       }
       const labels = prereqDetailLabels();
       const status = {};
       const render = () => {
         if (!fresh()) return;
-        mod.mountPrereqDetail(this.detail, {
+        mountPrereqDetail(this.detail, {
           data: {
             kind: 'pool',
             name: n.name,

@@ -312,14 +312,35 @@ func (b *Builder) writeInstructorPage(slug string, courseSlugs map[string]string
 		head.WriteString(`</ul>`)
 	}
 	fmt.Fprintf(&head, `<p class="ip-lede">%s</p>`, esc(instructorLede(freq, hi.Terms, latestSlug, termLabels)))
+	liveSearchURL := appURL(b.index.CurrentSlug, map[string]string{"q": hi.Name})
+	fmt.Fprintf(&head, `<div class="ip-cta-bar"><a class="btn-primary ip-cta-primary" %s>Canlı derslerde ara</a><a class="btn-ghost ip-cta-secondary" href="/#program" rel="nofollow">Programıma ekle</a></div>`,
+		appLinkAttrs(liveSearchURL))
 	head.WriteString(`</div>`)
 	head.WriteString(b.renderNowCard(hi, codeLink, termLabels))
 	head.WriteString(`</div>`)
+
+	// Özet istatistik kartı: temel sayılar + (varsa) Hocametre genel puanı ve AA/BA oranı.
+	var stats strings.Builder
+	stats.WriteString(`<dl class="ip-card ip-summary-stats" aria-label="Özet istatistikler">`)
+	fmt.Fprintf(&stats, `<div class="ip-stat"><dt>Dönem</dt><dd class="num">%d</dd></div>`, hi.Terms)
+	fmt.Fprintf(&stats, `<div class="ip-stat"><dt>Farklı ders</dt><dd class="num">%d</dd></div>`, courseCount)
+	fmt.Fprintf(&stats, `<div class="ip-stat"><dt>Şube kaydı</dt><dd class="num">%d</dd></div>`, len(hi.Rows))
+	if hm := b.hmMatch[slug]; hm != nil && hm.Overall != nil {
+		fmt.Fprintf(&stats, `<div class="ip-stat"><dt>Hocametre</dt><dd class="num">%s<small class="ip-stat-sub"> / 5 · %d oy</small></dd></div>`,
+			fmtScore(*hm.Overall, b.l.Code), hm.Votes)
+	}
+	if gp.Total > 0 {
+		top, _ := topLowRates(gp.Counts, gp.Total)
+		fmt.Fprintf(&stats, `<div class="ip-stat"><dt>AA / BA oranı</dt><dd class="num">%%%s<small class="ip-stat-sub"> · %s not</small></dd></div>`,
+			pctLabel(top), fmtCount(gp.Total))
+	}
+	stats.WriteString(`</dl>`)
 
 	gp.Compare = b.pairedCompare(slug, hi, termLabels)
 
 	content := template.HTML(buildContent(
 		head.String(),
+		stats.String(),
 		renderInstructorGrades(b.l, gp),
 		b.hm.renderPanel(b.hmMatch[slug], b.l.Code),
 		b.renderTermGrid(hi, codeLink, termLabels),
@@ -478,7 +499,7 @@ func (b *Builder) renderTermGrid(hi *histInstr, codeLink func(string, string) st
 		span = yearKey(cols[0])[:4] + " · " + yearKey(cols[len(cols)-1])[5:]
 	}
 	fmt.Fprintf(&g, `<div class="ip-blk-h"><div><h2 id="h-ders">Verdiği dersler</h2><p class="ip-note">Her kare bir dönem. Çerçeveli kare: bu dönem.</p></div><span class="ip-k num">%s</span></div>`, esc(span))
-	g.WriteString(`<div class="ip-grid-box"><div class="ip-grid-scroll" tabindex="0" role="region" aria-label="Dönem ve ders haritası, yatay kaydırılabilir">`)
+	g.WriteString(`<div class="ip-card ip-grid-box"><div class="ip-grid-scroll" tabindex="0" role="region" aria-label="Dönem ve ders haritası, yatay kaydırılabilir">`)
 	g.WriteString(`<table class="ip-tg"><thead><tr><th scope="col" rowspan="2" class="ip-tg-corner"><span class="sr-only">Ders</span></th>`)
 	for i := 0; i < len(cols); {
 		y := yearKey(cols[i])

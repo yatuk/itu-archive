@@ -21,9 +21,9 @@ import { quotaState } from '../core/chart.js?v=dde1e9339338';
 import * as fav from '../core/favorites.js?v=dde1e9339338';
 import { toast } from '../core/toast.js?v=dde1e9339338';
 import { openCourseDetail, loadCourseDetail } from '../core/detail-loader.js';
-import { inActiveProgram, PROGRAMS_CHANGED } from '../core/program-store.js';
+import { inActiveProgram, readPrograms, PROGRAMS_KEY, PROGRAMS_CHANGED } from '../core/program-store.js';
 import { I18N } from '../i18n.js?v=dde1e9339338';
-import { writeLocalState, isPlainObject } from '../core/persistence.js?v=dde1e9339338';
+import { writeLocalState, isPlainObject, versionedKey } from '../core/persistence.js?v=dde1e9339338';
 import { isRemoteMethod, transitionIssue } from '../core/campus.js';
 import { specialSectionKind } from '../core/section-kind.js';
 import { TAKEN_CHANGED } from '../core/taken.js';
@@ -130,16 +130,29 @@ export function initCourses() {
     scheduleFilters();
   });
   $('#f-open').addEventListener('change', applyFilters);
+  $('#f-noconf')?.addEventListener('change', applyFilters);
   $('#f-taken-hide')?.addEventListener('change', applyFilters);
   refreshTakenMarks();
+  refreshProgramSchedule();
   const onTakenChange = debounce(() => {
     refreshTakenMarks();
     if (!state.rows.length) return;
     if ($('#f-taken-hide')?.checked) applyFilters();
     else syncRenderedTakenMarks();
   }, 120);
+  const onProgramChange = () => {
+    refreshProgramSchedule();
+    syncRowAddButtons();
+    if (!state.rows.length) return;
+    if ($('#f-noconf')?.checked) applyFilters();
+    else syncRenderedConflictBadges();
+  };
   window.addEventListener(TAKEN_CHANGED, onTakenChange);
-  window.addEventListener('storage', (e) => { if (e.key == null || MARK_STORAGE_KEYS.has(e.key)) onTakenChange(); });
+  window.addEventListener(PROGRAMS_CHANGED, onProgramChange);
+  window.addEventListener('storage', (e) => {
+    if (e.key == null || MARK_STORAGE_KEYS.has(e.key)) onTakenChange();
+    if (e.key == null || PROGRAM_STORAGE_KEYS.has(e.key)) onProgramChange();
+  });
   $('#f-term').addEventListener('change', () => loadTerm($('#f-term').value));
   $('#more').addEventListener('click', () => renderRows(true));
   $('#csv').addEventListener('click', exportCSV);
@@ -261,6 +274,7 @@ export async function loadTerm(slug) {
     ]);
     state.rows = rows;
     state.meta = meta;
+    refreshProgramSchedule();
     loadQuota(slug); // dolma sürelerini bu dönem için arka planda yükle
     // Aramayı bir kez alan bazlı katlanmış indekse çeviriyoruz: her tuş vuruşunda
     // 4000 satırı yeniden normalize etmenin anlamı yok. Kod boşluksuz (normSearch),
@@ -350,6 +364,7 @@ export function applyFilters() {
   const program = $('#f-program').value;
   const code = $('#f-code').value.trim().toLowerCase();
   const openOnly = $('#f-open').checked;
+  const noConf = noConflictActive();
   const hideTaken = hidePassedActive();
   // Arama terimleri boşluğa göre bölünür, sonra ortak normalizasyonla boşluksuz
   // anahtarlara indirilir ("BLG 102E" → ["blg","102e"], "BLG102E" → ["blg102e"]).
@@ -368,6 +383,7 @@ export function applyFilters() {
     if (method && r[9] && r[9] !== method) return false;
     if (program && !programList(r).includes(program)) return false;
     if (openOnly && r[7] >= r[6]) return false;
+    if (noConf && rowConflictsWithProgram(r, activeProg).length) return false;
     if (hideTaken && takenMarks.get(normCode(r[1]))?.status === 'passed') return false;
     return true;
   };
@@ -457,7 +473,7 @@ export function applyFilters() {
   // Mobil filtre düğmesi etiketi: aktif filtre sayısı (dönem sayılmaz).
   const activeCount = [
     branch, day, time, level, method, program, code.trim(),
-    openOnly ? '1' : '', hideTaken ? '1' : '',
+    openOnly ? '1' : '', noConf ? '1' : '', hideTaken ? '1' : '',
   ].filter(Boolean).length;
   const fb = $('#f-filter-btn');
   if (fb) fb.textContent = `${t('filterButton')} (${activeCount})`;
@@ -538,6 +554,7 @@ function renderChips() {
   if ($('#f-method').value) chips.push({ key: 'method', label: t('filterMethod'), value: $('#f-method').value });
   if ($('#f-program').value) chips.push({ key: 'program', label: t('filterProgram'), value: $('#f-program').value });
   if ($('#f-open').checked) chips.push({ key: 'open', text: t('filterOpen') });
+  if (noConflictActive()) chips.push({ key: 'noconf', text: t('filterNoConflict') });
   if (hidePassedActive()) chips.push({ key: 'taken', text: t('filterHideTaken') });
 
   const parts = chips.map((c) => {
@@ -564,6 +581,7 @@ async function clearFilter(key) {
     case 'method': $('#f-method').value = ''; break;
     case 'program': $('#f-program').value = ''; break;
     case 'open': $('#f-open').checked = false; break;
+    case 'noconf': if ($('#f-noconf')) $('#f-noconf').checked = false; break;
     case 'taken': if ($('#f-taken-hide')) $('#f-taken-hide').checked = false; break;
   }
 }
@@ -572,6 +590,7 @@ function resetFilterControls({ keepQuery = false } = {}) {
   for (const sel of ['#f-branch', '#f-day', '#f-time', '#f-level', '#f-method', '#f-program']) $(sel).value = '';
   $('#f-code').value = '';
   $('#f-open').checked = false;
+  if ($('#f-noconf')) $('#f-noconf').checked = false;
   if ($('#f-taken-hide')) $('#f-taken-hide').checked = false;
   if (!keepQuery) {
     $('#q').value = '';
@@ -624,6 +643,91 @@ function syncRenderedTakenMarks() {
     if (li.classList.contains('cl-cont')) continue;
     const html = takenMarkHtml(li.dataset.code);
     if (html) cell.insertAdjacentHTML('afterbegin', html);
+  }
+}
+
+/* ---------- aktif program çakışma rozeti ve filtresi ---------- */
+
+const PROGRAM_STORAGE_KEYS = new Set([PROGRAMS_KEY, versionedKey(PROGRAMS_KEY)]);
+let activeProg = { crns: new Set(), byDay: new Map(), count: 0 };
+
+// Aktif programdaki seçili CRN'lerin yüklü dönemdeki zamanlı oturumlarını çıkarır.
+export function computeProgramSessions(programsState, termSlug, rows) {
+  const crns = new Set();
+  const byDay = new Map();
+  let count = 0;
+  if (!programsState || !termSlug || !Array.isArray(rows) || !rows.length) {
+    return { crns, byDay, count };
+  }
+  const active = programsState.programs?.find((x) => x.id === programsState.active);
+  const items = Array.isArray(active?.items) ? active.items.filter((f) => f.term === termSlug) : [];
+  if (!items.length) return { crns, byDay, count };
+  const wantedKeys = new Set();
+  const branchlessCrns = new Set();
+  for (const f of items) {
+    const crn = String(f.crn);
+    crns.add(crn);
+    if (f.branch) wantedKeys.add(`${f.branch}|${crn}`);
+    else branchlessCrns.add(crn);
+  }
+  for (const r of rows) {
+    const crn = String(r[0]);
+    if (!wantedKeys.has(`${r[3]}|${crn}`) && !branchlessCrns.has(crn)) continue;
+    for (const s of parseWhen(r[5])) {
+      if (!byDay.has(s.day)) byDay.set(s.day, []);
+      byDay.get(s.day).push({ start: s.start, end: s.end, code: r[1], crn });
+      count++;
+    }
+  }
+  return { crns, byDay, count };
+}
+
+// Programda zaten olmayan bir şubenin aktif programla çakışan ders kodları.
+export function rowConflictsWithProgram(row, prog = activeProg) {
+  if (!prog || !prog.count) return [];
+  if (prog.crns.has(String(row[0]))) return [];
+  const sessions = parseWhen(row[5]);
+  if (!sessions.length) return [];
+  const codes = [];
+  for (const s of sessions) {
+    const list = prog.byDay.get(s.day);
+    if (!list) continue;
+    for (const p of list) {
+      if (s.start < p.end && p.start < s.end && !codes.includes(p.code)) codes.push(p.code);
+    }
+  }
+  return codes;
+}
+
+function refreshProgramSchedule() {
+  activeProg = computeProgramSessions(readPrograms(), state.termSlug, state.rows);
+  const wrap = $('#f-noconf-wrap');
+  if (wrap) wrap.hidden = activeProg.count === 0;
+}
+
+function noConflictActive() {
+  return Boolean($('#f-noconf')?.checked) && activeProg.count > 0;
+}
+
+function conflictBadgeHtml(row) {
+  const codes = rowConflictsWithProgram(row, activeProg);
+  if (!codes.length) return '';
+  const title = t('courseConflictWith', { codes: codes.join(', ') });
+  return `<span class="cl-conf" title="${esc(title)}">${esc(t('courseConflictBadge'))}</span>`;
+}
+
+function syncRenderedConflictBadges() {
+  for (const li of document.querySelectorAll('#course-groups .cl-item')) {
+    const cell = li.querySelector('.cl-name');
+    if (!cell) continue;
+    cell.querySelector('.cl-conf')?.remove();
+    const row = rowByKey.get(li.dataset.key);
+    if (!row) continue;
+    const html = conflictBadgeHtml(row);
+    if (!html) continue;
+    const nameT = cell.querySelector('.cl-name-t');
+    if (nameT) nameT.insertAdjacentHTML('beforebegin', html);
+    else cell.insertAdjacentHTML('beforeend', html);
   }
 }
 
@@ -951,8 +1055,6 @@ function syncRowAddButtons() {
   }
 }
 
-if (typeof window !== 'undefined') window.addEventListener(PROGRAMS_CHANGED, syncRowAddButtons);
-
 /* ---------- klavye: j/k ↑/↓ satırlar arasında, Enter/Boşluk detay ---------- */
 
 // Odak her satırın tek odak durağı olan .cl-open düğmesine taşınır; ekran
@@ -1043,7 +1145,7 @@ function createRow(row, prev) {
     <span class="cl-sel" role="cell"><label><span class="sr-only">${esc(t('courseSelectSection', { crn }))}</span><input type="checkbox" class="row-sel"${selected ? ' checked' : ''}></label></span>
     <span class="cl-fav" role="cell"><button type="button" class="fav-star${starred ? ' on' : ''}" data-key="${esc(key)}" aria-pressed="${starred}" aria-label="${esc(t(starred ? 'favRemoveLabel' : 'favAddLabel'))}">${STAR_SVG}</button></span>
     <span class="cl-code" role="cell"><button type="button" class="cl-open code" translate="no" aria-haspopup="dialog" aria-label="${esc(t('courseOpenSection', { code, name, crn }))}">${markField(code, 'code', hits.filter((h) => h.field === 'code'))}</button></span>
-    <span class="cl-name" role="cell">${cont ? '' : takenMarkHtml(code)}<span class="cl-name-t">${markField(name, 'name', hits.filter((h) => h.field === 'name'))}</span>${badge}</span>
+    <span class="cl-name" role="cell">${cont ? '' : takenMarkHtml(code)}${conflictBadgeHtml(row)}<span class="cl-name-t">${markField(name, 'name', hits.filter((h) => h.field === 'name'))}</span>${badge}</span>
     <span class="cl-crn crn" role="cell" translate="no"><button type="button" class="cl-copy" translate="no" data-copy-crn="${esc(crn)}" title="${esc(t('courseCopyHint'))}" aria-label="${esc(t('courseCopyCRN', { crn }))}">${markField(crn, 'crn', hits.filter((h) => h.field === 'crn'))}</button></span>
     <span class="cl-ins" role="cell">${instructorLinks(instructor, hits.filter((h) => h.field === 'instructor'))}</span>
     <span class="cl-when" role="cell">${whenCell(row, kind)}</span>

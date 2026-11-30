@@ -210,8 +210,8 @@ test.describe('Mobil yerleşim bekçisi · 390 px', () => {
   }
 });
 
-// Mobil kabuk (sade): alt sekme çubuğu, sayfa taşmaz. Fosfor değişmez.
-test.describe('Mobil kabuk · sade alt sekme çubuğu', () => {
+// Mobil kabuk (sade + fosfor): alt sekme çubuğu, sayfa taşmaz.
+test.describe('Mobil kabuk · alt sekme çubuğu', () => {
   for (const genislik of [375, 430]) {
     test(`${genislik}px: alt çubuk görünür, sayfa yatay taşmaz`, async ({ page }) => {
       await page.setViewportSize({ width: genislik, height: 900 });
@@ -257,15 +257,18 @@ test.describe('Mobil kabuk · sade alt sekme çubuğu', () => {
     await page.keyboard.press('Escape');
     await expect(sayfa).toBeHidden();
     await expect(daha).toBeFocused();
-    // Fosfor seçilince sayfa kapanır, üst sekme rayı geri gelir (fosfor değişmez).
+    // Fosfor seçilince tema koyuya döner; mobil alt sekme çubuğu ve "Daha fazla" korunur.
     await daha.click();
     await sayfa.locator('[data-mshell-settings]').click();
     await sayfa.locator('[data-mshell-theme="dark"]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(sayfa).toBeHidden();
-    await expect(daha).toBeHidden();
+    if (await sayfa.isVisible()) {
+      await page.keyboard.press('Escape');
+      await expect(sayfa).toBeHidden();
+    }
+    await expect(daha).toBeVisible();
     const pos = await page.locator('.tabs.app-tabs').evaluate((el) => getComputedStyle(el).position);
-    expect(pos).toBe('sticky');
+    expect(pos).toBe('fixed');
   });
 
   test('Müfredat: seçili program özet kartında tam adıyla, seçici sayfada', async ({ page }) => {

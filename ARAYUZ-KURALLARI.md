@@ -41,6 +41,7 @@ Bunları CI koşuyor — elle kontrol gerekmez.
 | Konsol hatası yok (bilinen quota 404'ü hariç) | `test/e2e/smoke.spec.js` |
 | Ders tablosu gerçekten satır basar | `test/e2e/smoke.spec.js` |
 | Ders Planım ikincil filtreleri/GANO araçları kontrollü açılır, yarıyıllar daraltılır | `test/e2e/smoke.spec.js` |
+| WCAG 2.1 AA kritik/ciddi erişilebilirlik ihlali yok (`axe-core`) | `test/e2e/accessibility.spec.js` |
 | Veri şeması ve dosya bütünlüğü | `cmd/validate` |
 
 ## Elle denetlenenler
@@ -104,11 +105,8 @@ Bunları CI koşuyor — elle kontrol gerekmez.
 
 ## Bilinen açıklar
 
-Bilerek bırakılmış, kapatılacak maddeler:
+Önceki borçların tamamı kapatıldı:
 
-- `translate="no"` yalnızca marka başlığında; tablo içindeki ders/CRN
-  kodlarına henüz uygulanmadı.
-- Erişilebilirlik denetimi (axe) henüz CI'da değil — WCAG AA hâlâ ölçülmüş
-  değil, hedeflenmiş durumda.
-- Form köşe yarıçapları tek ailede değil (select 2px / program select 6px /
-  sade arama 8px).
+- ~~`translate="no"` yalnızca marka başlığında; tablo içindeki ders/CRN kodlarına henüz uygulanmadı.~~ (Kapatıldı: ders ve CRN kodları `translate="no"` taşır.)
+- ~~Erişilebilirlik denetimi (axe) henüz CI'da değil — WCAG AA hâlâ ölçülmüş değil, hedeflenmiş durumda.~~ (Kapatıldı: `@axe-core/playwright` ile `test/e2e/accessibility.spec.js` içinde otomatik WCAG 2.1 AA denetimi eklendi.)
+- ~~Form köşe yarıçapları tek ailede değil (select 2px / program select 6px / sade arama 8px).~~ (Kapatıldı: tüm form seçici ve girdileri `--radius-field` token'ına — sade `8px`, fosfor `2px` — birleştirildi.)

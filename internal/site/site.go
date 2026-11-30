@@ -2889,11 +2889,11 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 				s.Capacity, s.Enrolled,
 			))
 		}
-		sectHTML = `<h2>` + template.HTMLEscapeString(b.l.CourseSectHead) + `</h2>` +
+		sectHTML = `<section class="seo-card seo-sects-card"><h2>` + template.HTMLEscapeString(b.l.CourseSectHead) + `</h2>` +
 			`<div class="seo-tablewrap"><table class="seo-table"><thead><tr><th>` + template.HTMLEscapeString(b.l.CourseSectCRN) + `</th><th>` +
 			template.HTMLEscapeString(b.l.CourseSectInstr) + `</th><th>` + template.HTMLEscapeString(b.l.CourseSectTime) + `</th><th>` +
 			template.HTMLEscapeString(b.l.CourseSectCap) + `</th></tr></thead><tbody>` +
-			strings.Join(rows, "") + `</tbody></table></div>`
+			strings.Join(rows, "") + `</tbody></table></div></section>`
 	}
 
 	// Kontenjan serisi (yalnızca veri varsa).
@@ -2910,6 +2910,9 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 		quotaHTML = `<h2>` + template.HTMLEscapeString(b.l.CourseQuotaHead) + `</h2><p class="seo-spark-line">` + quotaHTML + `</p>`
 	}
 	gradesHTML := renderCourseGrades(b.l, b.gradesIndex[code])
+	if gradesHTML != "" {
+		gradesHTML = `<section class="seo-card seo-grades-card">` + gradesHTML + `</section>`
+	}
 
 	var summaryHTML string
 	if sum := b.courseSummary(code, hc, termLabels); sum != "" {
@@ -2932,18 +2935,37 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 		))
 	}
 
+	appDetailSlug := strings.Join(strings.Fields(code), "-")
+	ctaOpenLabel, ctaProgramLabel := "Canlı uygulamada aç", "Programıma ekle"
+	if b.l.Code == "en" {
+		ctaOpenLabel, ctaProgramLabel = "Open in live app", "Add to schedule"
+	}
+	ctaBarHTML := fmt.Sprintf(`<div class="seo-cta-bar">`+
+		`<a class="btn-primary seo-cta-primary" %s>%s</a>`+
+		`<a class="btn-ghost seo-cta-secondary" href="/#program" rel="nofollow">%s</a>`+
+		`</div>`,
+		appLinkAttrs("/#ders/"+appDetailSlug),
+		template.HTMLEscapeString(ctaOpenLabel),
+		template.HTMLEscapeString(ctaProgramLabel),
+	)
+
+	heroHTML := `<header class="seo-hero">` +
+		fmt.Sprintf(`<h1>%s</h1>`, template.HTMLEscapeString(code)) +
+		fmt.Sprintf(`<p class="lead">%s</p>`, template.HTMLEscapeString(hc.Name)) +
+		summaryHTML +
+		ctaBarHTML +
+		`</header>`
+
+	statsCardHTML := `<div class="seo-card seo-summary-card"><dl class="seo-stats">` +
+		fmt.Sprintf(`<div><dt>%s</dt><dd>%d</dd></div>`, template.HTMLEscapeString(b.l.CourseStatTerms), len(hc.Terms)) +
+		b.catalogStatsHTML(code) +
+		`</dl></div>`
+
 	content := template.HTML(buildContent(
 		fmt.Sprintf(`<nav class="crumb" aria-label="Breadcrumb"><a href="/">%s</a> › <a href="/brans/%s/">%s</a> › <span>%s</span></nav>`,
 			template.HTMLEscapeString(b.l.CrumbHome), template.HTMLEscapeString(branch), template.HTMLEscapeString(branch), template.HTMLEscapeString(code)),
-		fmt.Sprintf(`<h1>%s</h1>`, template.HTMLEscapeString(code)),
-		fmt.Sprintf(`<p class="lead">%s</p>`, template.HTMLEscapeString(hc.Name)),
-		summaryHTML,
-		fmt.Sprintf(`<p class="cta"><a class="btn" %s>%s</a></p>`,
-			appLinkAttrs(appURL(b.index.CurrentSlug, map[string]string{"code": code})), template.HTMLEscapeString(b.l.CourseSearchCTA)),
-		`<dl class="seo-stats">`+
-			fmt.Sprintf(`<div><dt>%s</dt><dd>%d</dd></div>`, template.HTMLEscapeString(b.l.CourseStatTerms), len(hc.Terms))+
-			b.catalogStatsHTML(code)+
-			`</dl>`,
+		heroHTML,
+		statsCardHTML,
 		sectHTML,
 		gradesHTML,
 		b.renderCourseInstructorCompare(code, termLabels),

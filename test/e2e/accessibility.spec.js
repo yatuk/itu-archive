@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Sprint 4 · erişilebilir mobil yüzey', () => {
   for (const width of [320, 390, 430]) {
@@ -121,4 +122,34 @@ test.describe('Sprint 4 · erişilebilir mobil yüzey', () => {
     expect(styles.animation).toBe('none');
     expect(styles.transition).toContain('0.08s');
   });
+});
+
+test.describe('WCAG 2.1 AA · otomatik axe-core denetimi', () => {
+  const TARGETS = [
+    { path: '/', ready: '#course-groups .cl-item' },
+    { path: '/#program', ready: '#view-program' },
+    { path: '/#dersplanim', ready: '#view-dersplanim' },
+    { path: '/#onsart', ready: '#view-onsart' },
+    { path: '/gano-hesaplama/', ready: 'main h1' },
+  ];
+
+  for (const { path, ready } of TARGETS) {
+    test(`${path} kritik veya ciddi WCAG 2.1 AA ihlali içermez`, async ({ page }) => {
+      await page.goto(path);
+      if (path.startsWith('/#') || path === '/') {
+        await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready', { timeout: 30_000 });
+      }
+      await expect(page.locator(ready).first()).toBeVisible({ timeout: 20_000 });
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+
+      const blockers = results.violations
+        .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+        .map((v) => `${v.impact}:${v.id} (${v.nodes.length}) — ${v.help} [${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}]`);
+
+      expect(blockers, `${path} axe ihlalleri`).toEqual([]);
+    });
+  }
 });

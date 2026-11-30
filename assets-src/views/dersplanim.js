@@ -34,6 +34,7 @@ import { I18N } from '../i18n.js?v=dde1e9339338';
 import { createBackup, parseBackup, backupSummary, restoreBackup } from '../core/backup.js?v=dde1e9339338';
 import { buildBalancedPlan } from '../core/planner.js?v=dde1e9339338';
 import { planVersions, pickPlanVersion, firstTranscriptTerm, versionFile, versionLabel, termText } from '../core/planversions.js';
+import { mountCurriculum, updateCurriculum, unmountCurriculum as unmountCurriculumView } from '../core/curriculum-plan.js';
 
 // Basit {placeholder} yer değiştirmeli çeviri: I18N sözlüğü placeholder desteklemez.
 function tf(key, vars) {
@@ -65,19 +66,15 @@ const closedSems = new Set();
 // "Hangi dersi tekrar alsam": varsayılan hedef not (kullanıcı değiştirebilir).
 const RETAKE_TARGETS = ['AA', 'BA+', 'BA', 'BB+', 'BB', 'CB+', 'CB', 'CC+', 'CC'];
 let retakeTarget = 'BB';
-let curriculumModule = null;
-let curriculumModulePromise = null;
 let curriculumMounted = false;
-let latestCurriculumProps = null;
 // GANO kartı (#dp-grades) düz DOM'dur: büyük canlı GANO + resmî değere göre
-// fark. Eski React özet adası (mountGpaSummary) artık bağlanmaz; değerler
-// renderGPA'da doğrudan yazılır.
+// fark; değerler renderGPA'da doğrudan yazılır.
 
 // Arayüz metni: TR/EN (i18n sözlüğünde karşılığı olmayan kısa etiketler).
 const L = (tr, en) => (I18N.lang === 'en' ? en : tr);
 
 function unmountCurriculum() {
-  if (curriculumMounted && curriculumModule) curriculumModule.unmountCurriculum();
+  if (curriculumMounted) unmountCurriculumView();
   curriculumMounted = false;
   $('#dp-semesters')?.classList.remove('dp-react');
 }
@@ -87,32 +84,16 @@ function renderCurriculum(root, fragment, empty = false) {
   root.classList.add('dp-react');
   const staging = document.createElement('div');
   staging.appendChild(fragment.cloneNode(true));
-  latestCurriculumProps = {
+  const props = {
     html: staging.innerHTML,
     empty,
     emptyMessage: I18N.t('planNoMatchFilters'),
     ariaLabel: I18N.lang === 'en' ? 'Curriculum by semester' : 'Yarıyıllara göre ders planı',
   };
-  if (curriculumModule) {
-    if (curriculumMounted) curriculumModule.updateCurriculum(latestCurriculumProps);
-    else {
-      curriculumModule.mountCurriculum(root, latestCurriculumProps);
-      curriculumMounted = true;
-    }
-    return;
-  }
-  root.replaceChildren(fragment);
-  if (!curriculumModulePromise) {
-    curriculumModulePromise = import('../react/dersler-table.js').then((mod) => {
-      curriculumModule = mod;
-      if (!latestCurriculumProps || !document.contains(root)) return;
-      root.replaceChildren();
-      mod.mountCurriculum(root, latestCurriculumProps);
-      curriculumMounted = true;
-    }).catch((error) => {
-      console.warn('Müfredat React görünümü yüklenemedi, klasik görünüm kullanılıyor.', error);
-      curriculumModulePromise = null;
-    });
+  if (curriculumMounted) updateCurriculum(props);
+  else {
+    mountCurriculum(root, props);
+    curriculumMounted = true;
   }
 }
 
@@ -348,9 +329,11 @@ function showProgramEmpty() {
   plan = null;
   latestPlan = null;
   planVersionId = 0;
+  gradOpen = true;
   renderVersionOptions();
   const view = $('#view-dersplanim');
   view?.classList.add('dp-no-program');
+  view?.classList.remove('dp-has-program');
   if ($('#dp-empty')) $('#dp-empty').hidden = false;
   if ($('#dp-result')) $('#dp-result').textContent = I18N.lang === 'en' ? 'No program selected' : 'Program seçilmedi';
   if ($('#dp-summary')) $('#dp-summary').innerHTML = '';
@@ -361,9 +344,12 @@ function showProgramEmpty() {
 async function selectProgram(code) {
   if (!code) { showProgramEmpty(); return; }
   if (code === progCode && plan) return;
-  $('#view-dersplanim')?.classList.remove('dp-no-program');
+  const view = $('#view-dersplanim');
+  view?.classList.remove('dp-no-program');
+  view?.classList.add('dp-has-program');
   if ($('#dp-empty')) $('#dp-empty').hidden = true;
   progCode = code;
+  gradOpen = true;
   closedSems.clear();
   unmountCurriculum();
   plan = null;
@@ -1285,7 +1271,7 @@ function electiveRow(e, open, slotKey) {
   const total = e.options ? e.options.length : 0;
   const pick = (stored.elective || {})[slotKey] || null;
   const el = document.createElement('div');
-  el.className = 'dp-elective dp-course';
+  el.className = `dp-elective dp-course${total > 6 ? ' dp-elective-large' : ''}`;
   el.dataset.slotKey = slotKey;
   if (pick?.code) el.dataset.planCode = pick.code;
   const row = document.createElement('div');
@@ -1652,18 +1638,27 @@ function renderGrad(ctx) {
   const gpaLow = ctx.st?.gpa != null && isRegularUndergrad() && ctx.st.gpa < STANDING.graduationGpa
     ? `<p class="dp-grad-warn">${esc(I18N.t('dpGradGpaLow'))}</p>` : '';
 
-  box.innerHTML = `<header class="dp-grad-head"><h3 id="dp-grad-h">${esc(I18N.t('dpGradTitle'))}</h3><small>${esc(I18N.t('dpGradBasis'))}</small></header>
-    <dl class="dp-grad-stats">${stats.join('')}</dl>
-    ${done && staj && !staj.complete ? `<p class="dp-grad-warn">${esc(tf('dpGradDoneStaj', { n: trNum(staj.remaining) }))}</p>`
-    : done ? `<p class="dp-grad-done">${esc(I18N.t('dpGradDone'))}</p>` : ''}
-    ${gpaLow}
-    ${reqList || elList || staj ? `<div class="dp-grad-lists">${reqList}${elList}${staj ? stajDetailsHTML(staj) : ''}</div>` : ''}
-    ${done ? '' : `<p class="dp-hint dp-grad-note">${esc(I18N.t('dpGradNote'))}</p>`}`;
+  const remSummary = done
+    ? I18N.t('dpGradDone')
+    : `${trNum(remCredits)} ${I18N.t('planCreditAbbr')} · ${rem.required.length} ${I18N.t('dpGradRequired').toLocaleLowerCase(I18N.lang === 'en' ? 'en' : 'tr')}`;
+
+  box.innerHTML = `<details class="dp-rem-details"${gradOpen ? ' open' : ''}>
+    <summary class="dp-rem-sum"><span class="dp-grad-head" style="margin:0"><h3 id="dp-grad-h">${esc(I18N.t('dpGradTitle'))}</h3><small>${esc(I18N.t('dpGradBasis'))}</small></span><span class="dp-rem-meta num">${esc(remSummary)}</span></summary>
+    <div class="dp-rem-body">
+      <dl class="dp-grad-stats">${stats.join('')}</dl>
+      ${done && staj && !staj.complete ? `<p class="dp-grad-warn">${esc(tf('dpGradDoneStaj', { n: trNum(staj.remaining) }))}</p>`
+      : done ? `<p class="dp-grad-done">${esc(I18N.t('dpGradDone'))}</p>` : ''}
+      ${gpaLow}
+      ${reqList || elList || staj ? `<div class="dp-grad-lists">${reqList}${elList}${staj ? stajDetailsHTML(staj) : ''}</div>` : ''}
+      ${done ? '' : `<p class="dp-hint dp-grad-note">${esc(I18N.t('dpGradNote'))}</p>`}
+    </div>
+  </details>`;
   box.hidden = false;
 }
 
 // -- Staj (Mezuniyete ne kaldı kartının içinde) --
 // Kurum adı hiç saklanmaz; yalnız süre, tarih ve muafiyet (planstore.js · INTERNSHIP).
+let gradOpen = true;
 let stajOpen = false;
 
 function stajDate(iso) {
@@ -1710,7 +1705,10 @@ function bindStaj() {
   if (!box) return;
   // toggle kabarmaz: yakalama evresinde dinlenir. Kart her çizimde yeniden
   // kurulduğu için açık/kapalı durumu burada tutulur.
-  box.addEventListener('toggle', (ev) => { if (ev.target.id === 'dp-staj') stajOpen = ev.target.open; }, true);
+  box.addEventListener('toggle', (ev) => {
+    if (ev.target.id === 'dp-staj') stajOpen = ev.target.open;
+    else if (ev.target.classList?.contains('dp-rem-details')) gradOpen = ev.target.open;
+  }, true);
   box.addEventListener('submit', (ev) => {
     if (ev.target.id !== 'dp-staj-add') return;
     ev.preventDefault();

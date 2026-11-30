@@ -86,9 +86,6 @@
 /assets/prereq.js
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/react/*
-  Cache-Control: public, max-age=31536000, immutable
-
 /assets/static-page.js
   Cache-Control: public, max-age=31536000, immutable
 

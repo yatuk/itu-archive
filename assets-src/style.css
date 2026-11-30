@@ -7286,10 +7286,14 @@ details.ab-faq summary:focus-visible { outline: 2px solid var(--cyan); outline-o
 .cl-narrow .cl-quota { grid-area: quota; min-width: 0; }
 .cl-narrow .cl-item .cl-crn, .cl-narrow .cl-item .cl-ins, .cl-narrow .cl-item .cl-when, .cl-narrow .cl-item .cl-where { display: none; }
 .cl-narrow .cl-m2 {
-  grid-area: m2; display: block; min-width: 0;
+  grid-area: m2; display: flex; align-items: center; gap: 8px; min-width: 0;
   font-size: 12.5px; line-height: 1.35; color: var(--dim);
+}
+.cl-narrow .cl-m2-text {
+  min-width: 0; flex: 1;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.cl-narrow .cl-m2 .cl-conf { flex: none; }
 .cl-narrow .cl-m2 .crn { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .cl-narrow .cl-fill { display: flex; gap: 6px; }
 .cl-narrow .cl-bar {
@@ -7634,14 +7638,19 @@ details.ab-faq summary:focus-visible { outline: 2px solid var(--cyan); outline-o
 .cl-narrow .cl-taken { margin-inline-end: 6px; }
 .cl-narrow .cl-taken-w { display: none; }
 .cl-conf {
-  display: inline-flex; align-items: center;
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: 100%;
   color: var(--red);
-  background: color-mix(in srgb, var(--red) 12%, var(--panel));
-  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
-  border-radius: 999px;
-  font: 600 11px/1.3 var(--sans);
-  padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap;
+  font: 600 11px/1.25 var(--sans);
+  white-space: nowrap;
 }
+.cl-conf::before {
+  content: ""; flex: none;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+.cl-conf-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cl-when .cl-conf { display: flex; margin-top: 2px; }
 #view-dersler .course-taken-check[hidden] { display: none; }
 
 /* Başlıktaki arama düğmesi: yalnız masaüstünde (Ctrl K ipucu kaldırıldı). */

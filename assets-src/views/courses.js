@@ -709,25 +709,27 @@ function noConflictActive() {
   return Boolean($('#f-noconf')?.checked) && activeProg.count > 0;
 }
 
-function conflictBadgeHtml(row) {
+function conflictBadgeHtml(row, compact = false) {
   const codes = rowConflictsWithProgram(row, activeProg);
   if (!codes.length) return '';
   const title = t('courseConflictWith', { codes: codes.join(', ') });
-  return `<span class="cl-conf" title="${esc(title)}">${esc(t('courseConflictBadge'))}</span>`;
+  const label = compact
+    ? t('courseConflictBadge')
+    : `${t('courseConflictBadge')} · ${codes[0]}${codes.length > 1 ? ` +${codes.length - 1}` : ''}`;
+  return `<span class="cl-conf" title="${esc(title)}"><span class="cl-conf-t">${esc(label)}</span></span>`;
 }
 
 function syncRenderedConflictBadges() {
   for (const li of document.querySelectorAll('#course-groups .cl-item')) {
-    const cell = li.querySelector('.cl-name');
-    if (!cell) continue;
-    cell.querySelector('.cl-conf')?.remove();
+    for (const el of li.querySelectorAll('.cl-conf')) el.remove();
     const row = rowByKey.get(li.dataset.key);
     if (!row) continue;
+    const when = li.querySelector('.cl-when');
     const html = conflictBadgeHtml(row);
-    if (!html) continue;
-    const nameT = cell.querySelector('.cl-name-t');
-    if (nameT) nameT.insertAdjacentHTML('beforebegin', html);
-    else cell.insertAdjacentHTML('beforeend', html);
+    if (when && html) when.insertAdjacentHTML('beforeend', html);
+    const m2 = li.querySelector('.cl-m2');
+    const compactHtml = conflictBadgeHtml(row, true);
+    if (m2 && compactHtml) m2.insertAdjacentHTML('beforeend', compactHtml);
   }
 }
 
@@ -1145,13 +1147,13 @@ function createRow(row, prev) {
     <span class="cl-sel" role="cell"><label><span class="sr-only">${esc(t('courseSelectSection', { crn }))}</span><input type="checkbox" class="row-sel"${selected ? ' checked' : ''}></label></span>
     <span class="cl-fav" role="cell"><button type="button" class="fav-star${starred ? ' on' : ''}" data-key="${esc(key)}" aria-pressed="${starred}" aria-label="${esc(t(starred ? 'favRemoveLabel' : 'favAddLabel'))}">${STAR_SVG}</button></span>
     <span class="cl-code" role="cell"><button type="button" class="cl-open code" translate="no" aria-haspopup="dialog" aria-label="${esc(t('courseOpenSection', { code, name, crn }))}">${markField(code, 'code', hits.filter((h) => h.field === 'code'))}</button></span>
-    <span class="cl-name" role="cell">${cont ? '' : takenMarkHtml(code)}${conflictBadgeHtml(row)}<span class="cl-name-t">${markField(name, 'name', hits.filter((h) => h.field === 'name'))}</span>${badge}</span>
+    <span class="cl-name" role="cell">${cont ? '' : takenMarkHtml(code)}<span class="cl-name-t">${markField(name, 'name', hits.filter((h) => h.field === 'name'))}</span>${badge}</span>
     <span class="cl-crn crn" role="cell" translate="no"><button type="button" class="cl-copy" translate="no" data-copy-crn="${esc(crn)}" title="${esc(t('courseCopyHint'))}" aria-label="${esc(t('courseCopyCRN', { crn }))}">${markField(crn, 'crn', hits.filter((h) => h.field === 'crn'))}</button></span>
     <span class="cl-ins" role="cell">${instructorLinks(instructor, hits.filter((h) => h.field === 'instructor'))}</span>
-    <span class="cl-when" role="cell">${whenCell(row, kind)}</span>
+    <span class="cl-when" role="cell">${whenCell(row, kind)}${conflictBadgeHtml(row)}</span>
     <span class="cl-where" role="cell">${where ? esc(where) : '<span class="course-none">·</span>'}</span>
     <span class="cl-quota" role="cell">${Number(cap) > 0 ? quotaCell(cap, enr) : `<span class="quota-unknown"><span class="cl-qu-long">${esc(t('quotaUnknown'))}</span><span class="cl-qu-short">${esc(t('quotaUnknownShort'))}</span></span>`}${rowActionsHtml(row)}</span>
-    <span class="cl-m2"><span class="crn" translate="no">${esc(crn)}</span> · ${esc(instructorText(instructor))} · ${esc(whenText(row, kind))}</span>`;
+    <span class="cl-m2"><span class="cl-m2-text"><span class="crn" translate="no">${esc(crn)}</span> · ${esc(instructorText(instructor))} · ${esc(whenText(row, kind))}</span>${conflictBadgeHtml(row, true)}</span>`;
   div.querySelector('.cl-open').addEventListener('click', () => openDetail(row));
   // Satırın boş bir yerine tıklamak da detayı açar (çoğu tıklama zaten
   // .cl-open::after örtüsüne düşer). Onay kutusu, yıldız, CRN kopyalama,

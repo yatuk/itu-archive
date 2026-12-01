@@ -47,3 +47,33 @@ func TestParseWrongColumns(t *testing.T) {
 		t.Fatal("eksik kolonlu tablo hata vermeli")
 	}
 }
+
+func TestParseSkipsColspanAndIsolatesTbody(t *testing.T) {
+	body := `<html><body><table>
+	<thead><tr><th colspan="2">Özet</th></tr></thead>
+	<tbody>
+		<tr><td colspan="10">Kayıt bulunamadı</td></tr>
+		<tr><td>10002</td><td>MAT</td><td>103E</td><td>Mathematics I</td><td>Prof. Dr. B</td><td>Final Sınavı</td><td>MED-A11</td><td>Salı</td><td>13:00-15:00</td><td>05 Ocak 2027</td></tr>
+	</tbody>
+	<tfoot><tr><td>Dipnot</td></tr></tfoot>
+	</table></body></html>`
+
+	exams, err := parse(body, "MAT")
+	if err != nil {
+		t.Fatalf("beklenmeyen hata: %v", err)
+	}
+	if len(exams) != 1 || exams[0].CRN != "10002" || exams[0].Code != "MAT 103E" {
+		t.Fatalf("beklenen tek kayıt, gelen: %+v", exams)
+	}
+}
+
+func TestParseUnpublishedNotice(t *testing.T) {
+	body := `<div><span><b>Bu bran&#x15F; koduna ba&#x11F;l&#x131; s&#x131;n&#x131;flar&#x131;n final s&#x131;nav programlar&#x131; yay&#x131;nlanmam&#x131;&#x15F;t&#x131;r.</b></span></div>`
+	exams, err := parse(body, "BLG")
+	if err != nil {
+		t.Fatalf("yayınlanmamış uyarısı hata vermemeli: %v", err)
+	}
+	if len(exams) != 0 {
+		t.Fatalf("0 sınav bekleniyordu, %d geldi", len(exams))
+	}
+}

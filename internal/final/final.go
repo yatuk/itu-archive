@@ -40,12 +40,14 @@ type Client struct{ f *fetch.Client }
 func New(f *fetch.Client) *Client { return &Client{f: f} }
 
 var (
-	selectRe = regexp.MustCompile(`(?is)<select[^>]*id="DersBransKoduId".*?</select>`)
-	optionRe = regexp.MustCompile(`(?is)<option value="(\d+)"[^>]*>(.*?)</option>`)
-	rowRe    = regexp.MustCompile(`(?is)<tr[^>]*>(.*?)</tr>`)
-	cellRe   = regexp.MustCompile(`(?is)<t[dh][^>]*>(.*?)</t[dh]>`)
-	tagRe    = regexp.MustCompile(`(?s)<[^>]*>`)
-	spaceRe  = regexp.MustCompile(`\s+`)
+	selectRe  = regexp.MustCompile(`(?is)<select[^>]*id="DersBransKoduId".*?</select>`)
+	optionRe  = regexp.MustCompile(`(?is)<option value="(\d+)"[^>]*>(.*?)</option>`)
+	tbodyRe   = regexp.MustCompile(`(?is)<tbody[^>]*>(.*?)</tbody>`)
+	rowRe     = regexp.MustCompile(`(?is)<tr[^>]*>(.*?)</tr>`)
+	cellRe    = regexp.MustCompile(`(?is)<t[dh]([^>]*)>(.*?)</t[dh]>`)
+	colspanRe = regexp.MustCompile(`(?i)\bcolspan\s*=\s*["']?(\d+)`)
+	tagRe     = regexp.MustCompile(`(?s)<[^>]*>`)
+	spaceRe   = regexp.MustCompile(`\s+`)
 )
 
 // Branches, sınav takvimi sayfasındaki branş kodlarını okur. Ders programından
@@ -137,16 +139,35 @@ func (c *Client) ScrapeAll(ctx context.Context, branches []Branch, workers int) 
 		if all[i].CRN != all[j].CRN {
 			return all[i].CRN < all[j].CRN
 		}
-		return all[i].Type < all[j].Type
+		if all[i].Date != all[j].Date {
+			return all[i].Date < all[j].Date
+		}
+		if all[i].Time != all[j].Time {
+			return all[i].Time < all[j].Time
+		}
+		if all[i].Type != all[j].Type {
+			return all[i].Type < all[j].Type
+		}
+		return all[i].Place < all[j].Place
 	})
 	return all, failed, nil
 }
 
 func parse(body, branch string) ([]model.Exam, error) {
+	// Başlık/altbilgi satırlarını dışarıda bırakmak için varsa tbody'yi izole et.
+	scope := body
+	if m := tbodyRe.FindStringSubmatch(body); m != nil {
+		scope = m[1]
+	}
+
 	var out []model.Exam
-	for _, row := range rowRe.FindAllStringSubmatch(body, -1) {
+	for _, row := range rowRe.FindAllStringSubmatch(scope, -1) {
 		cells := cellRe.FindAllStringSubmatch(row[1], -1)
 		if len(cells) == 0 {
+			continue
+		}
+		// Boş branş ya da bilgi satırı: <td colspan="10">Kayıt bulunamadı</td>.
+		if len(cells) == 1 && colspanRe.MatchString(cells[0][1]) {
 			continue
 		}
 		if len(cells) != expectedColumns {
@@ -155,7 +176,7 @@ func parse(body, branch string) ([]model.Exam, error) {
 		}
 		v := make([]string, len(cells))
 		for i, c := range cells {
-			v[i] = clean(c[1])
+			v[i] = clean(c[2])
 		}
 		if v[0] == "CRN" || v[0] == "" {
 			continue // başlık satırı

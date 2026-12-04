@@ -1626,10 +1626,107 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "- -",
-  "outcomes": null,
+  "description": "İklim sisteminin bileşenleri, Enerji dengesi, Kısa ömürlü iklim zorlayıcıları, İklim değişikliğinin fiziksel, ekolojik ve sosyoekonomik etkileri, Karbon ayak izi hesaplamaları, Uyum ve azaltım stratejileri, Şehirlerde iklim yönetimi. Components of the climate system, Energy balance, Short-lived climate forcers, Physical, ecological, and socio-economic impacts of climate change, Carbon footprint calculations, Adaptation and mitigation strategies, Climate governance in cities",
+  "outcomes": [
+   "İklim sisteminin temel bileşenlerini ve etkileşimlerini açıklar.",
+   "Enerji dengesi, sera gazı emisyonları ve karbon ayak izi hesaplamalarını uygular",
+   "İklim değişikliğinin fiziksel, ekolojik ve sosyoekonomik etkilerini değerlendirir.",
+   "İklim değişikliğine yönelik ulusal ve uluslararası politika süreçlerini analiz eder.",
+   "İklim modelleri ve projeksiyonlarını yorumlar, belirsizlikleri açıklayabilir.",
+   "Uyum ve azaltım stratejilerini şehir ölçeğinde uygulamalı örneklerle açıklar"
+  ],
+  "weeklyTopics": [
+   "Hafta 1 · İklim tanımları / Atmosferin yapısı ve küresel hava hareketleri",
+   "Hafta 2 · İklim sistemi tanımı / Dünya’nın enerji dengesi",
+   "Hafta 3 · Atmosferik gazlar ile aerosoller ve iklim değişikliğinde rolleri",
+   "Hafta 4 · Kısa ömürlü iklim zorlayıcıları ve Geokimyasal Döngüler",
+   "Hafta 5 · İklim modellerine giriş / Geleceğe yönelik iklimsel provizyonlar",
+   "Hafta 6 · İklim değişikliğinin fiziksel ve ekolojik etkileri",
+   "Hafta 7 · İklim değişikliğinin sosyoekonomik etkileri",
+   "Hafta 8 · Bölgesel riskler ve kırılganlıklar",
+   "Hafta 9 · Kurumsal karbon ayakizi hesaplaması",
+   "Hafta 10 · Kentler için karbon ayakizi hesaplaması",
+   "Hafta 11 · Sera gazı belirsizlik hesapları",
+   "Hafta 12 · İklim değişikliğine uyum",
+   "Hafta 13 · İklim finansmanı ve yeşil dönüşüm stratejileri",
+   "Hafta 14 · Kurumlarda Karbon Azaltımı ve Şehirlerde İklimin Yönetimi"
+  ],
+  "weeklyPlan": [
+   {
+    "week": 1,
+    "topic": "İklim tanımları / Atmosferin yapısı ve küresel hava hareketleri",
+    "outcomes": "1"
+   },
+   {
+    "week": 2,
+    "topic": "İklim sistemi tanımı / Dünya’nın enerji dengesi",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 3,
+    "topic": "Atmosferik gazlar ile aerosoller ve iklim değişikliğinde rolleri",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 4,
+    "topic": "Kısa ömürlü iklim zorlayıcıları ve Geokimyasal Döngüler",
+    "outcomes": "1"
+   },
+   {
+    "week": 5,
+    "topic": "İklim modellerine giriş / Geleceğe yönelik iklimsel provizyonlar",
+    "outcomes": "1-5"
+   },
+   {
+    "week": 6,
+    "topic": "İklim değişikliğinin fiziksel ve ekolojik etkileri",
+    "outcomes": "3"
+   },
+   {
+    "week": 7,
+    "topic": "İklim değişikliğinin sosyoekonomik etkileri",
+    "outcomes": "3"
+   },
+   {
+    "week": 8,
+    "topic": "Bölgesel riskler ve kırılganlıklar",
+    "outcomes": "3-5"
+   },
+   {
+    "week": 9,
+    "topic": "Kurumsal karbon ayakizi hesaplaması",
+    "outcomes": "2"
+   },
+   {
+    "week": 10,
+    "topic": "Kentler için karbon ayakizi hesaplaması",
+    "outcomes": "2-6"
+   },
+   {
+    "week": 11,
+    "topic": "Sera gazı belirsizlik hesapları",
+    "outcomes": "2-5"
+   },
+   {
+    "week": 12,
+    "topic": "İklim değişikliğine uyum",
+    "outcomes": "4-6"
+   },
+   {
+    "week": 13,
+    "topic": "İklim finansmanı ve yeşil dönüşüm stratejileri",
+    "outcomes": "4-6"
+   },
+   {
+    "week": 14,
+    "topic": "Kurumlarda Karbon Azaltımı ve Şehirlerde İklimin Yönetimi",
+    "outcomes": "4-6"
+   }
+  ],
   "textbooks": [
-   "-"
+   "Intergovernmental Panel on Climate Change (IPCC). (2021). Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change. Cambridge University Press",
+   "Introduction to Atmospheric Chemistry 2nd Edition, Daniel J Jacob, Princeton University Press, Princeton, Nre Jersey, 2025",
+   "Climate Change, Observed impacts on Planet Earth, 2nd Edition, TM Letcher, Durban South Africa, 2021"
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=CBM&dersNo=560"
  },

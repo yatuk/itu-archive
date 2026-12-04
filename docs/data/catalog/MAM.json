@@ -11,109 +11,111 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Kafesler ve birim hücreler. Kristal sistemler ve Bravais kafesleri yeniden gözden geçirildi: Bir birim hücredeki konumların koordinatları. Yön ve düzlemlerin Miller indisleri. Yön ve uçak ailesi. Altıgen indeksler. Altıgen sıkı paketlenmiş yapı. Endekslerin dönüşümü. Koordinasyon numarası. Farklı kafesler için paketleme faktörü. Teorik yoğunluk.Kristal yapılar için minimum ve benzersiz simetri elemanları. Simetri operatörleri (ayna, döndürme, ters çevirme, döndürme-ters çevirme), sembolleri ve örnekleri. Nokta simetrisinin tanımı. 32 nokta grubu sınıfı, nokta grubu notasyonlarının anlamı ve ilgili diyagramlar. Hermann-Mauguin notasyonu. 2 boyutlu kafeslerde simetriler. 3-D Bravais kafeslerine özel simetri operatörleri: kaydırma ve vidalama. Diyagramlar kullanarak tüm simetri operatörlerinin açıklaması ve grafiksel gösterimi. Basit Bravais kafesinden başlayarak uzay gruplarının oluşturulması: ortorombik kafesler. Bazı monoklinik, ortorombik, tetragonal ve altıgen Bravais kafesleri için uzay grubu simetri diyagramlarının ve tablolarının sınıf içi çalışılmış çizimleri. Karşılıklı kafes ve kristalografik hesaplamalarda kullanımı.Periyodik tablo yeniden ziyaret edildi. Saf elemanların ortak yapıları ve Strukturbericht notasyonları. Çokyüzlü birimler ve istifleme dizileri. Yakın paketlenmiş yapıların istiflenmesi: fcc, hcp ve karmaşık istifleme dizileri. A1, A2, A3 ve A4 (elmas) yapılarında geçiş sitelerinin tanımı. AB'ye dayalı iyonik yapılar (NaCl, ZnS, BN, NiAs, vb.). Katyon-anyon yarıçap oranına dayalı koordinasyon. Elmas ve ZnS yapıları. Dört yüzlü ve oktahedral boşluklara dayalı yapılar. AB2, A2B3 yapıları, AB2 Lave fazları ve Strukturbericht notasyonları. TiO2 ve ZrO2 yapıları ve polimorflarının detaylı açıklamaları. Silikatların tarihsel tanıtımı ve önemi. SiO4-4 tetrahedron ve tekrar eden birimler. Kristal silika ve polimorfları. Amorf silika (vitreus hali). Köprülü ve köprüsüz oksijen konsepti. Anyon grupları. Silikat ağları. Metasilikatlar. Sac ve halka yapıları. Çerçeve (3-D) yapılar, Bazı yaygın silikat mineral örnekleri. Lattices and unit cells. Crystal systems and Bravais lattices revisited: Coordinates of positions in a unit cell. Miller Indices of directions and planes. Family of directions and planes. Hexagonal indices. Hexagonal close-packed structure. Transformation of indices. Coordination number. Packing factor for different lattices. Theoretical density. Minimum and unique symmetry elements for crystal structures. Symmetry operators (mirror, rotation, inversion, rotation-inversion), their symbols and examples. Definition of point symmetry. 32 point group classes, meaning of point group notations and pertinent diagrams. Hermann-Mauguin notation. Symmetries in 2-D lattices. Symmetry operators specific to 3-D Bravais lattices : glide and screw. Explanation and graphical representation of all symmetry operators using diagrams. Introduction to and generation of space groups starting from simple Bravais lattice : orthorhombic lattices. In-class worked-out drawings of space group symmetry diagrams and tables for some monoclinic, orthorhombic, tetragonal and hexagonal Bravais lattices. Reciprocal lattice and its use in crystallographic calculations. Periodical table revisited. Common structures and Strukturbericht notations of pure elements. Polyhedral units and stacking sequences. Stacking of close-packed structures : fcc, hcp and complex stacking sequences. Definition of interstitial sites in A1, A2, A3 and A4 (diamond) structures. Ionic structures based on AB (NaCl, ZnS, BN, NiAs, etc.). Coordination based on cation-to-anion radii ratio. Diamond and ZnS structures. Structures based on tetrahedral and octahedral interstices. AB2, A2B3 structures, AB2 Lave phases and their Strukturbericht notations. Detailed explanations of TiO2 and ZrO2 structures and polymorphs. Historical introduction and importance of silicates. The SiO4-4 tetrahedron and repeating units. Crystalline silica and its polymorphs. Amorphous silica (vitreous state). Bridging and non-bridging oxygen concept. Anion groups. Silicate networks. Metasilicates. Sheet and ring structures. Framework (3-D) structures, Some common silicate mineral examples.",
+  "description": "Kristal yapılarına giriş, Miller endeksleri, Paketleme yoğunluğu ve koordinasyon, Simetri operatörleri, Nokta grupları, 2-ve 3-boyutlu kafeslerde simetri, Sıkı yapıların paketlenmesi, AX tabanlı iyonik yapılar, Dörtyüzlü ve sekizyüzlü arayer konum tabanlı yapılar, AB2, A2B3 ve spinel yapılar, Kristal ve amorf silika, Köprü yapan ve yapmayan oksijen kavramı, Anyon grupları, Silikat yapıları ve ağları Introduction to crystalline structures, Miller indices, Packing density and coordination, Symmetry operators, Point groups, Symmetries in 2-D and 3-D lattices, Space groups and their representaions using stereograms, General and special positions, Stacking of closed packed structures, AX based ionic structures, Structures based on tetrahedral and octahedral intersitial sites, AB2, A2B3 and spinel structures, Crystalline and amorphous silica, Bridging and nonbridging oxygen concept, Anion groups, Silicate structures and networks",
   "outcomes": [
-   "Kristal yapılarının ve Bravais kafeslerinin özelliklerinin kristalografik olarak yorumlanması,",
-   "Eşdeğer kafes konumalrı, koordinasyon, paketleme, istiflenme, kristal yönleri ve düzlemleri,",
-   "Simetri elemanlarının kavranması ve bunların kristal sistemlerine göre uyarlanması,",
-   "Nokta simetrisi ve nokta grubu kavramları ve kristal sistemlerinin nokta gruplarının belirlenmesi,",
-   "Uzay simetrisi kavramı ve Bravais kafeslerinin uzay simetrisi ve uzay gruplarının belirlenmesi,",
-   "Basit, sıkı-paketlenmiş, karmaşık ve düzenli yapılar : notasyonlar, gösterimleri ve simetrileri,",
-   "Dört yüzlü ve sekiz yüzlü arayer konumları ve bunların temelinde ikili inorganik çeşitli AB yapıları,",
-   "AB2, A2B, AxByCz inorganik yapıların çıkarılması ve bunlara ait uzay gruplarının belirlenmesi."
+   "Mühendislikte uygulanan güncel teknik ve yöntemler ile bunların kısıtları hakkında kapsamlı bilgi sahibidir.",
+   "Belirsiz, sınırlı ya da eksik verileri kullanarak, bilimsel yöntemlerle bilgiyi tamamlar ve uygular; değişik disiplinlere ait bilgileri bir arada kullanabilir.",
+   "Mesleğinin yeni ve gelişmekte olan uygulamalarının farkındadır, ihtiyaç duyduğunda bunları inceler ve öğrenir.",
+   "Alanı ile ilgili problemleri tanımlar ve formüle eder, çözmek için yöntem geliştirir ve çözümlerde yenilikçi yöntemler uygular.",
+   "Disiplin içi ve çok disiplinli takımlarda etkin biçimde çalışabilir, bu tür takımlarda liderlik yapabilir ve karmaşık durumlarda çözüm yaklaşımları geliştirebilir; bağımsız çalışabilir ve sorumluluk alır.",
+   "Bir yabancı dili en az Avrupa Dil Portföyü B2 Genel Düzeyinde kullanarak, sözlü ve yazılı iletişim kurar.",
+   "Çalışmalarının süreç ve sonuçlarını, o alandaki veya alan dışındaki ulusal ve uluslararası ortamlarda sistematik ve açık bir şekilde yazılı ya da sözlü olarak aktarır.",
+   "Verilerin toplanması, yorumlanması, duyurulması aşamalarında ve mesleki tüm etkinliklerde toplumsal, bilimsel ve etik değerleri gözetir."
   ],
   "weeklyTopics": [
-   "Hafta 1 · Atomsal düzen. Kristalografiye giriş. Kristal sistemleri ve Bravais kafesleri.",
-   "Hafta 2 · Kafes yönleri, düzlemleri, Miller ve Miller-Bravais indislerinin tekrarı. Atomsal dolgu faktörü. Düzlemsel yoğunluk. Eşdeğer konumlar.",
-   "Hafta 3 · Simetri. Simetri operatörleri. Kristallerin minimum simetri elemenları. Nokta simetrisi..",
-   "Hafta 4 · Kristal sistemlerin nokta grubu simetrileri: streografik projeksiyonlar. Nokta grupları arasındaki benzerlikler ve farklılıklar.",
-   "Hafta 5 · Nokta grup simetrilerinin animasyonları. Düzlem simetrileri: 2-boyutlu simetri grupları.",
-   "Hafta 6 · Uzay grup simetrileri. Monoklinik kristal sistemi için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-   "Hafta 7 · Ortorhombik ve tetragonal kristal sistemleri için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-   "Hafta 8 · Trigonal ve hegzagonal kristal sistemleri için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-   "Hafta 9 · Ters kafes ve ters uzay.",
-   "Hafta 10 · Periodik tabloya göre elementlerin yapıları. Element yapıları için Strukturbericht notasyonu. Hume-Rothery and Goldschmidt kuralları. Basit, sıkı-paketlenmiş ve düzenli yapılar.",
-   "Hafta 11 · İkili inorganic yapılar için Strukturbericht notasyonları. Dört yüzlü ve sekiz yüzlü arayer konumları. Çeşitli Bravais kafesleri ve yapılar için arayer boyutlarının çıkarılması ve hesaplanması. Paketleme, koordinasyon ve en yakın komşu kavramı. İyonik yarıçaplar ve katyon ve anyon yarıçap oranları.",
-   "Hafta 12 · Dört yüzlü ve sekiz yüzlü arayer esaslı inorganic ikili AB yapıları : tanım, çıkarım, gösterim ve örnekler.",
-   "Hafta 13 · AB2, A2B ikili inorganik yapıların çıkarımı ve gösterilmesi: ikili inorganik yapılar. Lave fazları. AxBy biledşikleri: örnekler, uzay grupları.",
-   "Hafta 14 · AxByCz inorganik yapıların çıkarılması ve gösterimi ve bu yapıların uzay gruplarının belirlenmesi. Perovskit ve spinel yapıları"
+   "Hafta 1 · Kristal sistemleri ve Bravais kafesleri, eşdeğer konumlar",
+   "Hafta 2 · Miller endeksleri, yön ve düzlem aileleri, paketleme faktörü, koordinasyon, teorik yoğunluk",
+   "Hafta 3 · Simetri operatörleri (ayna, döngü, tersine çevirme, döngü-çevirme), nokta grupları",
+   "Hafta 4 · 32 nokta grubu streogramları ve tekrarlanabilirlik",
+   "Hafta 5 · 3-boyutlu uzay grupları için simetri operatörleri, ortorombik uzay grupları için simetri stereogram çizimleri",
+   "Hafta 6 · Tetragonal, rombohedral gruplarının simetri stereogram çizimleri",
+   "Hafta 7 · Hegzagonal uzay gruplarının simetri stereogram çizimleri",
+   "Hafta 8 · Periyodik cetvel ve Strukturbericht notasyonları",
+   "Hafta 9 · A1, A2, A3 and A4 (elmas) yapılarda arayer konumları",
+   "Hafta 10 · AB temelli iyonik yapılar, katyon-anyon yarıçapı oranına göre koordinasyon, elmas ve ZnS",
+   "Hafta 11 · AB₂ , AB₂ Lave fazları ve Strukturbericht notasyonları",
+   "Hafta 12 · Temel AB₂ yapıları, TiO₂, ZrO₂, CdI₂ ve polimorfları, A₂B₃ yapıları, spinel, perovskit",
+   "Hafta 13 · The SiO₄⁴⁻ dörtyüzlü ve tekrar üniteleri, kristal ve amorf silika",
+   "Hafta 14 · Anyon grupları, silikat ağları, metasilikatlar, tabaka ve halka yapıları, çerçeve 3-boyutlu yapılar"
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Atomsal düzen. Kristalografiye giriş. Kristal sistemleri ve Bravais kafesleri.",
-    "outcomes": "1"
+    "topic": "Kristal sistemleri ve Bravais kafesleri, eşdeğer konumlar",
+    "outcomes": "1-2-3-6"
    },
    {
     "week": 2,
-    "topic": "Kafes yönleri, düzlemleri, Miller ve Miller-Bravais indislerinin tekrarı. Atomsal dolgu faktörü. Düzlemsel yoğunluk. Eşdeğer konumlar.",
-    "outcomes": "1"
+    "topic": "Miller endeksleri, yön ve düzlem aileleri, paketleme faktörü, koordinasyon, teorik yoğunluk",
+    "outcomes": "1-2-3-6"
    },
    {
     "week": 3,
-    "topic": "Simetri. Simetri operatörleri. Kristallerin minimum simetri elemenları. Nokta simetrisi..",
-    "outcomes": "2-3"
+    "topic": "Simetri operatörleri (ayna, döngü, tersine çevirme, döngü-çevirme), nokta grupları",
+    "outcomes": "1-2-3-6"
    },
    {
     "week": 4,
-    "topic": "Kristal sistemlerin nokta grubu simetrileri: streografik projeksiyonlar. Nokta grupları arasındaki benzerlikler ve farklılıklar.",
-    "outcomes": "2-3-5"
+    "topic": "32 nokta grubu streogramları ve tekrarlanabilirlik",
+    "outcomes": "1-2-3-6"
    },
    {
     "week": 5,
-    "topic": "Nokta grup simetrilerinin animasyonları. Düzlem simetrileri: 2-boyutlu simetri grupları.",
-    "outcomes": "3-5"
+    "topic": "3-boyutlu uzay grupları için simetri operatörleri, ortorombik uzay grupları için simetri stereogram çizimleri",
+    "outcomes": "1-2-3-6"
    },
    {
     "week": 6,
-    "topic": "Uzay grup simetrileri. Monoklinik kristal sistemi için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-    "outcomes": "3-5"
+    "topic": "Tetragonal, rombohedral gruplarının simetri stereogram çizimleri",
+    "outcomes": "4-5-6"
    },
    {
     "week": 7,
-    "topic": "Ortorhombik ve tetragonal kristal sistemleri için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-    "outcomes": "3-5"
+    "topic": "Hegzagonal uzay gruplarının simetri stereogram çizimleri",
+    "outcomes": "4-5-6"
    },
    {
     "week": 8,
-    "topic": "Trigonal ve hegzagonal kristal sistemleri için çeşitli 3-boyutlu uzay gruplarının ve streogramların çıkarılması.",
-    "outcomes": "3-5"
+    "topic": "Periyodik cetvel ve Strukturbericht notasyonları",
+    "outcomes": "4-5-6"
    },
    {
     "week": 9,
-    "topic": "Ters kafes ve ters uzay.",
-    "outcomes": "2-5-7"
+    "topic": "A1, A2, A3 and A4 (elmas) yapılarda arayer konumları",
+    "outcomes": "4-5-6"
    },
    {
     "week": 10,
-    "topic": "Periodik tabloya göre elementlerin yapıları. Element yapıları için Strukturbericht notasyonu. Hume-Rothery and Goldschmidt kuralları. Basit, sıkı-paketlenmiş ve düzenli yapılar.",
-    "outcomes": "1-2-3"
+    "topic": "AB temelli iyonik yapılar, katyon-anyon yarıçapı oranına göre koordinasyon, elmas ve ZnS",
+    "outcomes": "6-7-8"
    },
    {
     "week": 11,
-    "topic": "İkili inorganic yapılar için Strukturbericht notasyonları. Dört yüzlü ve sekiz yüzlü arayer konumları. Çeşitli Bravais kafesleri ve yapılar için arayer boyutlarının çıkarılması ve hesaplanması. Paketleme, koordinasyon ve en yakın komşu kavramı. İyonik yarıçaplar ve katyon ve anyon yarıçap oranları.",
-    "outcomes": "2-3"
+    "topic": "AB₂ , AB₂ Lave fazları ve Strukturbericht notasyonları",
+    "outcomes": "6-7-8"
    },
    {
     "week": 12,
-    "topic": "Dört yüzlü ve sekiz yüzlü arayer esaslı inorganic ikili AB yapıları : tanım, çıkarım, gösterim ve örnekler.",
-    "outcomes": "1-2-5"
+    "topic": "Temel AB₂ yapıları, TiO₂, ZrO₂, CdI₂ ve polimorfları, A₂B₃ yapıları, spinel, perovskit",
+    "outcomes": "6-7-8"
    },
    {
     "week": 13,
-    "topic": "AB2, A2B ikili inorganik yapıların çıkarımı ve gösterilmesi: ikili inorganik yapılar. Lave fazları. AxBy biledşikleri: örnekler, uzay grupları.",
-    "outcomes": "1-2-5"
+    "topic": "The SiO₄⁴⁻ dörtyüzlü ve tekrar üniteleri, kristal ve amorf silika",
+    "outcomes": "6-7-8"
    },
    {
     "week": 14,
-    "topic": "AxByCz inorganik yapıların çıkarılması ve gösterimi ve bu yapıların uzay gruplarının belirlenmesi. Perovskit ve spinel yapıları"
+    "topic": "Anyon grupları, silikat ağları, metasilikatlar, tabaka ve halka yapıları, çerçeve 3-boyutlu yapılar",
+    "outcomes": "6-7-8"
    }
   ],
   "textbooks": [
-   "C. S. Barrett and T. B. Massalski, Structure of Metals, 3rd revised Ed., Pergamon Press, Oxford, 1980.",
-   "B. D. Cullity, Elements of X-ray Diffraction, 2nd Edition, Addison-Wesley Publishing Co., Inc., 1978.",
-   "D. R. Askeland, The Science and Engineering of Materials, Wadsworth Inc., 1984.",
-   "T. Kahn, editor, International Tables for X-ray Crystallography, 2nd Edition, Reidel Publishing Co., 1987."
+   "Hoffmann, F. (2020). Introduction to crystallography. Springer Nature.",
+   "Müller, U., De La Flor, G., & De la Flor, G. (2024). Symmetry relationships between crystal structures: applications of crystallographic group theory in crystal chemistry (Vol. 24). Oxford University Press.",
+   "Tilley, R. J. (2020). Crystals and crystal structures. John Wiley & Sons.",
+   "Kelly, A., & Knowles, K. M. (2020). Crystallography and crystal defects. John Wiley & Sons.",
+   "M. DeGraef and M. E. McHenry, Structure of Materials . an Introduction to Crystallography, Diffraction and Symmetry, 2nd Edition, Cambridge university Press, 2007."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=MAM&dersNo=503"
  },

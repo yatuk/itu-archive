@@ -11,10 +11,110 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "",
-  "outcomes": null,
+  "description": "Viskoz akışlar, türbülanslı akışlar, deniz hidrodinamiği, akışkan hareketi denklemleri, sınır tabaka teorisi, benzerlik prensipleri, Reynolds sayısı, türbülans modelleme, RANS, akım ayrılması, kaldırma ve direnç, hidrofoiller, kanonik akış problemleri, CFD analizi, deneysel veri analizi, ölçek etkileri, akış yapıları, mühendislik uygulamaları Viscous flows, turbulent flows, marine hydrodynamics, governing equations of fluid motion, boundary layer theory, similarity principles, Reynolds number, turbulence modeling, RANS, flow separation, lift and drag, hydrofoils, canonical flow problems, CFD analysis, experimental data analysis, scale effects, flow structures, engineering applications",
+  "outcomes": [
+   "Viskoz ve türbülanslı akışları yöneten temel denklemleri, bunların varsayımlarını ve fiziksel anlamlarını açıklar ve uygular.",
+   "Deniz mühendisliği uygulamalarında karşılaşılan laminar, geçiş ve türbülanslı akış rejimlerini analiz eder ve uygun karakteristik ölçekleme parametrelerini belirler.",
+   "Türbülansın istatistiksel yapısını, Reynolds ortalamalı yaklaşımı ve kapanma problemini yorumlar; yaygın RANS türbülans modellerinin geçerlilik ve sınırlamalarını değerlendirir.",
+   "Sınır tabaka gelişimi, akım ayrılması, kaldırma ve direnç mekanizmalarını, küt cisimler ve kaldırma yüzeyleri (hidrofoiller) üzerinde analiz eder.",
+   "Temel viskoz akış problemlerini (silindir, küre, hidrofoil, düz levha, geriye doğru basamaklı akış) karmaşık gemi ve açık deniz akışlarının modellenmesi için referans problemler olarak kullanır.",
+   "Sayısal akışkanlar dinamiği (HAD) sonuçlarını, modelleme varsayımları, türbülans modeli seçimi ve sayısal çözünürlük açısından eleştirel biçimde değerlendirir.",
+   "Deneysel hidrodinamik verileri, ölçek etkileri ve belirsizlikleri dikkate alarak kuramsal ve sayısal sonuçlarla karşılaştırır ve yorumlar."
+  ],
+  "weeklyTopics": [
+   "Hafta 1 · Deniz Teknolojisinde Viskoz Akışları",
+   "Hafta 2 · Akış Kinematiği ve Akışın Tanımlanması",
+   "Hafta 3 · Korunum Yasaları ve Süreklilik Denklemi",
+   "Hafta 4 · Navier–Stokes Denklemleri",
+   "Hafta 5 · Akış Rejimleri ve Benzerlik Kuramı",
+   "Hafta 6 · Türbülansın Temelleri",
+   "Hafta 7 · Türbülans Yapısı ve Spektrumları",
+   "Hafta 8 · Türbülans Modellemesi",
+   "Hafta 9 · Sınır Tabaka Teorisi",
+   "Hafta 10 · Küt Cisimler Etrafında Akış",
+   "Hafta 11 · Kaldırma Yüzeyleri Etrafında Akış",
+   "Hafta 12 · Ayrılmalı Akışlar ve Yeniden Yapışma",
+   "Hafta 13 · Deneysel Hidromekanik",
+   "Hafta 14 · Deniz Uygulamaları için HAD"
+  ],
+  "weeklyPlan": [
+   {
+    "week": 1,
+    "topic": "Deniz Teknolojisinde Viskoz Akışları",
+    "outcomes": "1-7"
+   },
+   {
+    "week": 2,
+    "topic": "Akış Kinematiği ve Akışın Tanımlanması",
+    "outcomes": "1"
+   },
+   {
+    "week": 3,
+    "topic": "Korunum Yasaları ve Süreklilik Denklemi",
+    "outcomes": "1"
+   },
+   {
+    "week": 4,
+    "topic": "Navier–Stokes Denklemleri",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 5,
+    "topic": "Akış Rejimleri ve Benzerlik Kuramı",
+    "outcomes": "2-5"
+   },
+   {
+    "week": 6,
+    "topic": "Türbülansın Temelleri",
+    "outcomes": "3"
+   },
+   {
+    "week": 7,
+    "topic": "Türbülans Yapısı ve Spektrumları",
+    "outcomes": "3"
+   },
+   {
+    "week": 8,
+    "topic": "Türbülans Modellemesi",
+    "outcomes": "3-6"
+   },
+   {
+    "week": 9,
+    "topic": "Sınır Tabaka Teorisi",
+    "outcomes": "4-5"
+   },
+   {
+    "week": 10,
+    "topic": "Küt Cisimler Etrafında Akış",
+    "outcomes": "4-5-6"
+   },
+   {
+    "week": 11,
+    "topic": "Kaldırma Yüzeyleri Etrafında Akış",
+    "outcomes": "4-5-6"
+   },
+   {
+    "week": 12,
+    "topic": "Ayrılmalı Akışlar ve Yeniden Yapışma",
+    "outcomes": "4-5-6-7"
+   },
+   {
+    "week": 13,
+    "topic": "Deneysel Hidromekanik",
+    "outcomes": "7"
+   },
+   {
+    "week": 14,
+    "topic": "Deniz Uygulamaları için HAD",
+    "outcomes": "6-7"
+   }
+  ],
   "textbooks": [
-   "-"
+   "Aliabadi, A. A. (2022). Turbulence: A fundamental approach for scientists and engineers. Springer Nature Switzerland. https://doi.org/10.1007/978-3-030-95411- 6",
+   "Batchelor, G. K. (2000). An introduction to fluid dynamics. Cambridge University Press. https://doi.org/10.1017/CBO9780511800955",
+   "Duraisamy, K. (2025). Data driven analysis and modeling of turbulent flows. Academic Press. https://doi.org/10.1016/B978-0-32-395043-5.00003-6",
+   "Pope, S. B. (2000). Turbulent flows. Cambridge University Press. https://doi.org/10.1017/CBO9780511840531",
+   "Sinha, S. S. (2025). Fundamentals of turbulence and its modeling. Springer. https://doi.org/10.1007/978-3-031-94016-3S"
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=DTM&dersNo=501"
  },
@@ -30,73 +130,73 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Deniz Araçlarının Tasarımına Genel bir Bakış, Tekne Formunun Geliştirilmesi, Deniz Araçlarının Tasarımında Hidrodinamik Düşünceler, Deniz Araçlarının Tasarımında Denizcilik Düşünceleri, Yaşanabilirlik, Çalışabilirlik, Hareketlilik, Yaşayabilirlik, Özel Denizcilik Tepkileri, Karmaşık Denizlerin Temsili, Deniz Araçlarının Dinamiği, Gemi Hareketlerinin Belirlenmesi, Hareket Denklemleri, Hidrodinamik Katsayılar, Dilim Teorisi, Denizcilik Performansının Değerlendirilmesi, Denizcilik Kriterleri, Denizcilik için Tasarım Yöntemleri, İşletim Bölgeleri, Medel Deneylerine Dayalı Regresyon Denklemleri, Sıralama Yaklaşımı, Ana Boyutların ve Tekne Formunun Denizcilik Üzerindeki Etkileri, Tekne Formu Geliştirme, İleri ve Geri Analiz Yöntemleri, Amaç Fonksiyonunun ve Geometrik Kısıtların Etkisi, Diğer Tasarım Düşünceleri, Tasarım Örnekleri A review of ship design process, Hull form development in design of marine vehicles, Hydrodynamic considerations in design of marine vehicles, Seakeeping consideration in design of marine vehicles, Habitability, Operability, Mobility, Survivability, Specific seakeeping responses, Representation of irregular seaway, Dynamics of ship motions, Prediction of ship motions, Equation of motion, Hydrodynamic coefficients, Strip theory approach, Seakeeping performance assessment, Seakeeping criteria, Seakeeping design methodologies, Operation zones, Regression equations based on model test results, Ranking approach, Influence on main dimensions and form on seakeeping, Hull form generation, Forward and inverse design methods for seakeeping, Effect of objective functon and geometric constraints, Other design considerations, Design examples",
+  "description": "Deniz araçları tasarımında hidrodinamik ve denizcilik düşünceleri; karmaşık denizlerin temsili; gemi dinamiği, hareket denklemleri ve katsayılar; dilim teorisi; denizcilik performansı ve kriterleri; tasarım yöntemleri, işletim bölgeleri ve regresyon modelleri; tekne formu etkileri ve geliştirme; ileri/geri analiz; amaç fonksiyonu ve kısıtlar; tasarım örnekleri. Hydrodynamic and seakeeping considerations in ship design; representation of complex seas; ship dynamics, equations of motion, and hydrodynamic coefficients; strip theory; seakeeping performance and criteria; design methods, operating conditions, and regression models; hull form effects and development; forward/inverse analysis; objective functions and constraints; design examples.",
   "outcomes": [
-   "Gemi dizaynında denizcilik problemlerini kavrama,",
-   "Gemi dizaynında denizcilik performansını belirlemeye yönelik yöntemleri tanıma,",
-   "Gemi dizayn parametreleri ile denizcilik performansı arasındaki ilişkileri kavrama,",
-   "Gemilerin denizcilik perfromansını iyileştirmek için mevcut yöntemleri tanıma."
+   "Deniz aracı dizaynında denizcilik performansının önemini anlamak",
+   "Deniz durumlarının temsiline yönelik güncel teknikleri öğrenme.",
+   "Karışık denizlerde hareket eden deniz araçlarının hareketlerini matematiksel yöntemler kullanarak belirleme.",
+   "Denizcilik performansını ölçmek ve iyileştirmek üzere geliştirilmiş temel yöntemleri kavrama ve uygulama."
   ],
   "weeklyTopics": [
-   "Hafta 1 · Giriş",
-   "Hafta 2 · Denizcilik Performans Karakteristikleri",
+   "Hafta 1 · Denizcilik Performansı",
+   "Hafta 2 · Gemi Dizaynında Denizcilik Performans",
    "Hafta 3 · Karışık Denizlerin Matematiksel Temsili",
-   "Hafta 4 · Düzenli Dalgalardaki Gemi Hareketleri",
-   "Hafta 5 · Karışık Denizlerdeki Gemi Hareketleri",
-   "Hafta 6 · Denizcilik Kriterleri",
-   "Hafta 7 · Denizcilik Performansını Belirleme Yöntemleri",
-   "Hafta 8 · Denizcilik Performansını Belirleyen Dizayn Parametreleri",
-   "Hafta 9 · Gemi Büyüklüğü ve Ana Boyutların Etkisi",
+   "Hafta 4 · Gemilere Etkiyen Dalga kuvvetleri",
+   "Hafta 5 · Düzenli Dalgalarda Hareketler",
+   "Hafta 6 · Karışık Dalgalarda Hareketler",
+   "Hafta 7 · Denizcilik Performansı Belirleme",
+   "Hafta 8 · Denizcilik Performansı Değerlendirme",
+   "Hafta 9 · Denizcilik için Dizayn Parametreleri",
    "Hafta 10 · Gemi Formunun Denizcilik Performansına Etkisi",
-   "Hafta 11 · Denizcilik Rankı",
-   "Hafta 12 · Regresyon Analizine Dayalı Yöntemler",
-   "Hafta 13 · Optimizasyon Uygulamaları",
-   "Hafta 14 · Tipik Uygulamalar"
+   "Hafta 11 · Denizcilik için Rank Yöntemleri",
+   "Hafta 12 · Denizcilik Performansı ile Gemi Formu Arasındaki Bağlantı",
+   "Hafta 13 · Denizcilik için İleri Dizayn Analiz Yöntemi",
+   "Hafta 14 · Denizcilik için Geri Dizayn Analiz Yöntemi"
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Giriş",
-    "outcomes": "1-3"
+    "topic": "Denizcilik Performansı",
+    "outcomes": "1"
    },
    {
     "week": 2,
-    "topic": "Denizcilik Performans Karakteristikleri",
-    "outcomes": "1-3"
+    "topic": "Gemi Dizaynında Denizcilik Performans",
+    "outcomes": "1"
    },
    {
     "week": 3,
     "topic": "Karışık Denizlerin Matematiksel Temsili",
-    "outcomes": "1-3-4"
+    "outcomes": "2"
    },
    {
     "week": 4,
-    "topic": "Düzenli Dalgalardaki Gemi Hareketleri",
-    "outcomes": "1-3-4"
+    "topic": "Gemilere Etkiyen Dalga kuvvetleri",
+    "outcomes": "3"
    },
    {
     "week": 5,
-    "topic": "Karışık Denizlerdeki Gemi Hareketleri",
-    "outcomes": "1-3-4"
+    "topic": "Düzenli Dalgalarda Hareketler",
+    "outcomes": "3-4"
    },
    {
     "week": 6,
-    "topic": "Denizcilik Kriterleri",
-    "outcomes": "1-3"
+    "topic": "Karışık Dalgalarda Hareketler",
+    "outcomes": "3-4"
    },
    {
     "week": 7,
-    "topic": "Denizcilik Performansını Belirleme Yöntemleri",
-    "outcomes": "1-3-4"
+    "topic": "Denizcilik Performansı Belirleme",
+    "outcomes": "3-4"
    },
    {
     "week": 8,
-    "topic": "Denizcilik Performansını Belirleyen Dizayn Parametreleri",
-    "outcomes": "1-3-4"
+    "topic": "Denizcilik Performansı Değerlendirme",
+    "outcomes": "3-4"
    },
    {
     "week": 9,
-    "topic": "Gemi Büyüklüğü ve Ana Boyutların Etkisi",
+    "topic": "Denizcilik için Dizayn Parametreleri",
     "outcomes": "1-3-4"
    },
    {
@@ -106,30 +206,30 @@
    },
    {
     "week": 11,
-    "topic": "Denizcilik Rankı",
+    "topic": "Denizcilik için Rank Yöntemleri",
     "outcomes": "1-3-4"
    },
    {
     "week": 12,
-    "topic": "Regresyon Analizine Dayalı Yöntemler",
+    "topic": "Denizcilik Performansı ile Gemi Formu Arasındaki Bağlantı",
     "outcomes": "1-3-4"
    },
    {
     "week": 13,
-    "topic": "Optimizasyon Uygulamaları",
+    "topic": "Denizcilik için İleri Dizayn Analiz Yöntemi",
     "outcomes": "1-3-4"
    },
    {
     "week": 14,
-    "topic": "Tipik Uygulamalar"
+    "topic": "Denizcilik için Geri Dizayn Analiz Yöntemi"
    }
   ],
   "textbooks": [
-   "Lewis F.M., 1989 Principles of Naval Architecture, Volume III, Motions in Waves, SNAME Publications.",
-   "Lloyd A.R.J.M.,1989 Seakeeping: Ship behaviour in Rough Weather, Ellis Horwood Limited.",
-   "Faltinsen O.M., 1990 Sea Loads on Ships and Offshore Structures, Cambridge University Press.",
-   "Sarıöz K., Hearn G.E. ve Hills W., 1992 Practical Seakeeping for Design : An Optimised Approach, Proceedings of PRADS 92, Newcastle upon Tyne.",
-   "Kükner A. ve Sarıöz K., 1995 High Speed Hull Form Optimisation for Seakeeping, Journal of Advances ın Engineering Software, Vol. 22."
+   "el Moctar, B. O., Schellin, T. E., & Söding, H. (2026). Numerical methods for seakeeping problems. Springer.",
+   "Lewandowski, E. M. (2004). The dynamics of marine craft: Maneuvering and seakeeping. World Scientific Publishing.",
+   "Lewis, F. M. (1989). Principles of naval architecture: Volume III, motions in waves. SNAME.",
+   "Lloyd, A. R. J. M. (1989). Seakeeping: Ship behaviour in rough weather. Ellis Horwood Limited.",
+   "Faltinsen, O. (1990). Sea loads on ships and offshore structures. Cambridge University Press."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=DTM&dersNo=505"
  },
@@ -145,107 +245,107 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "hassasiyet analizi ve interpolasyon. Sayısal integrasyon (Uygun olmayan integraller, tekil integraller, v.b.) Matris Hesaplamaları. Lineer Denklem Sistemleri için iteratif yöntemler. Sonlu farklarla türev ifadeleri. Adi Diferansiyel Denklemlerin sayısal çözümü. Adi Diferansiyel Denklemler için başlangıç değer problemleri. Adi Diferansiyel Denklemler için sınır değer problemleri. Kısmi Diferansiyel Denklmelerin sayısal çözümü. Parabolik, Eliptik ve Hiperbolik Kısmi Diferansiyel Denklemler ve Sınır Değer Problemleri. sensitivity analysis, and interpolation. Numerical Integration (Improper Integrals, Singular Integrals, etc.) Matrix Computations. Iterative Methods for Linear Systems. Differentiation with Finite Differences. Numerical Solution of Ordinary Differential Equations. Initial Value Problems for Ordinary Differential Equations. Boundary Value Problems for Ordinary Differential Equations. Numerical Solutions of Partial Differential Equations. Parabolic, Elliptic, and Hyperbolic Partial Differential Equations and Boundary Value Problems.",
+  "description": "Hassasiyet analizi ve interpolasyon. Sayısal integrasyon (Uygun olmayan integraller, tekil integraller, v.b.) Matris Hesaplamaları. Lineer Denklem Sistemleri için iteratif yöntemler. Sonlu farklarla türev ifadeleri. Adi Diferansiyel Denklemlerin sayısal çözümü. Adi Diferansiyel Denklemler için başlangıç değer problemleri. Adi Diferansiyel Denklemler için sınır değer problemleri. Kısmi Diferansiyel Denklmelerin sayısal çözümü. Parabolik, Eliptik ve Hiperbolik Kısmi Diferansiyel Denklemler ve Sınır Değer Problemleri. Sensitivity analysis, and interpolation. Numerical Integration (Improper Integrals, Singular Integrals, etc.) Matrix Computations. Iterative Methods for Linear Systems. Differentiation with Finite Differences. Numerical Solution of Ordinary Differential Equations. Initial Value Problems for Ordinary Differential Equations. Boundary Value Problems for Ordinary Differential Equations. Numerical Solutions of Partial Differential Equations. Parabolic, Elliptic, and Hyperbolic Partial Differential Equations and Boundary Value Problems",
   "outcomes": [
-   "1. Mühendislik problemlerinde karşılaşılan problemlerin çözümüne uygun sayısal teknikleri belirleme,",
-   "2. İnterpolasyon ve sayısal integrasyon konularında farklı yöntemleri seçme ve uygulama",
-   "3. Lineer sistemlere ait matrislerin sayısal çözümlenmesinde farklı yöntemleri uygulama ve probleme uygun olanını seçme",
-   "4. Mühendislikte karşılaşılan başlangıç değer ve sınır değer problemlerine farklı yaklaşımları uygulama,",
-   "5. Parabolik, eliptik ve hiperbolik kısmi diferansiyel denklemlerin mühendislikteki fiziksel anlamlarını kavrama ve farklı yöntemlerle çözme"
+   "Mühendislik problemlerinde karşılaşılan problemlerin çözümüne uygun sayısal teknikleri belirleme,",
+   "İnterpolasyon ve sayısal integrasyon konularında farklı yöntemleri seçme ve uygulama",
+   "Lineer sistemlere ait matrislerin sayısal çözümlenmesinde farklı yöntemleri uygulama ve probleme uygun olanını seçme",
+   "Mühendislikte karşılaşılan başlangıç değer ve sınır değer problemlerine farklı yaklaşımları uygulama,",
+   "Parabolik, eliptik ve hiperbolik kısmi diferansiyel denklemlerin mühendislikteki fiziksel anlamlarını kavrama ve farklı yöntemlerle çözme"
   ],
   "weeklyTopics": [
-   "Hafta 1 · Giriş, hassasiyet analizi ve interpolasyon",
-   "Hafta 2 · Sayısal İntegrasyon (Uygun olmayan integraller, Tekil integraller, v.b.)",
-   "Hafta 3 · Matris Hesaplamaları",
-   "Hafta 4 · Matris Hesaplamaları (devam)",
-   "Hafta 5 · Matris Hesaplamaları (devam)",
-   "Hafta 6 · Sonlu farklarla türev hesaplamaları",
-   "Hafta 7 · Adi diferansiyel denklemlerin sayısal çözümleri",
-   "Hafta 8 · Adi diferansiyel denklemlerle ifade edilen başlangıç değer problemleri",
-   "Hafta 9 · Adi diferansiyel denklemlerle ifade edilen sınır değer problemleri",
-   "Hafta 10 · Adi diferansiyel denklemlerle ifade edilen sınır değer problemleri (devam)",
-   "Hafta 11 · Kısmi diferansiyel denklemlerin sayısal çözümleri",
-   "Hafta 12 · Parabolik kısmi diferansiyel denklemler ve sınır değer problemleri",
-   "Hafta 13 · Eliptik kısmi diferansiyel denklemler ve sınır değer problemleri",
-   "Hafta 14 · Hiperbolik kısmi diferansiyel denklemler ve sınır değer problemleri"
+   "Hafta 1 · Sayısal hesaplama, kayan nokta hataları, koşulluluk, duyarlılık analizi ve temel interpolasyon kavramları.",
+   "Hafta 2 · Polinom interpolasyonu, spline interpolasyonu, yaklaşım teorisi ve hata tahmin teknikleri",
+   "Hafta 3 · Newton–Cotes formülleri, Gauss integrasyonu, uygunsuz integraller ve tekil integraller dahil sayısal integrasyon yöntemleri.",
+   "Hafta 4 · Doğrusal denklem sistemlerinin Gauss eliminasyonu ve LU ayrışımı ile çözümü.",
+   "Hafta 5 · Jacobi ve Gauss–Seidel gibi iteratif yöntemler ve yakınsama analizi.",
+   "Hafta 6 · özdeğerler, özvektörler, matris normları ve kararlılık analizi.",
+   "Hafta 7 · Sonlu fark yöntemleri kullanılarak sayısal türev alma ve kesme hatası analizi.",
+   "Hafta 8 · Euler ve geliştirilmiş Euler yöntemleri ile adi diferansiyel denklemlerin sayısal çözümü",
+   "Hafta 9 · Runge–Kutta yöntemleri ve kararlılık değerlendirmeleri ile başlangıç değer problemleri için yüksek mertebeli yöntemler.",
+   "Hafta 10 · Atış yöntemi ve sonlu fark yöntemi dahil sınır değer problemleri için sayısal yöntemler.",
+   "Hafta 11 · Kısmi diferansiyel denklemler için sayısal yöntemlere giriş ve ayrıklaştırma teknikleri.",
+   "Hafta 12 · Isı denklemi modelleri dahil parabolik kısmi diferansiyel denklemlerin sayısal çözümü.",
+   "Hafta 13 · Laplace ve Poisson denklemleri dahil eliptik kısmi diferansiyel denklemlerin sayısal çözümü.",
+   "Hafta 14 · Dalga yayılım problemleri dahil hiperbolik kısmi diferansiyel denklemlerin sayısal çözümü."
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Giriş, hassasiyet analizi ve interpolasyon",
+    "topic": "Sayısal hesaplama, kayan nokta hataları, koşulluluk, duyarlılık analizi ve temel interpolasyon kavramları.",
     "outcomes": "1-3-4-5"
    },
    {
     "week": 2,
-    "topic": "Sayısal İntegrasyon (Uygun olmayan integraller, Tekil integraller, v.b.)",
+    "topic": "Polinom interpolasyonu, spline interpolasyonu, yaklaşım teorisi ve hata tahmin teknikleri",
     "outcomes": "1-3-4-5"
    },
    {
     "week": 3,
-    "topic": "Matris Hesaplamaları",
+    "topic": "Newton–Cotes formülleri, Gauss integrasyonu, uygunsuz integraller ve tekil integraller dahil sayısal integrasyon yöntemleri.",
     "outcomes": "1-2-3-4-5"
    },
    {
     "week": 4,
-    "topic": "Matris Hesaplamaları (devam)",
+    "topic": "Doğrusal denklem sistemlerinin Gauss eliminasyonu ve LU ayrışımı ile çözümü.",
     "outcomes": "1-2-3-4-5"
    },
    {
     "week": 5,
-    "topic": "Matris Hesaplamaları (devam)",
+    "topic": "Jacobi ve Gauss–Seidel gibi iteratif yöntemler ve yakınsama analizi.",
     "outcomes": "1-2-3-4-5"
    },
    {
     "week": 6,
-    "topic": "Sonlu farklarla türev hesaplamaları",
+    "topic": "özdeğerler, özvektörler, matris normları ve kararlılık analizi.",
     "outcomes": "2-3-4-5"
    },
    {
     "week": 7,
-    "topic": "Adi diferansiyel denklemlerin sayısal çözümleri",
+    "topic": "Sonlu fark yöntemleri kullanılarak sayısal türev alma ve kesme hatası analizi.",
     "outcomes": "2-3-4-5"
    },
    {
     "week": 8,
-    "topic": "Adi diferansiyel denklemlerle ifade edilen başlangıç değer problemleri",
+    "topic": "Euler ve geliştirilmiş Euler yöntemleri ile adi diferansiyel denklemlerin sayısal çözümü",
     "outcomes": "2-3-4-5"
    },
    {
     "week": 9,
-    "topic": "Adi diferansiyel denklemlerle ifade edilen sınır değer problemleri",
+    "topic": "Runge–Kutta yöntemleri ve kararlılık değerlendirmeleri ile başlangıç değer problemleri için yüksek mertebeli yöntemler.",
     "outcomes": "2-3-4-5"
    },
    {
     "week": 10,
-    "topic": "Adi diferansiyel denklemlerle ifade edilen sınır değer problemleri (devam)",
+    "topic": "Atış yöntemi ve sonlu fark yöntemi dahil sınır değer problemleri için sayısal yöntemler.",
     "outcomes": "2-3-4-5"
    },
    {
     "week": 11,
-    "topic": "Kısmi diferansiyel denklemlerin sayısal çözümleri",
+    "topic": "Kısmi diferansiyel denklemler için sayısal yöntemlere giriş ve ayrıklaştırma teknikleri.",
     "outcomes": "1-2-3-4-5"
    },
    {
     "week": 12,
-    "topic": "Parabolik kısmi diferansiyel denklemler ve sınır değer problemleri",
+    "topic": "Isı denklemi modelleri dahil parabolik kısmi diferansiyel denklemlerin sayısal çözümü.",
     "outcomes": "4-5"
    },
    {
     "week": 13,
-    "topic": "Eliptik kısmi diferansiyel denklemler ve sınır değer problemleri",
+    "topic": "Laplace ve Poisson denklemleri dahil eliptik kısmi diferansiyel denklemlerin sayısal çözümü.",
     "outcomes": "1-3-4-5"
    },
    {
     "week": 14,
-    "topic": "Hiperbolik kısmi diferansiyel denklemler ve sınır değer problemleri"
+    "topic": "Dalga yayılım problemleri dahil hiperbolik kısmi diferansiyel denklemlerin sayısal çözümü."
    }
   ],
   "textbooks": [
-   "1. Ralston, A. and Rabinowitz, P. 2001. A First Course in Numerical Analysis. Dover Publications, Mineola, New York.",
-   "2. Stoer, J. and Bulirsch, R. 1992. Introduction to Numerical Analysis. Springer-Verlag, New York.",
-   "3. Prasad, D. 2006. An Introduction to Numerical Analysis. Alpha Science International Ltd., Oxford, U.K.",
-   "4. Kress, R. 1998. Numerical Analysis. Springer, New York.",
-   "5. Press, W.H., and et.al. 1986. Numerical Recipes. Cambridge University Press, Cambridge."
+   "Higham, N. J. (2021). Accuracy and stability of numerical algorithms (2nd ed.). SIAM",
+   "Prasad, D. (2006). An introduction to numerical analysis. Alpha Science International Ltd.",
+   "Ralston, A., & Rabinowitz, P. (2001). A first course in numerical analysis. Dover Publications.",
+   "Stewart, D. E. (2023). Numerical analysis: A graduate course. Springer.",
+   "Stoer, J., & Bulirsch, R. (1992). Introduction to numerical analysis (3rd ed.). Springer."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=DTM&dersNo=507"
  },
@@ -496,7 +596,7 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Petrol yayılımının yörünge ve akıbet modellemesi. Kıyı bölgelerinde döküntü hareketi. Yörünge takip, fate ve etki değerlendirme modellerinin gelişimi. Petrol yayılımına hazırlık, olasılık planları ve yerinde değerlendirme. Deneysel ve laboratuvar analizler. Kıyıların korunması ve temizliği. Risk değerlendirmesi. Saha deneyleri. Uzaktan algılama. Temizlik çalışmaları. Vaka çalışmaları. Modeling of trajectory and fate of oil spills. Oil spill movement in coastal seas. Evolution of oil trajectory, fate and impact assessment models. Preparing for oil spills, contingency planning and in-situ countermeasures. Experimental and laboratory analysis. Shoreline protection and cleanup. Risk assessment. Field experiments.Remote sensing. Cleanup measures. Case studies..",
+  "description": "Petrol yayılımı ve çevresel etkileri. Kıyısal alanlarda petrol döküntüsünün hareketi. Petrol döküntüsünün ayrışması. Petrol yayılımı laboratuvar deneyleri. Yörünge takip, akıbet ve etki değerlendirme modellerinin gelişimi. Acil durum planlama ve risk değerlendirme. Petrol döküntüsü müdahale ajanları. Kıyı bölgelerinin korunması ve temizlenmesi. Oil spills and their impacts. Oil spill movement in coastal seas. Weathering of oil spills. Laboratory tests of oil spreading. Evolution of oil trajectory, fate and impact assessment models. Contingency planning and risk assessment. Oil spill treating agents. Shoreline protection and cleanup.",
   "outcomes": [
    "Petrol yayılım modelleri",
    "Kıyı alanlarında petrolün yayılımı,",
@@ -593,8 +693,11 @@
    }
   ],
   "textbooks": [
-   "Oil and Hyrdocarbon Spills, Modelling, Analysis and Control, WIT Press, 1998., ISBN: 1-85312-5261",
-   "Oil Spill Science and Technology, Mervin Fingas (Ed.), 2011, Elsevier Inc. ISBN: 978-1-85617-943-0"
+   "Chaplina, T. (Ed.). (2025). Modeling, analysis, control and removal of oil and hydrocarbon spills. Springer",
+   "Fingas, M. (Ed.). (2024). Oil spill science and technology (3rd ed.). Elsevier.",
+   "Riazi, M. R. (2021). Oil spill occurrence, simulation, and behavior. CRC Press / Taylor & Francis.",
+   "Wilson, B. et al. (2021). Oil spill modelling: Preparedness and response. NOAA Sea Grant Publication.",
+   "Oil and hydrocarbon spills: Modelling, analysis and control. (1998). WIT Press"
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=DTM&dersNo=532"
  },
@@ -610,24 +713,24 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Dalış güvenliği, dalış fiziği ve fizyolojisi, malzeme bakım ve tamiri, dalış planlaması, ilk yardım, bilimsel dalışlarda kullanılan aletli dalış (SCUBA) teknikleri, bilimsel araştırmalara yönelik öneri sunma, dalış planı ve malzeme listesi hazırlığı yapma, sualtı ortamını, yerel flora ve faunayı tanıma, dalış bilgisayarları kullanımı, sualtı haberleşme sistemleri, yüksek basınç altında kullanılabilecek teknolojik cihazlar, sualtı araştırmalarında kullanılan cihazların tasarımları, sualtı ortamından bilgi toplanması ve değerlendirilmesi. Dive safety, diving physics and physiology, equipment care and maintenance, dive planning, First Aid, Self-Contained Underwater Breathing Apparatus (SCUBA) diving techniques used in the scientific dives, developing a proposal, dive plan, and materials list preparation intended for scientific researches, familiarization to the underwater environment, local flora and fauna, using dive program software, underwater communication systems, technological equipments that could be used under high pressure, design of equipments used in underwater researches, collection and evaluation of underwater data",
+  "description": "Dalış güvenliği, dalış fiziği ve fizyolojisi, malzeme bakım ve tamiri, dalış planlaması, ilk yardım, bilimsel dalışlarda kullanılan aletli dalış (SCUBA) teknikleri, bilimsel araştırmalara yönelik öneri sunma, dalış planı ve malzeme listesi hazırlığı yapma, sualtı ortamını, yerel flora ve faunayı tanıma, dalış bilgisayarları kullanımı, sualtı haberleşme sistemleri, yüksek basınç altında kullanılabilecek teknolojik cihazlar, sualtı araştırmalarında kullanılan cihazların tasarımları, sualtı ortamından bilgi toplanması ve değerlendirilmesi Dive safety, diving physics and physiology, equipment care and maintenance, dive planning, First Aid, Self-Contained Underwater Breathing Apparatus (SCUBA) diving techniques used in the scientific dives, developing a proposal, dive plan, and materials list preparation intended for scientific researches, familiarization to the underwater environment, local flora and fauna, using dive program software, underwater communication systems, technological equipments that could be used under high pressure, design of equipments used in underwater researches, collection and evaluation of underwater data",
   "outcomes": [
-   "1. Sualtı bilimsel çalışmalarında gerekli malzemelerin düzgün kullanımını ve canlı gözlemini de içerecek şekilde standart bilimsel dalış tekniklerini açıklamak ve kullanmak",
-   "2. Sualtı flora ve faunasını tanımlamak ve tarif etmek",
-   "3. SCUBA ve sualtı örnekleme malzemelerini kullanarak bir saha çalışması tasarlamak ve uygulamak",
-   "4. Bilimsel dalış projelerinde yer alabilmek için seçilebilir nitelikte olmak",
-   "5. Bilimsel dalış ile ilgili çeşitli akademik alanlardaki (biyoloji, jeoloji, denizcilik, deniz teknolojisi çalışmaları gibi) araştırma topluluklarının çoğunlukla kullandığı SCUBA dalış, örnekleme ve sualtı veri toplama yöntemlerinden haberdar olmak.",
-   "6. Sualtı araştırmalarında kullanılan cihazları tanımak ve tasarım prensiplerini öğrenmek",
-   "7. Sualtı çalışma ortamı hakkında fikir sahibi olmak",
-   "8. Sualtı araştırma amaçlı saha çalışmalarının tamamlanmasında küçük gruplarla uyum içinde çalışmak."
+   "Sualtı bilimsel çalışmalarında gerekli malzemelerin düzgün kullanımını ve canlı gözlemini de içerecek şekilde standart bilimsel dalış tekniklerini açıklamak ve kullanmak",
+   "Sualtı flora ve faunasını tanımlamak ve tarif etmek",
+   "SCUBA ve sualtı örnekleme malzemelerini kullanarak bir saha çalışması tasarlamak ve uygulamak",
+   "Bilimsel dalış projelerinde yer alabilmek için seçilebilir nitelikte olmak",
+   "Bilimsel dalış ile ilgili çeşitli akademik alanlardaki (biyoloji, jeoloji, denizcilik, deniz teknolojisi çalışmaları gibi) araştırma topluluklarının çoğunlukla kullandığı SCUBA dalış, örnekleme ve sualtı veri toplama yöntemlerinden haberdar olmak.",
+   "Sualtı araştırmalarında kullanılan cihazları tanımak ve tasarım prensiplerini öğrenmek",
+   "Sualtı çalışma ortamı hakkında fikir sahibi olmak",
+   "Sualtı araştırma amaçlı saha çalışmalarının tamamlanmasında küçük gruplarla uyum içinde çalışmak."
   ],
   "weeklyTopics": [
-   "Hafta 1 · Derse genel bakış, dalış malzemesi ve yüksek basınç tüpleri, dalış malzemesi kurulumu, yüzme testi, su ve şnorkel yetenekleri",
+   "Hafta 1 · Dalış malzemesi ve yüksek basınç tüpleri, dalış malzemesi kurulumu, yüzme testi, su ve şnorkel yetenekleri",
    "Hafta 2 · Dalış fiziği, dalış fizyolojisi, dekompresyon teorisi Dalış sistemleri için teorik hesaplamalar ve nümerik simülasyonların hazırlanması",
-   "Hafta 3 · Dalış planı, acil destek planı (EAP), DAN ilk yardım becerileri, kurtarma becerileri (Kısa sınav)",
-   "Hafta 4 · Bilimsel dalış kuralları; yüzerlik becerileri ve görevleri, sualtı seyir becerileri ve görevleri (Dalış)",
-   "Hafta 5 · Bilimsel dalış yöntemleri, becerileri ve görevleri, örnekleme ve yerleştirme yöntemleri; sualtından veri toplanması (Dalış)",
-   "Hafta 6 · Yüksek basınç altında çalışacak ekipman ve sistemlerin tasarımı (sualtında lazer ile kesme gibi)",
+   "Hafta 3 · Dalış planı, acil destek planı, DAN ilk yardım becerileri, kurtarma becerileri",
+   "Hafta 4 · Bilimsel dalış kuralları; yüzerlik becerileri ve görevleri, sualtı seyir becerileri ve görevleri",
+   "Hafta 5 · Bilimsel dalış yöntemleri, becerileri ve görevleri, örnekleme ve yerleştirme yöntemleri; sualtından veri toplanması",
+   "Hafta 6 · Yüksek basınç altında çalışacak ekipman ve sistemlerin tasarımı",
    "Hafta 7 · ROV, AUV gibi deniz teknolojisi araçları ile sualtında bilgi toplanması ve değerlendirilmesi",
    "Hafta 8 · Sualtı haberleşme sistemleri",
    "Hafta 9 · Sualtında kullanılan ve kullanılabilecek ölçüm cihazları",
@@ -640,7 +743,7 @@
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Derse genel bakış, dalış malzemesi ve yüksek basınç tüpleri, dalış malzemesi kurulumu, yüzme testi, su ve şnorkel yetenekleri",
+    "topic": "Dalış malzemesi ve yüksek basınç tüpleri, dalış malzemesi kurulumu, yüzme testi, su ve şnorkel yetenekleri",
     "outcomes": "1"
    },
    {
@@ -650,22 +753,22 @@
    },
    {
     "week": 3,
-    "topic": "Dalış planı, acil destek planı (EAP), DAN ilk yardım becerileri, kurtarma becerileri (Kısa sınav)",
+    "topic": "Dalış planı, acil destek planı, DAN ilk yardım becerileri, kurtarma becerileri",
     "outcomes": "1-3-6-7"
    },
    {
     "week": 4,
-    "topic": "Bilimsel dalış kuralları; yüzerlik becerileri ve görevleri, sualtı seyir becerileri ve görevleri (Dalış)",
+    "topic": "Bilimsel dalış kuralları; yüzerlik becerileri ve görevleri, sualtı seyir becerileri ve görevleri",
     "outcomes": "1-2-3-4-5-6-7-8"
    },
    {
     "week": 5,
-    "topic": "Bilimsel dalış yöntemleri, becerileri ve görevleri, örnekleme ve yerleştirme yöntemleri; sualtından veri toplanması (Dalış)",
+    "topic": "Bilimsel dalış yöntemleri, becerileri ve görevleri, örnekleme ve yerleştirme yöntemleri; sualtından veri toplanması",
     "outcomes": "1-2-3-4-5-6-7-8"
    },
    {
     "week": 6,
-    "topic": "Yüksek basınç altında çalışacak ekipman ve sistemlerin tasarımı (sualtında lazer ile kesme gibi)",
+    "topic": "Yüksek basınç altında çalışacak ekipman ve sistemlerin tasarımı",
     "outcomes": "6-7"
    },
    {
@@ -705,12 +808,17 @@
    },
    {
     "week": 14,
-    "topic": "Sualtında veri toplama yöntemlerinin geliştirilmesine yönelik çalışmalar"
+    "topic": "Sualtında veri toplama yöntemlerinin geliştirilmesine yönelik çalışmalar",
+    "outcomes": "2-5-6-7"
    }
   ],
   "textbooks": [
-   "-",
-   "-"
+   "American Academy of Underwater Sciences. (2020). Standards for scientific diving certification and operation of scientific diving programs. AAUS.",
+   "Divers Alert Network. (2020). Diving emergency management provider manual. Divers Alert Network",
+   "European Scientific Diving Panel. (2021). European scientific diver training framework and competence standards. European Scientific Diving Panel.",
+   "Heine, J. N. (2017). Scientific diving techniques. Best Publishing",
+   "National Oceanic and Atmospheric Administration. (2006). NOAA diving manual: Diving for science and technology (4th ed.). NOAA.",
+   "U.S. Navy. (2016). U.S. Navy diving manual (Revision 7, Change A). Naval Sea Systems Command."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=DTM&dersNo=533"
  },

@@ -10333,7 +10333,7 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Duyarlılık analizi, İnterpolasyon, Sonlu farklarla sayısal türev, Sayısal İntegrasyon, Matris hesaplamaları, Lineer sistemler için iteratif yöntemler, Adi diferansiyel denklemlerin sayısal çözümleri (Başlangıç değer problemleri, sınır değer problemleri) , Kısmi diferansiyel denklemlerin sayısal çözümleri (Parabolik, Eliptik ve hiperbolik tip KDD ve sınır değer problemleri), Matematiksel programlamaya giriş. Sensitivity analysis, Interpolation, Differentiation with finite differences, Numerical integration, Matrix computations, Iterative methods for linear systems, Numerical solution of ODE’s (Initial value problems, Boundary value problems), Numerical solution of PDE’s (Parabolic, Elliptic and hyperbolic types), Intro to Mathematical Programming.",
+  "description": "Duyarlılık analizi, İnterpolasyon, Sonlu farklarla sayısal türev, Sayısal İntegrasyon, Matris hesaplamaları, Lineer sistemler için iteratif yöntemler, Adi diferansiyel denklemlerin sayısal çözümleri (Başlangıç değer problemleri, sınır değer problemleri), Optimizasyon, Kısmi diferansiyel denklemlerin sayısal çözümlerine giriş. Sensitivity analysis, Interpolation, Differentiation with finite differences, Numerical integration, Matrix computations, Iterative methods for linear systems, Numerical solution of ODE’s (Initial value problems, Boundary value problems), Optimisation, Introduction to numerical solution of PDE’s (Parabolic, Elliptic and hyperbolic types).",
   "outcomes": [
    "Sayısal teknikler konusunda etraflı bir bilgi sahibi olmak",
    "Eldeki matematik formülasyona uygulanabilecek sayısal yöntemi doğru olarak belirleyebilmek",
@@ -10341,97 +10341,98 @@
    "Programlamayı ve kütüphane programlarını sayısal çözüm sürecinde kullanabilmek"
   ],
   "weeklyTopics": [
-   "Hafta 1 · Giriş, Duyarlılık Analizi, Interpolasyon",
-   "Hafta 2 · Sonlu farklarla sayısal türev",
-   "Hafta 3 · Sayısal Integrasyon, Has olmayan Integraller",
-   "Hafta 4 · Matris hesaplamaları",
+   "Hafta 1 · Duyarlılık Analizi, İnterpolasyon",
+   "Hafta 2 · Sayısal Türev Alma",
+   "Hafta 3 · Sayısal İntegrasyon",
+   "Hafta 4 · Has olmayan integraller",
    "Hafta 5 · Matris hesaplamaları",
-   "Hafta 6 · Lineer sistemler için iteratif yöntemler",
-   "Hafta 7 · ADD’lerin sayısal çözümleri (başlangıç değer problemleri)",
-   "Hafta 8 · ADD’lerin sayısal çözümleri (başlangıç değer problemleri",
-   "Hafta 9 · ADD’lerin sayısal çözümleri (sınır değer problemleri)",
-   "Hafta 10 · KDD’lerin sayısal çözümleri",
-   "Hafta 11 · KDD’lerin sayısal çözümleri (Parabolik tip)",
-   "Hafta 12 · KDD’lerin sayısal çözümleri (eliptik tip)",
-   "Hafta 13 · KDD’lerin sayısal çözümleri (hiperbolik tip)",
-   "Hafta 14 · Matematiksel programlamaya giriş"
+   "Hafta 6 · Vektör Normları",
+   "Hafta 7 · Lineer sistemler için iterative yöntemler",
+   "Hafta 8 · Özdeğer Problemleri",
+   "Hafta 9 · ADD’lerin sayısal çözümleri, Tek-Adım Yöntemleri",
+   "Hafta 10 · Denklem sistemleri ve yüksek mertebeden denklemler",
+   "Hafta 11 · ADD’lerin sayısal çözümleri, Çoklu-Adım Yöntemleri",
+   "Hafta 12 · Sınır Değer Problemleri",
+   "Hafta 13 · Optimizasyon Teknikleri",
+   "Hafta 14 · Kısmi Diferansiyel Denklemler"
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Giriş, Duyarlılık Analizi, Interpolasyon",
-    "outcomes": "1-3"
+    "topic": "Duyarlılık Analizi, İnterpolasyon",
+    "outcomes": "1"
    },
    {
     "week": 2,
-    "topic": "Sonlu farklarla sayısal türev",
-    "outcomes": "1-2-3"
+    "topic": "Sayısal Türev Alma",
+    "outcomes": "1-2"
    },
    {
     "week": 3,
-    "topic": "Sayısal Integrasyon, Has olmayan Integraller",
-    "outcomes": "1-2-3"
+    "topic": "Sayısal İntegrasyon",
+    "outcomes": "1-2"
    },
    {
     "week": 4,
-    "topic": "Matris hesaplamaları",
-    "outcomes": "1-2-3"
+    "topic": "Has olmayan integraller",
+    "outcomes": "1-2"
    },
    {
     "week": 5,
     "topic": "Matris hesaplamaları",
-    "outcomes": "1-2-3-4"
+    "outcomes": "1-2"
    },
    {
     "week": 6,
-    "topic": "Lineer sistemler için iteratif yöntemler",
-    "outcomes": "1-2-3-4"
+    "topic": "Vektör Normları",
+    "outcomes": "1"
    },
    {
     "week": 7,
-    "topic": "ADD’lerin sayısal çözümleri (başlangıç değer problemleri)",
-    "outcomes": "1-2-3"
-   },
-   {
-    "week": 8,
-    "topic": "ADD’lerin sayısal çözümleri (başlangıç değer problemleri",
-    "outcomes": "3"
-   },
-   {
-    "week": 9,
-    "topic": "ADD’lerin sayısal çözümleri (sınır değer problemleri)",
-    "outcomes": "1-2-3"
-   },
-   {
-    "week": 10,
-    "topic": "KDD’lerin sayısal çözümleri",
+    "topic": "Lineer sistemler için iterative yöntemler",
     "outcomes": "1-2-3-4"
    },
    {
-    "week": 11,
-    "topic": "KDD’lerin sayısal çözümleri (Parabolik tip)",
+    "week": 8,
+    "topic": "Özdeğer Problemleri",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 9,
+    "topic": "ADD’lerin sayısal çözümleri, Tek-Adım Yöntemleri",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 10,
+    "topic": "Denklem sistemleri ve yüksek mertebeden denklemler",
     "outcomes": "1-2-3"
    },
    {
+    "week": 11,
+    "topic": "ADD’lerin sayısal çözümleri, Çoklu-Adım Yöntemleri",
+    "outcomes": "1-2-3-4"
+   },
+   {
     "week": 12,
-    "topic": "KDD’lerin sayısal çözümleri (eliptik tip)",
+    "topic": "Sınır Değer Problemleri",
     "outcomes": "1-2-3"
    },
    {
     "week": 13,
-    "topic": "KDD’lerin sayısal çözümleri (hiperbolik tip)",
-    "outcomes": "1-2-3"
+    "topic": "Optimizasyon Teknikleri",
+    "outcomes": "1-2-3-4"
    },
    {
     "week": 14,
-    "topic": "Matematiksel programlamaya giriş"
+    "topic": "Kısmi Diferansiyel Denklemler",
+    "outcomes": "1-2"
    }
   ],
   "textbooks": [
-   "Asaithambi, N.S., Numerical Analysis; Theory and Practice, Sounders College Publ. Fort Worth, 1995.",
-   "Carnahan, B., H.A. Luther and J.O. Wilkes, Applied Numerical Methods, John Wiley& Sons, New York, 1969.",
-   "Collatz, L., Numerical Treatment of Differential Equations, Springer-Verlag, Berlin, 1966.",
-   "Kiusalaas, J., Numerical Methods in Engineering with MATLAB, Cambridge Univ. Press, New York, 2005."
+   "Chapra, S.C., Canale, R.P., (2020). Numerical Methods for Engineers. McGraw-Hill Education (8th ed.). New York.",
+   "Cheney, W., Kincaid, D. (2020). Numerical Mathematics and Computing. Cengage Learning (8th ed.). Boston.",
+   "Kiusalaas, J. (2021). Numerical Methods in Engineering with Python 3. Cambridge University Press (2nd ed.). Cambridge.",
+   "Yıldırım, M., Yıldırım, M.A. (2021). Numerical Methods: Problems and Solutions. Springer, Cham."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=GEM&dersNo=501"
  },
@@ -10563,109 +10564,107 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Yükler, tepki. Gemi kirişinin tepkisel analizi. Gemi kirişinin kesme kuvvetinin hesabı. Matris metodların frame ve ızgara yapısına uygulanması. Sonlu eleman metodunun temelleri. Levha eğilmesi. Orthotropic levha eğilmesi. Burkulma. Stifnerlenmiş panellerin burkulması. Plastik frame analizi. Lineer-elastik ve elastik-plastik kırılma analizi. Yorulma. Zorlanmış titreşim, modal analiz, frekans-tepki metodu. Loads, response. Hull girder response analysis. Calculation of hull girder shear stress.Matrix methods: frames and grillages. Basic aspects of finite element method. Plate bending. Orthotropic plate bending. Buckling. Elastic buckling of stiffened panels. Plastic frame analysis. Linear-elastic and elastic-plastic fracture mechanics. Fatigue. Forced vibrations, modal analysis, the frequency-response method.",
+  "description": "Gemi enine çerçevesi modellemesi ve çözüm yöntemi (Cross yöntemi). Matris metotlarına giriş. Matris metotlarının çerçeve ve ızgara yapısına uygulanması ve Cross yöntemi ile karşılaştırılması. Sonlu eleman metodunun temelleri. Sonlu elemanlar metodunun gemi yapı problemlerine uygulanması. Gemi kirişinin elastik ve elasto-plastik eğilmesi. Gemi kirişi eğilmeleri için kompozit kiriş tekniği. Ağırlık eklenmesinin boyuna eğilme momentine etkisi. Gemi titreşim analizi. Ship transverse frame modeling and solution method (Cross method). Introduction to matrix methods. Application of matrix methods to frame and grid structures and comparison with the Cross method. Basic aspects of finite element method. Application of finite element method to ship structure problems. Elastic and elasto-plastic bending of ship-beam. Composite beam technique for ship beam bending. Effect of added weight on longitudinal bending moment. Vibration analysis of ship hulls.",
   "outcomes": [
-   "Gemi inşaatında kullanılan, mukavemet temelli çözüm yöntemlerinin öğrenilmesi",
-   "Gemi yapısı üzerindeki mukavemet problemlerinin çözümünün kavranması",
-   "Gemi yapısının düzlem çerçeve, sürekli kiriş vb. lokal yapıların matris deplasman metodu ile analizin öğrenilmesi",
-   "Öğrencilere kendi kendine problem çözebilme yetisi kazandırmak"
+   "Gemi inşaatında kullanılan, mukavemet temelli çözüm yöntemlerinin öğrenilmesi,",
+   "Gemi yapısı üzerindeki mukavemet problemlerinin çözümünün kavranması,",
+   "Gemi yapısının düzlem çerçeve, sürekli kiriş gibi lokal yapısal modelinin matris deplasman metodu ile modellenmesi öğrenilecektir",
+   "Gemi yapı analizi ileri metotlarının tanıtılması.",
+   "Öğrencilere kendi kendine problem çözebilme yetisi kazandırmak."
   ],
   "weeklyTopics": [
-   "Hafta 1 · Giriş, gemi üzerine gelen yükler, gemi kirişinin tepkisel analizi.",
-   "Hafta 2 · Gemi kirişinin tepkisel analizi, gemi kirişinin kesme kuvvetinin hesabı (kesme kuvveti)",
-   "Hafta 3 · Gemi kirişinin kayma gerilmesi hesabı (kesme kuvveti)",
-   "Hafta 4 · Gemi kirişinin kayma gerilmesi hesabı (burulma momenti)",
-   "Hafta 5 · Gemi kirişinin kayma gerilmesi hesabı (uygulamalar)",
-   "Hafta 6 · Matris deplasman metoduna giriş ve konvansiyonel yapısal analiz metotları ile karşılaştırılması.",
-   "Hafta 7 · Çubuk eleman tipleri ve eleman rijitlik matrisleri.",
-   "Hafta 8 · Eleman ve sistem eksen takımları, kod numaraları yöntemi ve sistem rijitlik matrisi.",
-   "Hafta 9 · İşaret sistemi, eleman ve sistem yük vektörü . Matris deplasman yönteminin gemi yapısı üzerinde uygulanması, örnekler. Sonlu eleman metodunun temelleri.",
-   "Hafta 10 · Plak teorisine giriş. Plak eğilmesi. Ortotropik plak eğilmesi",
-   "Hafta 11 · Plak ve stifnerli levha (panel) burkulması.",
-   "Hafta 12 · Lineer-elastik ve elastik-plastik kırılma analizi. Yorulma",
-   "Hafta 13 · Zorlanmış titreşim, modal analiz",
-   "Hafta 14 · Frekans-tepki metodu."
+   "Hafta 1 · Gemi enine çerçevesi yapısal modellemesi",
+   "Hafta 2 · Cross yöntemi",
+   "Hafta 3 · Cross yöntemi uygulamaları. Matris deplasman yöntemleri",
+   "Hafta 4 · Birim deplasman sabiti (Rijitlik matrisi) tanımı. Kafes, düzlem çerçeve vs. eleman matrislerinin elde edilmesi",
+   "Hafta 5 · Eleman-sistem koordinatları ve kod numaraları yöntemi",
+   "Hafta 6 · Düzlem çerçeve uygulaması",
+   "Hafta 7 · Matris deplasman metodu ve Cross yönteminin karşılaştırılması",
+   "Hafta 8 · Ağırlık eklenmesinin gemi boyuna eğilme momentine etkisi",
+   "Hafta 9 · Gemi kirişi eğilmesi için kompozit kiriş tekniği",
+   "Hafta 10 · Gemi kirişi eğilmeleri için kompozit kiriş tekniği uygulamaları",
+   "Hafta 11 · Gemi kirişinin elasto-plastik eğilmesi",
+   "Hafta 12 · Gemi kirişinin elasto-plastik eğilmesi uygulamaları",
+   "Hafta 13 · Gemi titreşim analizi",
+   "Hafta 14 · Gemi titreşim analiz uygulamaları"
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Giriş, gemi üzerine gelen yükler, gemi kirişinin tepkisel analizi.",
-    "outcomes": "1"
-   },
-   {
-    "week": 2,
-    "topic": "Gemi kirişinin tepkisel analizi, gemi kirişinin kesme kuvvetinin hesabı (kesme kuvveti)",
+    "topic": "Gemi enine çerçevesi yapısal modellemesi",
     "outcomes": "1-4"
    },
    {
-    "week": 3,
-    "topic": "Gemi kirişinin kayma gerilmesi hesabı (kesme kuvveti)",
-    "outcomes": "2-4"
-   },
-   {
-    "week": 4,
-    "topic": "Gemi kirişinin kayma gerilmesi hesabı (burulma momenti)",
-    "outcomes": "2-4"
-   },
-   {
-    "week": 5,
-    "topic": "Gemi kirişinin kayma gerilmesi hesabı (uygulamalar)",
-    "outcomes": "1-2-4"
-   },
-   {
-    "week": 6,
-    "topic": "Matris deplasman metoduna giriş ve konvansiyonel yapısal analiz metotları ile karşılaştırılması.",
-    "outcomes": "1"
-   },
-   {
-    "week": 7,
-    "topic": "Çubuk eleman tipleri ve eleman rijitlik matrisleri.",
-    "outcomes": "1-2"
-   },
-   {
-    "week": 8,
-    "topic": "Eleman ve sistem eksen takımları, kod numaraları yöntemi ve sistem rijitlik matrisi.",
+    "week": 2,
+    "topic": "Cross yöntemi",
     "outcomes": "1-2-3"
    },
    {
-    "week": 9,
-    "topic": "İşaret sistemi, eleman ve sistem yük vektörü . Matris deplasman yönteminin gemi yapısı üzerinde uygulanması, örnekler. Sonlu eleman metodunun temelleri.",
-    "outcomes": "1-2-3-4"
+    "week": 3,
+    "topic": "Cross yöntemi uygulamaları. Matris deplasman yöntemleri",
+    "outcomes": "1-2-3"
    },
    {
-    "week": 10,
-    "topic": "Plak teorisine giriş. Plak eğilmesi. Ortotropik plak eğilmesi",
+    "week": 4,
+    "topic": "Birim deplasman sabiti (Rijitlik matrisi) tanımı. Kafes, düzlem çerçeve vs. eleman matrislerinin elde edilmesi",
     "outcomes": "1-3"
    },
    {
-    "week": 11,
-    "topic": "Plak ve stifnerli levha (panel) burkulması.",
-    "outcomes": "2"
+    "week": 5,
+    "topic": "Eleman-sistem koordinatları ve kod numaraları yöntemi",
+    "outcomes": "3-5"
    },
    {
-    "week": 12,
-    "topic": "Lineer-elastik ve elastik-plastik kırılma analizi. Yorulma",
-    "outcomes": "1-2"
+    "week": 6,
+    "topic": "Düzlem çerçeve uygulaması",
+    "outcomes": "2-3"
    },
    {
-    "week": 13,
-    "topic": "Zorlanmış titreşim, modal analiz",
+    "week": 7,
+    "topic": "Matris deplasman metodu ve Cross yönteminin karşılaştırılması",
+    "outcomes": "2-3"
+   },
+   {
+    "week": 8,
+    "topic": "Ağırlık eklenmesinin gemi boyuna eğilme momentine etkisi",
     "outcomes": "1-2-4"
    },
    {
+    "week": 9,
+    "topic": "Gemi kirişi eğilmesi için kompozit kiriş tekniği",
+    "outcomes": "1-2-4"
+   },
+   {
+    "week": 10,
+    "topic": "Gemi kirişi eğilmeleri için kompozit kiriş tekniği uygulamaları",
+    "outcomes": "4-5"
+   },
+   {
+    "week": 11,
+    "topic": "Gemi kirişinin elasto-plastik eğilmesi",
+    "outcomes": "2-4"
+   },
+   {
+    "week": 12,
+    "topic": "Gemi kirişinin elasto-plastik eğilmesi uygulamaları",
+    "outcomes": "2-4-5"
+   },
+   {
+    "week": 13,
+    "topic": "Gemi titreşim analizi",
+    "outcomes": "4-5"
+   },
+   {
     "week": 14,
-    "topic": "Frekans-tepki metodu."
+    "topic": "Gemi titreşim analiz uygulamaları",
+    "outcomes": "4-5"
    }
   ],
   "textbooks": [
-   "Clough, R.W., Penzien, J. (1995). Dynamics of Structures. McGraw-Hill Book Company.",
-   "Omurtag M. H. (2010). Çubuk Sonlu Elemanlar. Birsen Yayınevi, İstanbul",
-   "Tezcan, S. (1970). Çubuk sistemlerin Elektronik Hesap Makineleri ile Çözümü. Arı Kitabevi Matbaası, İstanbul.",
-   "Timoshenko, S., Gere, J.M. (1961). Theory of Elastic Stability. McGraw-Hill.",
-   "Timoshenko, S., Woinowsky-Krieger, S. (1959). Theory of Plates and Shells. McGraw-Hill.",
-   "Hughes, O.F., PAIK, J. K. (2010). Ship Structural Analysys and Design. Publications of SNAME",
-   "Hughes, O.F., Ship Structural Design: A Rationally-Based, Computer-Aided Optimization Approach, SNAME, 1988.",
-   "Reddy, J.N., An Introduction to the Finite Element Method (3rd ed), McGraw-Hill Higher Education, New York, 2006."
+   "Okumoto, Y., Okada, T., Takeda, Y., Mano, M. & Toyoda, M. (2026). Design of Ship Hull Structures. Springer.",
+   "O. F. Hughes, J. K. Paik. (2011). Ship Structural Analysis and Design. SNAME Publications.",
+   "Yildizdag, M.E., Ardic, I.T. & Ergin, A. (2022). An isogeometric FE-BE method to investigate fluid-structure interaction effects for an elastic cylindrical shell vibrating near a free surface. Ocean Engineering, 251, 111065.",
+   "Yao, T. (2014). Strength of Ships. Lecture Notes, ITU."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=GEM&dersNo=513"
  },
@@ -10681,7 +10680,7 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Mühendislikte verilen kararlar, çalışabilir ve optimum sistemin nasıl tasarlanacağı, termodinamik model oluşturulması ve tasarımın analizi, ısı iletimi, mühendislik ekonomisi, termo-ekonomik analiz, optimizasyon için mühendislik tasarımlarının matematik modelinin kurulması, ısıl makine ve elemanların modellemesi ve sistem simülasyonu, optimizasyon, Lagrange çarpanları, araştırma yöntemi, geometrik programlama, lineer programlama, ısıl sistemlerin tasarımında yapay zeka yöntemi: kavramlar ve uygulamalar. Decisions in an engineering undertaking, designing a workable and optimum system, thermodynamics, modelling and design analysis, heat transfer, modelling and analysis, engineering economics, thermo-economic analysis and evaluation, mathematical modelling of engineering design problems for optimization, modelling thermal equipment and system simulation, optimization, Lagrange multipliers, search methods, geometric programming, linear programming, artificial intelligence in thermal systems design: concepts and applications.",
+  "description": "Çalışabilir ve optimum system tasarımı, mühendislik ekonomisi, ısıl elemanların modellemesi, system modellemesi, optimizasyon yöntemleri, geometric programlama, dinamik programlama ve lineer programlama Workable and optimum system design, engineering economics, thermal element modeling, system modeling, optimization methods, geometric programming, dynamic programming, and linear programming.",
   "outcomes": [
    "Mühendislik açısından karar verme, çalışabilir ve optimum sistem kavramlarını anlayacaktır",
    "Isıl elemanların nasıl modellenebileceği kavrayacaktır",
@@ -10703,7 +10702,7 @@
    "Hafta 11 · Lineer programlama",
    "Hafta 12 · Büyük sistemlerin sanki dengede modellenmesi",
    "Hafta 13 · Isıl sistemlerin dinamik davranışları",
-   "Hafta 14 · Örnek problemler"
+   "Hafta 14 · Gemi Makina Sistemlerinin Tasarımı ve Optimizasyonu"
   ],
   "weeklyPlan": [
    {
@@ -10773,15 +10772,16 @@
    },
    {
     "week": 14,
-    "topic": "Örnek problemler"
+    "topic": "Gemi Makina Sistemlerinin Tasarımı ve Optimizasyonu",
+    "outcomes": "1-2-3-4-5"
    }
   ],
   "textbooks": [
-   "Bejan, A., Tsatsaronis, G., Moran, M. (1996). Thermal Design and Optimization. John Wiley and Sons, Inc. New York.",
-   "Boehm, R.F. (1987). Design Analysis of Thermal Systems. John Wiley and Sons.",
-   "Boehm, R.F. (1997). Developments in the Design of Thermal Systems. Cambridge University press.",
-   "Jaluria, Y. (2008). Design and Optimization of Thermal Systems. 2nd edition, CRC Press, Taylor & Francis Group.",
-   "Stoecker, W.F. (1989). Design of Thermal Systems. 3rd edition, McGraw Hill, New York."
+   "Bejan, A., Tsatsaronis, G., Moran, M. (1996). Thermal Design and Optimization. John Wiley and Sons, Inc. ISBN.0-471-58467-3, New York.",
+   "Boehm, R.F. (1987). Design Analysis of Thermal Systems. John Wiley and Sons. New York.",
+   "Boehm, R.F. (1997). Developments in the Design of Thermal Systems. Cambridge University Press.",
+   "Jaluria, Y. (2008). Design and Optimization of Thermal Systems. CRC Press, Taylor & Francis Group (2nd ed.). New York.",
+   "Stoecker, W.F. (1989). Design of Thermal Systems. McGraw Hill (3rd ed.). New York."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=GEM&dersNo=515"
  },
@@ -10797,7 +10797,7 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "Sınır elemanlarına giriş, avantaj ve dezavantajları, akışkanlar mekaniği temellerinin gözden geçirilmesi, akışkanlarda sınır elemanları yöntemlerinin formülasyonu, Green teoremi ve özdeşliği, Neumann ve Dirichlet sınır koşulları, hız ve potansiyel formülasyonları, girdap-duble denkliği, panellere ayrıklaştırma, sınırlarda tekillik dağılımı, Galerkin-kollokasyonu, sınırda süreksizlikler, hidrofoil izler kenarı, Kutta şartı uygulamaları, hata analizi, serbest yüzeyler, kavitasyon, iz büzülmesi, sayısal stabilite, daimi ve lineer olmayan akım uygulamaları, Sonlu eleman, sonlu hacim yöntemleriyle ilişkisi ve uygulama teknikleri. Introduction to boundary element methods, their advantages and disadvantages, review of fundamentals of fluid mechanics, formulation of boundary element methods for fluids, Green's theorem and Green's identity, Neumann and Dirichlet boundary conditions, velocity vs. potential formulations, equivalence of the dipole and vorticity distributions, discretization of boundary into panels, approximation of singularity distributions on the boundary, Galerkin vs. collocation approach, boundary shape discontinuities, hydrofoil trailing edge application of Kutta condition, error analysis, free-surfaces, cavities, vortex roll-up, numerical stability, Unsteady and nonlinear flow problems, Coupling with FEM and CFD techniques.",
+  "description": "Sınır elemanlarının tanımı, avantaj ve dezavantajları, akışkanlar mekaniği temellerinin gözden geçirilmesi, akışkanlarda sınır elemanları yöntemlerinin formülasyonu, Green teoremi, Neumann ve Dirichlet sınır koşulları, hız ve potansiyel formülasyonları, panellere ayrıklaştırma, sınırlarda tekillik dağılımı, Galerkinkollokasyonu, Kutta şartı, hata analizi, serbest yüzeyler, kavitasyon, iz büzülmesi, daimi ve lineer olmayan akım uygulamaları, sonlu eleman, sonlu hacim yöntemleriyle ilişkisi ve uygulama teknikleri Definition of boundary element methods, advantages and disadvantages, review of fundamental fluid mechanics, formulation of boundary element methods for fluids, Green's theorem, Neumann and Dirichlet boundary conditions, velocity and potential formulations, discretization into panels, singularity distributions on boundary, Galerkin-collocation approach, Kutta condition, error analysis, free-surfaces, cavities, wake roll-up, unsteady and nonlinear flow problems, coupling with FEM and CFD techniques",
   "outcomes": [
    "Akışkanlar mekaniği problemlerinin çözümünde kullanılan sınır elemanları yöntemlerinin sistematik olarak inceleme bilgisi",
    "Gemi hidrodinamiğinde uygulanan sınır elemanları yöntemlerinin matematik ve sayısal formülasyonu bilgi ve yetkinliği",
@@ -10806,45 +10806,45 @@
    "Sonlu eleman ve sonlu hacim gibi yöntemlerle beraber uygulama teknikleri ön bilgisi"
   ],
   "weeklyTopics": [
-   "Hafta 1 · Sınır elemanlarına giriş",
-   "Hafta 2 · Akışkanlar mekaniği temel bilgilerinin gözden geçirilmesi",
-   "Hafta 3 · Akışkanlar mekaniği problemlerinin sınır elemanları yöntemleri ile formülasyonu (Green teoremi, Neumann, Dirichlet sınır koşulları, hız-potansiyel formülasyonları)",
-   "Hafta 4 · Sayısal işlemler (sınırların panellere ayrıklaştırılması, tekillik dağılımları, Galerkin-kollokasyon yöntemleri)",
-   "Hafta 5 · Düşük mertebe, yüksek mertebe formülasyonlar, sınırlardaki süreksizlikler (köşeler), hidrofoil Kutta şartı",
+   "Hafta 1 · Sınır elemanları yöntemleri kavramları",
+   "Hafta 2 · Akışkanlar mekaniği temel bilgileri",
+   "Hafta 3 · Akışkanlar mekaniği problemlerinin sınır elemanları yöntemleri ile formülasyonu, Green teoremi, Neumann, Dirichlet sınır koşulları, hız-potansiyel formülasyonları",
+   "Hafta 4 · Sayısal işlemler, sınırların panellere ayrıklaştırılması, tekillik dağılımları, Galerkin-kollokasyon yöntemleri",
+   "Hafta 5 · Düşük mertebe, yüksek mertebe formülasyonlar, sınırlardaki süreksizlikler, hidrofoil Kutta şartı",
    "Hafta 6 · İki boyutlu kaldırıcı yüzeylerin formülasyonu ve çözüm teknikleri",
    "Hafta 7 · Kavitasyon modellemesi, dinamik sınır şartları, süperkavitasyon",
    "Hafta 8 · Üç boyutlu kaldırıcı yüzeylerin formülasyonu ve çözüm teknikleri, uç girdabı ve uç girdabı kavitasyonu, lineer ve lineer olmayan yaklaşımlar",
-   "Hafta 9 · Daimi olmayan problemler, girdab taşınımı",
+   "Hafta 9 · Daimi olmayan problemler, girdap taşınımı",
    "Hafta 10 · Serbest yüzey problemleri, sayısal stabilite, sayısal hata analizi, iteratif teknikler",
-   "Hafta 11 · Serbest su yüzeyi ve kavitasyon (süperkavitasyon) arasındaki ilişki, sayısal çekme tankı modelleri",
+   "Hafta 11 · Serbestsu yüzeyi ve kavitasyon arasındaki ilişki, sayısal çekme tankı modelleri",
    "Hafta 12 · Gemi pervanelerinin sınır elemanları yöntemleri ile modellenmesi ve sayısal çözüm teknikleri",
    "Hafta 13 · Sınır tabaka yaklaşımı ve viskoz/potansiyel akım etkileşimi",
-   "Hafta 14 · Hibrid sınır elemanları ve sonlu elemanları (sonlu hacim) yöntemleri ve beraber uygulamaları, sınır elemanları yöntemlerinin olası gelecekteki gelişim ve uygulama alanları"
+   "Hafta 14 · Sonlu Elemanlar ve sonlu hacim yöntemleriyle ilişkilendirilme"
   ],
   "weeklyPlan": [
    {
     "week": 1,
-    "topic": "Sınır elemanlarına giriş",
+    "topic": "Sınır elemanları yöntemleri kavramları",
     "outcomes": "1"
    },
    {
     "week": 2,
-    "topic": "Akışkanlar mekaniği temel bilgilerinin gözden geçirilmesi",
+    "topic": "Akışkanlar mekaniği temel bilgileri",
     "outcomes": "1"
    },
    {
     "week": 3,
-    "topic": "Akışkanlar mekaniği problemlerinin sınır elemanları yöntemleri ile formülasyonu (Green teoremi, Neumann, Dirichlet sınır koşulları, hız-potansiyel formülasyonları)",
+    "topic": "Akışkanlar mekaniği problemlerinin sınır elemanları yöntemleri ile formülasyonu, Green teoremi, Neumann, Dirichlet sınır koşulları, hız-potansiyel formülasyonları",
     "outcomes": "1-2"
    },
    {
     "week": 4,
-    "topic": "Sayısal işlemler (sınırların panellere ayrıklaştırılması, tekillik dağılımları, Galerkin-kollokasyon yöntemleri)",
+    "topic": "Sayısal işlemler, sınırların panellere ayrıklaştırılması, tekillik dağılımları, Galerkin-kollokasyon yöntemleri",
     "outcomes": "1-2"
    },
    {
     "week": 5,
-    "topic": "Düşük mertebe, yüksek mertebe formülasyonlar, sınırlardaki süreksizlikler (köşeler), hidrofoil Kutta şartı",
+    "topic": "Düşük mertebe, yüksek mertebe formülasyonlar, sınırlardaki süreksizlikler, hidrofoil Kutta şartı",
     "outcomes": "1-2-3"
    },
    {
@@ -10864,7 +10864,7 @@
    },
    {
     "week": 9,
-    "topic": "Daimi olmayan problemler, girdab taşınımı",
+    "topic": "Daimi olmayan problemler, girdap taşınımı",
     "outcomes": "2-3"
    },
    {
@@ -10874,7 +10874,7 @@
    },
    {
     "week": 11,
-    "topic": "Serbest su yüzeyi ve kavitasyon (süperkavitasyon) arasındaki ilişki, sayısal çekme tankı modelleri",
+    "topic": "Serbestsu yüzeyi ve kavitasyon arasındaki ilişki, sayısal çekme tankı modelleri",
     "outcomes": "3-4"
    },
    {
@@ -10889,16 +10889,16 @@
    },
    {
     "week": 14,
-    "topic": "Hibrid sınır elemanları ve sonlu elemanları (sonlu hacim) yöntemleri ve beraber uygulamaları, sınır elemanları yöntemlerinin olası gelecekteki gelişim ve uygulama alanları"
+    "topic": "Sonlu Elemanlar ve sonlu hacim yöntemleriyle ilişkilendirilme",
+    "outcomes": "5"
    }
   ],
   "textbooks": [
-   "Wrobel, L.C., Aliabadi M.H.; The Boundary Element Methods, JohnWiley, 2002.",
-   "Brebbia, C.A., Dominguez, J.; Boundary Elements - An Introductory Course, 1991.",
-   "Aliabadi, M.H..; Boundary Element Methods in Engineering and Sciences, Imperial College Press, 2010.",
-   "Faltinsen, O.M.; Hydrodynamics of High-Speed Marine Vehicles, Cambridge University Press, 2005.",
-   "Newman, J.N.; Marine Hydrodynamics, MIT Press, 1977.",
-   "Langer, U., Schanz, M.,Steinbach, O., Wendland, W.L.; Fast Boundary Element Methods in Engineering and Industrial Applications, Springer, 2012."
+   "Beer, G. (2020). The Isogeometric Boundary Element Method. Springer International Publishing.",
+   "Katsikadelis, J.T. (2016) The Boundary Element Method for Engineers and Scientists – Theory and Applications. Elsevier (2nd ed.).",
+   "Crouch, S.L. (2024). A First Course in Boundary Element Methods. Springer Nature.",
+   "Kerwin, J. (2001). Hydrofoils and Propellers. MIT Ocean Engineering Lecture Notes. USA.",
+   "Matusiak, J. (2021). Dynamics of a Rigid Ship. Aalto University Publication Series (3rd ed.). Finland."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=GEM&dersNo=517"
  },
@@ -11272,24 +11272,16 @@
    "local": 0,
    "ects": 7.5
   },
-  "description": "Bilim tanımı ve gelişimi, bilimsel araştırma yaklaşımı, literatür analizi, araştırma tasarımı, nicel ve nitel araştırma yöntemleri, veri toplanması, tez, proje, ve bilimsel makale yazım teknikleri, araştırma yapılırken izlenmesi gereken etik ilkeler, yayın yapılırken izlenmesi gereken etik ilkeler, atıfta etik ilkeler, başarılı sunum yapabilmek için dikkat edilmesi gereken hususlar, tez konusu/kendi mühendislik alanı kapsamında yapılacak sunumlar Definition and development of science, scientific research approach, literature survey, research design, quantitative and qualitative research methodologies, data gathering, writing techniques for thesis, project, and scientific article, ethical principles to be followed when conducting research, ethical principles to be followed when publishing, citation ethics, tips for a successful presentation, students presentations within the scope of their thesis topics/own engineering field.",
+  "description": "Bilim tanımı ve gelişimi, bilimsel araştırma yaklaşımı, literatür analizi, araştırma tasarımı, nicel ve nitel araştırma yöntemleri, veri toplanması, tez, proje, ve bilimsel makale yazım teknikleri, araştırma yapılırken izlenmesi gereken etik ilkeler, yayın yapılırken izlenmesi gereken etik ilkeler, atıfta etik ilkeler, başarılı sunum yapabilmek için dikkat edilmesi gereken hususlar, tez konusu/kendi mühendislik alanı kapsamında yapılacak sunumlar. Definition and development of science, scientific research approach, literature survey, research design, quantitative and qualitative research methodologies, data gathering, writing techniques for thesis, project, and scientific article, ethical principles to be followed when conducting research, ethical principles to be followed when publishing, citation ethics, tips for a successful presentation, students presentations within the scope of their thesis topics/own engineering field.",
   "outcomes": [
-   "1. Bilimin, bilimsel bilginin ve bilimin tarihsel gelişiminin ne olduğunu kavramış olma",
-   "1. Bilimin, bilimsel bilginin ve bilimin tarihsel gelişiminin ne olduğunu kavramış olma",
-   "2. Bilimsel araştırma yöntemlerini anlamış ve uygulayabilecek olma",
-   "2. Bilimsel araştırma yöntemlerini anlamış ve uygulayabilecek olma",
-   "3. Literatür taraması ve analizi yapabilmek",
-   "3. Literatür taraması ve analizi yapabilmek",
-   "4. Bilimsel yayın çeşitlerinin neler olduğunu ve temel özelliklerini öğrenmiş olma",
-   "4. Bilimsel yayın çeşitlerinin neler olduğunu ve temel özelliklerini öğrenmiş olma",
-   "5. Bilimsel çalışmada takip edilmesi gereken etik kuralları kavramış ve içselleştirmiş olmak",
-   "5. Bilimsel çalışmada takip edilmesi gereken etik kuralları kavramış ve içselleştirmiş olmak",
-   "6. Teknik veya teknik olmayan konularda sunum hazırlama becerisine sahip olma",
-   "6. Teknik veya teknik olmayan konularda sunum hazırlama becerisine sahip olma",
-   "7. Sunum yaparken sözel/vokal/görsel olarak dinleyiciye hitap etmeyi öğrenmiş olma",
-   "7. Sunum yaparken sözel/vokal/görsel olarak dinleyiciye hitap etmeyi öğrenmiş olma",
-   "8. Sunum esnasında iletişimin önemini kavrama, topluluk önünde rahat konuşma becerisine sahip olma",
-   "8. Sunum esnasında iletişimin önemini kavrama, topluluk önünde rahat konuşma becerisine sahip olma"
+   "Bilimin tarihsel gelişiminin ne olduğunu kavramış olma",
+   "Bilimsel araştırmayı anlamış ve uygulayabilecek olma",
+   "Literatür taraması ve analizi yapabilmek",
+   "Bilimsel yayın çeşitlerinin neler olduğunu ve temel özelliklerini öğrenmiş olma",
+   "Bilimsel çalışmada takip edilmesi gereken etik kuralları kavramış ve içselleştirmiş olmak",
+   "Teknik veya teknik olmayan konularda sunum hazırlama becerisine sahip olma",
+   "Sunum yaparken sözel/vokal/görsel olarak dinleyiciye hitap etmeyi öğrenmiş olma",
+   "Sunum esnasında iletişimin önemini kavrama, topluluk önünde rahat konuşma becerisine sahip olma"
   ],
   "weeklyTopics": [
    "Hafta 1 · Bilimsel araştırma yöntemleri, literatür taraması, veri toplama ve değerlendirme",
@@ -11298,7 +11290,7 @@
    "Hafta 4 · Araştırmada etik dışı davranışlar – dünyadan örnekler",
    "Hafta 5 · Yükseköğretim Kurulu Bilimsel Araştırma ve Yayın Etiği Yönergesi",
    "Hafta 6 · Başarılı sunum yapabilmek için dikkat edilmesi gereken hususlar hakkında bilgi. Sunum hazırlık sürecindeki adımlar, sunumda iletişimin önemi.",
-   "Hafta 7 · Sunum yaparken sesi, beden dilini kullanma. Sunumda zamanlamanın önemi. Sunumda görsel etki, görsel yardımcıların seçimi ve kullanımı, soru-yanıt bölümünün yönetimi",
+   "Hafta 7 · Sunum yaparken sesi, beden dilini kullanma. Sunumda zamanlamanın önemi. Sunumda görsel etki, görsel yardımcıların seçimi ve kullanımı, - soru yanıt bölümünün yönetimi",
    "Hafta 8 · Dönem ödevi sunumu-1",
    "Hafta 9 · Dönem ödevi sunumu-2",
    "Hafta 10 · Dönem ödevi sunumu-3",
@@ -11340,7 +11332,7 @@
    },
    {
     "week": 7,
-    "topic": "Sunum yaparken sesi, beden dilini kullanma. Sunumda zamanlamanın önemi. Sunumda görsel etki, görsel yardımcıların seçimi ve kullanımı, soru-yanıt bölümünün yönetimi",
+    "topic": "Sunum yaparken sesi, beden dilini kullanma. Sunumda zamanlamanın önemi. Sunumda görsel etki, görsel yardımcıların seçimi ve kullanımı, - soru yanıt bölümünün yönetimi",
     "outcomes": "6-7-8"
    },
    {
@@ -11375,20 +11367,16 @@
    },
    {
     "week": 14,
-    "topic": "Dönem ödevi sunumu-7"
+    "topic": "Dönem ödevi sunumu-7",
+    "outcomes": "6-7-8"
    }
   ],
   "textbooks": [
-   "[1]Andrwe Bradbury (2006) Çeviri: H.Elçi, Başarılı Sunum Teknikleri, Kaizen Yayıncılık.",
-   "[1]Andrwe Bradbury (2006) Çeviri: H.Elçi, Başarılı Sunum Teknikleri, Kaizen Yayıncılık.",
-   "]Alley M. (2013) The Craft of Scientific Presentations: Critical Steps to Succeed and Critical Errors to Avoid, Springer.",
-   "]Alley M. (2013) The Craft of Scientific Presentations: Critical Steps to Succeed and Critical Errors to Avoid, Springer.",
-   "3]Trochim, W.M.K. (2016) Research Methods Essential Knowledge Base. Cornell University.",
-   "3]Trochim, W.M.K. (2016) Research Methods Essential Knowledge Base. Cornell University.",
-   "4]Schwabish J. (2016) Better Presentations: A Guide for Scholars, Researchers, and Wonks, Columbia University Press.",
-   "4]Schwabish J. (2016) Better Presentations: A Guide for Scholars, Researchers, and Wonks, Columbia University Press.",
-   "]Richard Bowen, W. (2014) Engineering Ethics Challenges and Opportunities”, Springer e-book.",
-   "]Richard Bowen, W. (2014) Engineering Ethics Challenges and Opportunities”, Springer e-book."
+   "Richard Bowen, W. (2014) Engineering Ethics Challenges and Opportunities. Springer e-book.",
+   "Schwabish J. (2016). Better Presentations: A Guide for Scholars, Researchers, and Wonks. Columbia University Press.",
+   "Stacey S. (2024) How to Write Edit Your Scientific. World Scientific.",
+   "Tegmark, M. (2021) Çeviri: Göksoy.E.C. Yaşam 3.0: Yapayzeka Çağında İnsan Olmak. Pegasus Yayıncılık.",
+   "Trochim, W.M.K. (2016). Research Methods Essential Knowledge Base. Cornell University."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=GEM&dersNo=596"
  },

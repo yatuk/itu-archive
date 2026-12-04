@@ -125,10 +125,107 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "- -",
-  "outcomes": null,
+  "description": "Elektroseramik malzemelerin pasif, aktif bileşenler veya algılayıcı olarak işleyişinin temelleri. Dielektrik teorisi ve elektroseramiklerdeki piezoeletrik, pyroelektrik vb. temel etkiler. Yalıtkanlar, mikrodalga frekanslarda kullanılan dielektrik malzemeler, çok katmanlı ve ince film kapasitörler, piezoelektrik, pyroelektrik ve manyetik seramikler. Seramiklerde iletkenlik. Literatürde ve endüstride son gelişmeler ve bu alanda üzerinde çalışılan temel malzeme problemleri Fundamental underpinnings of electroceramic materials used as passive, active and sensor components. Dielectric theory and main phenomenon in electroceramics such as piezoelectricity, pyroelectricity. Insulators, microwave dielectrics, multilayer and thin film capacitors, piezoelectrics, pyroelectrics, magnetic ceramics and conductivity in ceramics. Recent literature and industrial trends to identify key material problems to be solved in this area.",
+  "outcomes": [
+   "Malzemelerin dielektrik özelliklerine ilişkin ileri kavramları açıklayabilirler",
+   "Temel dielektrik olguları tanımlayabilirler ve prensiplerini açıklayabilirler",
+   "Elektroseramiklerin uygulamalarına ilişkin farkındalık geliştirirler",
+   "Seramik iletkenleri, yalıtkanları, piezoseramikleri, piroelektroik seramikleri, elektrooptik seramikleri, manyetik seramiklerin özelliklerini öğrenerek malzeme bilimi ile ilişkilendirebilirler."
+  ],
+  "weeklyTopics": [
+   "Hafta 1 · Seramik sektöründe ekonomik göstergeler ve elektroseramiklerin uygulama alanları",
+   "Hafta 2 · Temel Dielektrik Teori : Seramiklerde iletkenlik",
+   "Hafta 3 · Yüksek sıcaklık ısıtma elemanları ve elektrotları, Omik dirençler, Voltaja bağlı dirençler (varistörler)",
+   "Hafta 4 · Sıcaklığa duyarlı dirençler, Seramik esaslı kimyasal algılayıcılar",
+   "Hafta 5 · Seramik esaslı yakıt hücreleri ve bataryalar, Yüksek sıcaklık süperiletkenleri",
+   "Hafta 6 · Temel Dielektrik Teori : Yüklerin yerdeğiştirme süreçleri, Kendiliğinden kutuplanma, Faz geçişleri, Kristallerde kusurlar",
+   "Hafta 7 · Dielektrik Seramikler : Dielektrik dayanım, Isıl Şok Direnci, Kapasitörler",
+   "Hafta 8 · Dielektrik Seramikler : Dielektrik dayanım, Isıl Şok Direnci, Kapasitörler",
+   "Hafta 9 · Piezoelektrik Seramikler : Teori, Piezoelektrik seramiklerin parametreleri ve ölçümü, PZT’nin genel karakteristikleri ve üretimi",
+   "Hafta 10 · Önemli ticari piezoseramikler ve Uygulamaları",
+   "Hafta 11 · Piroelektrik Seramikler : Kızılötesi algılama, Devre gürültüsünün etkis, Piroelektrik katsayının ölçümü, Piroelektrik Malzemeler ve Uygulamaları",
+   "Hafta 12 · Elektrooptik Seramikler : Optiğin Temelleri; Lantanum ile katkılanmış kurşun zirkonat titanat; Elektrooptik Uygulamalar, Cam ve cam-seramiklerde doğrusal olmayan optik özellikler",
+   "Hafta 13 · Manyetik Seramikler : Manyetik seramiklerde temel kavramlar, Ferritler, Manyetik davranışı etkileyen özellikler",
+   "Hafta 14 · Manyetik Ferritlerin hazırlanması ve Uygulamaları"
+  ],
+  "weeklyPlan": [
+   {
+    "week": 1,
+    "topic": "Seramik sektöründe ekonomik göstergeler ve elektroseramiklerin uygulama alanları",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 2,
+    "topic": "Temel Dielektrik Teori : Seramiklerde iletkenlik",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 3,
+    "topic": "Yüksek sıcaklık ısıtma elemanları ve elektrotları, Omik dirençler, Voltaja bağlı dirençler (varistörler)",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 4,
+    "topic": "Sıcaklığa duyarlı dirençler, Seramik esaslı kimyasal algılayıcılar",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 5,
+    "topic": "Seramik esaslı yakıt hücreleri ve bataryalar, Yüksek sıcaklık süperiletkenleri",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 6,
+    "topic": "Temel Dielektrik Teori : Yüklerin yerdeğiştirme süreçleri, Kendiliğinden kutuplanma, Faz geçişleri, Kristallerde kusurlar",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 7,
+    "topic": "Dielektrik Seramikler : Dielektrik dayanım, Isıl Şok Direnci, Kapasitörler",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 8,
+    "topic": "Dielektrik Seramikler : Dielektrik dayanım, Isıl Şok Direnci, Kapasitörler",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 9,
+    "topic": "Piezoelektrik Seramikler : Teori, Piezoelektrik seramiklerin parametreleri ve ölçümü, PZT’nin genel karakteristikleri ve üretimi",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 10,
+    "topic": "Önemli ticari piezoseramikler ve Uygulamaları",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 11,
+    "topic": "Piroelektrik Seramikler : Kızılötesi algılama, Devre gürültüsünün etkis, Piroelektrik katsayının ölçümü, Piroelektrik Malzemeler ve Uygulamaları",
+    "outcomes": "3-4"
+   },
+   {
+    "week": 12,
+    "topic": "Elektrooptik Seramikler : Optiğin Temelleri; Lantanum ile katkılanmış kurşun zirkonat titanat; Elektrooptik Uygulamalar, Cam ve cam-seramiklerde doğrusal olmayan optik özellikler",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 13,
+    "topic": "Manyetik Seramikler : Manyetik seramiklerde temel kavramlar, Ferritler, Manyetik davranışı etkileyen özellikler",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 14,
+    "topic": "Manyetik Ferritlerin hazırlanması ve Uygulamaları",
+    "outcomes": "3-4"
+   }
+  ],
   "textbooks": [
-   "-"
+   "Wang, D. & Hussain, F. (2025). Advances in Electronic Ceramics, MDPI.",
+   "Narita, F. & Wang Z. (2025). Piezoelectric Materials, Composites, and DevicesFundamentals, Mechanics, and Applications, Elsevier.",
+   "Patel, S. (2025) Pyroelectric Ceramics - Fundamentals, Synthesis and Emerging Applications, Elsevier.",
+   "Pandey, R.K. (2018). Fundamentals of Electroceramics:Materials, Devices and Applications, American Ceramic Society",
+   "Moulson, A.J & Herbert, J.M. (2003). Dielectrics and Electroceramics, Wiley-VCH."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=SRM&dersNo=514"
  },

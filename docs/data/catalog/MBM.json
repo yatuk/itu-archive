@@ -11,10 +11,108 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "",
-  "outcomes": null,
+  "description": "Malzeme termodinamiğ, Termodinamik kanunları, Dört temel denklem, Termodinamik sistemlerde denge, Bir bileşenli sistemler, Kimyasal reaksiyonlarda denge, Çok bileşenli sistemler, Çok bileşenli sistemlerde reaksiyonlar ve denge, Faz dönüşümleri, Ellingham diyagramları, Çözeltiler, İdeal çözeltiler, İdeal olmayan çözeltiler, seyreltik çözeltiler, düzgün çözeltiler, fazlar kuralı ve kimyasal reaksiyonlarda uygulaması, Mikroyapı oluşumu, Kinetik kavramlara giriş, reaksiyon hız kanunları, difüzyon, oksidasyon/redüksiyon kinetiği. Materials Thermodynamics, Laws of Thermodynamics, Set of fundamental thermodynamic relations, Equilibria in Thermodynamic Systems, Equilibria in Unary Systems, Thermodynamic Equilibria in Chemical Reactions, Multicomponenet Systems, Reactions and Equilibria in Multicomponent Systems, Phase transition, Ellingham Diagrams, Solutions, ideal solutions, non-ideal solutions, dilute solutions, regular solutions, relation between free energy and phase equiliria in binary systems, binary phase diagrams, the phase rule and application on chemical reactions, Microstructure evolution, Introduction to kinetic concepts, reaction rate laws, diffusion, and oxidation/reduction kinetics.",
+  "outcomes": [
+   "Termodinamiğin temel kanunlarını ve dört temel denklemi, malzeme sistemlerindeki enerji değişimlerini ve denge durumlarını analiz etmek için kullanır.",
+   "Saf maddelerde ve tek bileşenli sistemlerde faz dengesini ve serbest enerji-sıcaklık-basınç ilişkilerini yorumlar.",
+   "İdeal, ideal olmayan, seyreltik ve düzgün çözelti tipleri arasındaki farkları açıklar; atomistik yaklaşımlar ile makroskobik termodinamik özellikler arasında bağ kurar.",
+   "Çok bileşenli sistemlerde reaksiyon dengelerini hesaplar; sıcaklık ve kısmi basınç gibi değişkenlerin reaksiyon yönü üzerindeki etkisini Ellingham Diyagramları üzerinden değerlendirir.",
+   "Gibbs Fazlar Kuralı’nı uygulayarak çok bileşenli sistemlerde denge fazlarını ve mikroyapı oluşum süreçlerini tahmin eder.",
+   "Reaksiyon hız kanunlarını, aktivasyon enerjisi kavramını ve difüzyon mekanizmalarını kullanarak malzeme dönüşümlerinin zamana bağlı değişimini analiz eder.",
+   "Malzemelerin çevresel etkileşimlerini (oksidasyon/korozyon) kinetik ve termodinamik açılardan inceler, indirgenme reaksiyonları için gerekli koşulları belirler."
+  ],
+  "weeklyTopics": [
+   "Hafta 1 · Metalurji ve malzeme mühendisliğinde termodinamik ve kinetiğin öneminin tanımı",
+   "Hafta 2 · Termodinamiğin 1.yasası, entalpi, ısı kapasitesi Termodinamiğin 2.yasası, entropi, termodinamiğin 3.yasası",
+   "Hafta 3 · Dört temel denklem, Denge koşulları altında reaksiyonun bileşiminin hesaplanması, tek bileşenli bir sistemde faz dengesi",
+   "Hafta 4 · Kimyasal reaksiyonlarda denge, Çok bileşenli sistemler, Standart serbest enerji, denge sabiti, denge koşulları altında reaksiyonun bileşiminin hesaplanması",
+   "Hafta 5 · Çok bileşenli sistemlerde reaksiyonlar ve denge, Faz dönüşümleri",
+   "Hafta 6 · Ellingham diyagramları",
+   "Hafta 7 · Oksitlerin indirgenme reaksiyonları",
+   "Hafta 8 · Çözeltiler termodinamiği, Alaşımlar, Çözelti tipleri, İdeal çözeltiler, İdeal olmayan çözeltiler",
+   "Hafta 9 · Seyreltik çözeltiler, düzgün çözeltiler, çözeltiler termodinamiğinde atomistik yaklaşımlar",
+   "Hafta 10 · Fazlar kuralı ve kimyasal reaksiyonlarda uygulaması Mikroyapı oluşumu",
+   "Hafta 11 · Kinetik kavramlara giriş, reaksiyon hız kanunları",
+   "Hafta 12 · Difüzyon, oksidasyon/redüksiyon kinetiği",
+   "Hafta 13 · Gaz-metal reaksiyonlarının temelleri, oksidasyon kinetiği, Wagner’in oksidasyon teorisi",
+   "Hafta 14 · Metallerin oksidasyonu, Pilling Bedworth oranı"
+  ],
+  "weeklyPlan": [
+   {
+    "week": 1,
+    "topic": "Metalurji ve malzeme mühendisliğinde termodinamik ve kinetiğin öneminin tanımı",
+    "outcomes": "1-2-3-4"
+   },
+   {
+    "week": 2,
+    "topic": "Termodinamiğin 1.yasası, entalpi, ısı kapasitesi Termodinamiğin 2.yasası, entropi, termodinamiğin 3.yasası",
+    "outcomes": "1-2-3-4-5"
+   },
+   {
+    "week": 3,
+    "topic": "Dört temel denklem, Denge koşulları altında reaksiyonun bileşiminin hesaplanması, tek bileşenli bir sistemde faz dengesi",
+    "outcomes": "1-2-3-4-5"
+   },
+   {
+    "week": 4,
+    "topic": "Kimyasal reaksiyonlarda denge, Çok bileşenli sistemler, Standart serbest enerji, denge sabiti, denge koşulları altında reaksiyonun bileşiminin hesaplanması",
+    "outcomes": "1-2-4-5"
+   },
+   {
+    "week": 5,
+    "topic": "Çok bileşenli sistemlerde reaksiyonlar ve denge, Faz dönüşümleri",
+    "outcomes": "1-2-4-5"
+   },
+   {
+    "week": 6,
+    "topic": "Ellingham diyagramları",
+    "outcomes": "1-2-3-7"
+   },
+   {
+    "week": 7,
+    "topic": "Oksitlerin indirgenme reaksiyonları",
+    "outcomes": "1-2-3-7"
+   },
+   {
+    "week": 8,
+    "topic": "Çözeltiler termodinamiği, Alaşımlar, Çözelti tipleri, İdeal çözeltiler, İdeal olmayan çözeltiler",
+    "outcomes": "4-5"
+   },
+   {
+    "week": 9,
+    "topic": "Seyreltik çözeltiler, düzgün çözeltiler, çözeltiler termodinamiğinde atomistik yaklaşımlar",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 10,
+    "topic": "Fazlar kuralı ve kimyasal reaksiyonlarda uygulaması Mikroyapı oluşumu",
+    "outcomes": "1-2"
+   },
+   {
+    "week": 11,
+    "topic": "Kinetik kavramlara giriş, reaksiyon hız kanunları",
+    "outcomes": "1-2-3-4-5"
+   },
+   {
+    "week": 12,
+    "topic": "Difüzyon, oksidasyon/redüksiyon kinetiği",
+    "outcomes": "1-2-4-5"
+   },
+   {
+    "week": 13,
+    "topic": "Gaz-metal reaksiyonlarının temelleri, oksidasyon kinetiği, Wagner’in oksidasyon teorisi",
+    "outcomes": "1-2-4-5"
+   },
+   {
+    "week": 14,
+    "topic": "Metallerin oksidasyonu, Pilling Bedworth oranı",
+    "outcomes": "5-7"
+   }
+  ],
   "textbooks": [
-   "-"
+   "Porter, David A., and K. E. Easterling. éPhase Transformations in Metals and Alloys”. 2nd ed. New York, NY: Chapman & Hall, 1992. ISBN: 9780748757411.",
+   "Gaskel, D. R. “Introduction to the Thermodynamics of Materials”, Taylor & Francis, Third Edition, 2003",
+   "Reinhard H., Thermodynamics For Physicists, Chemists and Materials Scientists, Springer 2022"
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=MBM&dersNo=503"
  },
@@ -204,10 +302,94 @@
    "local": 3,
    "ects": 7.5
   },
-  "description": "- -",
-  "outcomes": null,
+  "description": "Paslanmaz çeliklerin üretim metalurjisi, sınıflandırılması, mekanik ve fiziksel özellikleri, korozyon özellikleri, döküm yöntemleri ve plastik şekil verme uygulamaları, talaşlı imalat gibi diğer imalat teknikleri, kaynak ve diğer birleştirme proseslerinin uygulamaları ve prensipleri; yüzey kalitelerinin performansa etkileri ve uygulamaları, seçim kriterleri, kullanım alanları ve tasarımı süreçleri, paslanmaz çeliklerin metalurjisi ve ısıl işlemleri. Paslanmaz çelik teknolojilerinin çevreye ve insan sağlığına etkilerinin irdelenmesi. The production metallurgy of stainless steels, their classification, mechanical and physical properties, corrosion characteristics, casting methods, and plastic forming applications; other manufacturing techniques such as machining; applications and principles of welding and other joining processes; the impact of surface quality on performance and related applications; selection criteria, areas of use, and design processes; the metallurgy and heat treatment of stainless steels. Assessment of the environmental and human health impacts of stainless steel technologies.",
+  "outcomes": [
+   "Global ölçekte stratejik malzeme sınıfındaki paslanmaz çelik sektörü ve gelişen pazar payı hakkında bilgi sahibi olacaktır.",
+   "Paslanmaz çeliğin endüstriyel ve halk sağlığına etkiyen günlük uygulamalardaki önemini kavrayacaktır.",
+   "Paslanmaz çeliğin, stratejik uygulama alanlarındaki malzeme seçimi ve kriterlerine vakıf olacaktır",
+   "Paslanmaz çeliğin fiziksel, mekanik ve elektrokimyasal özelliklerini öğrenecek, bu malzemenin sürdürülebilirliğe olan olumlu etkilerini gözeterek ürün/proses tasarımında tekno-ekonomik bir bakış açısına sahip olacaktır.",
+   "Paslanmaz çeliğin imalat tekniklerinin temel prensiplerine, tasarım kriterlerine ve uygulamalarına hakim olacaktır."
+  ],
+  "weeklyTopics": [
+   "Hafta 1 · Paslanmaz çeliklerin küresel değeri ve başlıca kullanım alanları",
+   "Hafta 2 · Paslanmaz çeliklerin sınıflandırılması ve normlar",
+   "Hafta 3 · Paslanmaz çeliklerin üretim teknolojileri",
+   "Hafta 4 · Paslanmaz çelik ergitme ve döküm teknolojileri",
+   "Hafta 5 · Paslanmaz çeliklerin korozyon özellikleri ve korozyon türlerinin tanımlanması",
+   "Hafta 6 · Paslanmaz çeliklerin mekanik özellikleri ve türlerine göre değerlendirilmesi",
+   "Hafta 7 · Paslanmaz çeliklere uygulanan talaşlı işleme ve kesme prosesleri",
+   "Hafta 8 · Paslanmaz plastik şekil verme uygulamaları",
+   "Hafta 9 · Paslanmaz çelik kaynak ve birleştirme prosesleri ve prensipleri",
+   "Hafta 10 · Paslanmaz çeliklerin yüzey özellikleri ve nihai özelliklere etkilerinin incelenmesi",
+   "Hafta 11 · Paslanmaz çeliklerin tasarım yaklaşımı, parametreler ve geliştirme uygulamaları",
+   "Hafta 12 · Paslanmaz çeliklerin fiziksel metalurjisi ve ısıl işlemleri",
+   "Hafta 13 · Paslanmaz çelik uygulama teknolojilerinin çevreye etkisi",
+   "Hafta 14 · Paslanmaz çelik seçimi ve uygulama örnekleri"
+  ],
+  "weeklyPlan": [
+   {
+    "week": 1,
+    "topic": "Paslanmaz çeliklerin küresel değeri ve başlıca kullanım alanları"
+   },
+   {
+    "week": 2,
+    "topic": "Paslanmaz çeliklerin sınıflandırılması ve normlar"
+   },
+   {
+    "week": 3,
+    "topic": "Paslanmaz çeliklerin üretim teknolojileri"
+   },
+   {
+    "week": 4,
+    "topic": "Paslanmaz çelik ergitme ve döküm teknolojileri"
+   },
+   {
+    "week": 5,
+    "topic": "Paslanmaz çeliklerin korozyon özellikleri ve korozyon türlerinin tanımlanması"
+   },
+   {
+    "week": 6,
+    "topic": "Paslanmaz çeliklerin mekanik özellikleri ve türlerine göre değerlendirilmesi"
+   },
+   {
+    "week": 7,
+    "topic": "Paslanmaz çeliklere uygulanan talaşlı işleme ve kesme prosesleri"
+   },
+   {
+    "week": 8,
+    "topic": "Paslanmaz plastik şekil verme uygulamaları"
+   },
+   {
+    "week": 9,
+    "topic": "Paslanmaz çelik kaynak ve birleştirme prosesleri ve prensipleri"
+   },
+   {
+    "week": 10,
+    "topic": "Paslanmaz çeliklerin yüzey özellikleri ve nihai özelliklere etkilerinin incelenmesi"
+   },
+   {
+    "week": 11,
+    "topic": "Paslanmaz çeliklerin tasarım yaklaşımı, parametreler ve geliştirme uygulamaları"
+   },
+   {
+    "week": 12,
+    "topic": "Paslanmaz çeliklerin fiziksel metalurjisi ve ısıl işlemleri"
+   },
+   {
+    "week": 13,
+    "topic": "Paslanmaz çelik uygulama teknolojilerinin çevreye etkisi"
+   },
+   {
+    "week": 14,
+    "topic": "Paslanmaz çelik seçimi ve uygulama örnekleri"
+   }
+  ],
   "textbooks": [
-   "-"
+   ". Manufacturing and Application of Stainless Steels Special Issue, Editor, Schino A. D., 2020 MDPI, ISBN 978-3-03928-650-8, doi.org/10.3390/books978-3-03928-651-5",
+   "Treatise on Process Metallurgy, Volume 3: Industrial Processes, 2nd Edition, Editors: Seetharaman S., Guthrie R., McLean A., Seetharaman S., Sohn H. Y., 2024, Elsevier, book ISBN: 9780323853736, eBook ISBN: 9780323858960.",
+   "Steels, Bhadeshia K.D.H., Honeycombe R.W.K., 2024, Butterworth-Heinemann, Elsevier U.K., ISBN: 978-0-443-18491-8, doi.org/10.1016/C2022-0-00193-8.",
+   "Stainless Steels, Editor: Singh A., Editor, 2022, Intech Open; U.K, Print ISBN 978-1-80355- 132-6, Online ISBN 978-1-80355-133-3, eBook ISBN 978-1-80355-134-0, doi.org/10.5772/intechopen.96827.",
+   "Superaustenitic Stainless Steels, Malandruccolo A., 2024, Springer Nature Switzerland AG, doi.org/10.1007/978-3-031-68744-0, Book ISBN: 978-3-031-68743-3, eBook ISBN: 978-3- 031-68744-0."
   ],
   "sourceUrl": "https://obs.itu.edu.tr/public/DersKatalog/DersKatalogBilgiBransDersKodu?bransKodu=MBM&dersNo=518"
  },

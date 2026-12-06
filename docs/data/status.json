@@ -1,5 +1,5 @@
 {
- "durationSec": 79,
+ "durationSec": 78,
  "failedBranches": null,
  "freeze": {
   "slug": "2026-2027-guz",
@@ -7,8 +7,8 @@
   "frozen": true,
   "measuredAt": "2026-10-12T09:17:57Z"
  },
- "lastRunAt": "2026-12-06T10:18:51Z",
- "lastSuccessAt": "2026-12-06T10:18:51Z",
+ "lastRunAt": "2026-12-06T15:48:18Z",
+ "lastSuccessAt": "2026-12-06T15:48:18Z",
  "mode": "donem-kontrol",
  "partial": false,
  "prevSections": 5463,
@@ -18,7 +18,7 @@
   "calendar": {
    "provider": "İstanbul Teknik Üniversitesi Akademik Takvim",
    "endpoint": "https://www.takvim.sis.itu.edu.tr/AkademikTakvim/TR/akademik-takvim/AkademikTakvimTablo.php",
-   "lastSuccessfulAt": "2026-12-06T10:17:36Z"
+   "lastSuccessfulAt": "2026-12-06T15:47:03Z"
   },
   "courses": {
    "provider": "İstanbul Teknik Üniversitesi OBS",
@@ -28,7 +28,7 @@
   "exams": {
    "provider": "İstanbul Teknik Üniversitesi OBS",
    "endpoint": "https://obs.itu.edu.tr/public/FinalTakvimi/SearchFinalTakvimiByDersBransKodu",
-   "lastSuccessfulAt": "2026-12-06T10:18:50Z"
+   "lastSuccessfulAt": "2026-12-06T15:48:17Z"
   },
   "prerequisites": {
    "provider": "İstanbul Teknik Üniversitesi OBS",

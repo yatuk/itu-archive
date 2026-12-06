@@ -52,6 +52,33 @@ func shortTermLabel(label string) string {
 	return strings.TrimSuffix(strings.TrimSpace(label), " Dönemi")
 }
 
+// normalizeTurkishTermLabel, not dağılımı/OBS kaynaklarından gelen İngilizce
+// dönem adlarını ("2025-2026 Summer Semester") Türkçe kısa biçime indirger.
+func normalizeTurkishTermLabel(label string) string {
+	s := shortTermLabel(label)
+	repl := strings.NewReplacer(
+		"Summer Semester", "Yaz",
+		"Fall Semester", "Güz",
+		"Spring Semester", "Bahar",
+		"Summer Term", "Yaz",
+		"Fall Term", "Güz",
+		"Spring Term", "Bahar",
+	)
+	return strings.TrimSpace(repl.Replace(s))
+}
+
+// isPlaceholderCourseCode, "ITB XXX" gibi gerçek ders olmayan yer tutucu
+// müfredat kodlarını ayırır (noindex, sitemap dışı).
+func isPlaceholderCourseCode(code string) bool {
+	fields := strings.Fields(strings.ToUpper(strings.TrimSpace(code)))
+	for _, f := range fields {
+		if f == "XXX" || strings.HasPrefix(f, "XXX") {
+			return true
+		}
+	}
+	return false
+}
+
 // latestGradeRecord, bir dersin en son açıklanan (toplamı > 0) not dağılımı.
 func latestGradeRecord(records map[string]gradeFileRow) (gradeFileRow, bool) {
 	var best gradeFileRow
@@ -126,9 +153,16 @@ func (b *Builder) courseMeta(code string, hc *histCourse, termLabels map[string]
 	sb.WriteString(".")
 	if hasGrades {
 		top, _ := gradeHeadlineRates(grade.Grades, grade.Total)
-		fmt.Fprintf(&sb, " %s not dağılımında AA/BA oranı %%%d (%s not).", shortTermLabel(grade.Term), top, trNum(grade.Total))
+		fmt.Fprintf(&sb, " %s not dağılımında AA/BA oranı %%%d (%s not).", normalizeTurkishTermLabel(grade.Term), top, trNum(grade.Total))
 	}
-	return title, appendIfFits(sb.String(), " Şubeler, kontenjan ve dönem geçmişi.")
+	desc = sb.String()
+	if b.activeExams != nil {
+		if slots := groupCourseExams(b.examsByCourse[code]); len(slots) > 0 && slots[0].Date != "" {
+			examTail := fmt.Sprintf(" %s finali: %s %s.", normalizeTurkishTermLabel(b.activeExams.Term), slots[0].Date, slots[0].Time)
+			desc = appendIfFits(desc, examTail)
+		}
+	}
+	return title, appendIfFits(desc, " Şubeler, kontenjan ve dönem geçmişi.")
 }
 
 // instructorMeta, hoca sayfasının başlığını ve açıklamasını üretir. Arşivde

@@ -29,11 +29,18 @@ func (b *Builder) landingMeta(p landingPage) (title, desc, lastmod string) {
 			return
 		}
 		label := shortTermLabel(b.index.CurrentTerm)
-		title = "İTÜ Ders Programı " + label + " · açılan dersler ve kontenjan"
-		desc = fmt.Sprintf("İTÜ %s ders programı: %s ders, %s şube. Açılan dersleri kod, ad, CRN veya hocayla ara; saatleri, kontenjanı ve doluluğu karşılaştır.",
+		title = "İTÜ Ders Programı ve Açılan Dersler " + label
+		desc = fmt.Sprintf("İTÜ %s ders programı ve açılan dersler: %s ders, %s şube. Kod, ad, CRN veya hocayla ara; saatleri, kontenjanı ve doluluğu karşılaştır.",
 			label, trNum(m.Courses), trNum(m.Sections))
 		if d := dateOf(m.ScrapedAt); d != "" {
 			lastmod = d
+		}
+	case "sinav-programi":
+		if et, ed, el, ok := b.examLandingMeta(); ok {
+			title, desc = et, ed
+			if el != "" {
+				lastmod = el
+			}
 		}
 	case "akademik-takvim":
 		sum, ok := b.calendarSummary()

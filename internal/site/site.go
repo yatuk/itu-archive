@@ -248,6 +248,8 @@ type Builder struct {
 	currentSects       map[string][]sectRow                  // katlanmış hoca adı -> aktif dönem şubeleri
 	courseInstrs       map[string]map[string]map[string]bool // ders kodu -> hoca slug -> dönem kümesi
 	extras             *courseExtras                         // katalog, önşart, müfredat (yalnız TR ders sayfaları)
+	activeExams        *model.ExamSchedule                   // aktif dönem (veya en son) final sınav takvimi
+	examsByCourse      map[string][]model.Exam               // ders kodu -> aktif dönem sınav kayıtları
 
 	// Sitemap lastmod: önceki üretimdeki sayfa içerik özeti ve lastmod'u,
 	// bu üretimde yazılan sayfaların özetiyle karşılaştırılır (bkz. lastmod.go).
@@ -443,6 +445,7 @@ func (b *Builder) Generate() error {
 	if err := b.loadGradesIndex(); err != nil {
 		return err
 	}
+	b.loadActiveExams()
 	if b.l.Code != "en" {
 		if err := b.prepareInstructorExtras(); err != nil {
 			return err
@@ -920,6 +923,9 @@ func (b *Builder) writeSitemap(terms []termRow, brCodes []string, courseSlugs ma
 	sort.Strings(codes)
 	courseEntries := make([]sitemapEntry, 0, len(codes))
 	for _, code := range codes {
+		if isPlaceholderCourseCode(code) {
+			continue
+		}
 		courseEntries = append(courseEntries, sitemapEntry{
 			Loc:     fmt.Sprintf("%s/ders/%s/", baseURL, courseSlugs[code]),
 			Lastmod: b.pageLastmod(fmt.Sprintf("%s/ders/%s/", baseURL, courseSlugs[code]), latestCourseDate(b.courses[code], termDates, rootDate)),
@@ -1116,6 +1122,17 @@ var pageTmpl = template.Must(template.New("page").Parse(`<!doctype html>
 {{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
 {{end}}
 <meta name="robots" content="{{.Robots}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{.Lang.SiteTitle}}">
+<meta property="og:title" content="{{.FullTitle}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:url" content="{{.Canonical}}">
+<meta property="og:image" content="https://itu-ders.com/social-card-v2.png">
+<meta property="og:locale" content="{{if eq .Lang.Code "en"}}en_US{{else}}tr_TR{{end}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{.FullTitle}}">
+<meta name="twitter:description" content="{{.Description}}">
+<meta name="twitter:image" content="https://itu-ders.com/social-card-v2.png">
 <link rel="stylesheet" href="{{.StyleURL}}">
 <link rel="icon" href="/favicon.png" type="image/png">
 <script src="{{.StaticJSURL}}" defer></script>
@@ -2961,11 +2978,14 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 		b.catalogStatsHTML(code) +
 		`</dl></div>`
 
+	examsHTML := b.renderCourseExams(code)
+
 	content := template.HTML(buildContent(
 		fmt.Sprintf(`<nav class="crumb" aria-label="Breadcrumb"><a href="/">%s</a> › <a href="/brans/%s/">%s</a> › <span>%s</span></nav>`,
 			template.HTMLEscapeString(b.l.CrumbHome), template.HTMLEscapeString(branch), template.HTMLEscapeString(branch), template.HTMLEscapeString(code)),
 		heroHTML,
 		statsCardHTML,
+		examsHTML,
 		sectHTML,
 		gradesHTML,
 		b.renderCourseInstructorCompare(code, termLabels),
@@ -2981,8 +3001,12 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 		b.renderSimilarCourses(code),
 	))
 
+	var opts []pageOpts
+	if isPlaceholderCourseCode(code) {
+		opts = append(opts, pageOpts{NoIndex: true})
+	}
 	return b.writePage(filepath.Join(b.outRoot, "ders", slug, "index.html"),
-		title, desc, canonical, fmtDate(b.index.ScrapedAt), content, jsonld, false)
+		title, desc, canonical, fmtDate(b.index.ScrapedAt), content, jsonld, false, opts...)
 }
 
 // instrLink, hoca alanı için bağlantı(lar) üretir: "A , / B" gibi çok hocalı

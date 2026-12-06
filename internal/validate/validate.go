@@ -1263,6 +1263,10 @@ func (r *Result) checkSitePages(root string) {
 	}
 	for s := range gotDers {
 		expected := fmt.Sprintf("https://itu-ders.com/ders/%s/", s)
+		if noindex[expected] {
+			delete(smLocs, expected)
+			continue
+		}
 		if !smLocs[expected] {
 			r.errf("seo: sitemap'te eksik ders: %s", s)
 		}

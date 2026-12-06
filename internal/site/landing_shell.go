@@ -185,6 +185,22 @@ type landingTool struct {
 	Schema  []any         // ek JSON-LD düğümleri (ör. FAQPage)
 }
 
+// faqPageSchema, SSS soru/cevap listesinden FAQPage JSON-LD nesnesi üretir.
+func faqPageSchema(qa []guideQA) map[string]any {
+	if len(qa) == 0 {
+		return nil
+	}
+	ents := make([]any, 0, len(qa))
+	for _, it := range qa {
+		ents = append(ents, map[string]any{
+			"@type":          "Question",
+			"name":           it.q,
+			"acceptedAnswer": map[string]any{"@type": "Answer", "text": it.a},
+		})
+	}
+	return map[string]any{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": ents}
+}
+
 // landingToolFor, sayfanın araç bloğunu üretir. Yeni bir araç sayfası buraya
 // kendi case'ini ekler (TR ve EN aynı fonksiyondan; dil b.l.Code ile seçilir).
 func (b *Builder) landingToolFor(p landingPage) landingTool {
@@ -192,6 +208,14 @@ func (b *Builder) landingToolFor(p landingPage) landingTool {
 	case "akademik-takvim":
 		if b.l.Code != "en" {
 			return b.calendarTool()
+		}
+	case "sinav-programi":
+		if b.l.Code != "en" {
+			return b.examLandingTool()
+		}
+	case "ders-programi":
+		if b.l.Code != "en" {
+			return b.coursesLandingTool()
 		}
 	case "ders-programi-olustur":
 		return landingTool{Tool: template.HTML(b.programDemoHTML(b.l.Code == "en"))} // landing_program.go

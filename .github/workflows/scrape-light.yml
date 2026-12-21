@@ -2,9 +2,8 @@ name: scrape-light
 
 on:
   # Zamanlanmış tetikleyici kaldırıldı: scrape-full zaten günde bir tam tarama
-  # yapıyor, kontenjan.yml da kendi 30 dk'lık döngüsüyle (kayıt haftasında
-  # anlamlı, sakin dönemde no-op) doluluk verisini güncel tutuyor — cmd/quota'nın
-  # kendi yorumunda da "ders programı günde bir kez yeterli" deniyor. Bu hafif
+  # yapıyor, quota.yml da kayıt ve ekle-bırak günlerinde gün içi ek ölçümlerle
+  # doluluk verisini güncel tutuyor. Bu hafif
   # tarama artık yalnızca elle tetiklenir (ör. bir kesintiden sonra ara güncelleme).
   workflow_dispatch:
     inputs:

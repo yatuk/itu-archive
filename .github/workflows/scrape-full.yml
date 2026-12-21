@@ -12,6 +12,9 @@ on:
     #  - Final ilanı pencereleri (Güz: 1-10 Ara, Bahar: 20-31 Mar): mesai içi
     #    3 ek kontrol (09:17, 14:17, 18:17 TRT) — OBS veriyi gün içinde
     #    yayınladığı anda yakalar; veri değişmediyse commit atmaz.
+    #  - Ders programı ilanı (bahar Oca, yaz May, güz Ağu): ilan günü ve sonraki
+    #    2 gün mesai içi 3 ek kontrol (09:17, 14:17, 18:17 TRT). İlan günü her yıl
+    #    değiştiğinden akademik takvimden okunur; diğer günler koşu hemen biter.
     #  - Sakin ay (Kasım): ayın 1'i ve 15'i, 05:17 TRT.
     #
     # Ekle-bırak haftası bittikten sonraki ilk koşu son kez tam tarar (kesin
@@ -25,6 +28,9 @@ on:
     - cron: '17 6,11,15 1-10 12 *'
     - cron: '17 6,11,15 20-31 3 *'
     - cron: '17 2 1,15 11 *'
+    - cron: '17 6,11,15 1-20 1 *'
+    - cron: '17 6,11,15 15-31 5 *'
+    - cron: '17 6,11,15 5-25 8 *'
   workflow_dispatch:
     inputs:
       backfill:
@@ -60,17 +66,36 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # Ek koşular geniş ay aralığında uyanır; günün gerçekten uygun olup olmadığı
+      # akademik takvimden okunur (cmd/takvimgunu). Değilse koşu burada biter.
+      - name: Bugün gerekli mi
+        id: gun
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          run=true
+          case "$CRON" in
+            '17 6,11,15 1-20 1 *' | '17 6,11,15 15-31 5 *' | '17 6,11,15 5-25 8 *')
+              run=$(go run ./cmd/takvimgunu -tur program) ;;
+          esac
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "Takvim denetimi: $run" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Veriyi çek
+        if: steps.gun.outputs.run == 'true'
         run: |
           go run ./cmd/scrape ${{ inputs.backfill && '-backfill' || '' }} ${{ inputs.force && '-force' || '' }}
 
       - name: Veriyi doğrula
+        if: steps.gun.outputs.run == 'true'
         run: go run ./cmd/validate -quiet -skip-site
 
       - name: SEO sayfalarını veriden üret
+        if: steps.gun.outputs.run == 'true'
         run: go run ./cmd/site
 
       - name: Boyut raporu
+        if: steps.gun.outputs.run == 'true'
         run: |
           {
             echo '## Veri boyutu'
@@ -82,6 +107,7 @@ jobs:
 
       - name: Değişiklikleri özetle
         id: diff
+        if: steps.gun.outputs.run == 'true'
         run: |
           # Veri değişimi (status.json hariç) mi, yoksa yalnızca status.json mu?
           # status.json her koşuda tazelenir; tek başına değiştiyse yalnızca

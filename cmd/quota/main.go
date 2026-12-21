@@ -2,8 +2,8 @@
 // zaman serisine ekler.
 //
 // Ders programı taramasından ayrı bir komut olmasının sebebi frekans farkı:
-// ders programı günde bir kez yeterli, kontenjan ise kayıt haftasında yarım
-// saatte bir anlamlı. Ayrıca değişen hiçbir şey yoksa dosyaya dokunmuyor,
+// ders programı günde bir kez yeterli, kontenjan ise kayıt günlerinde gün
+// içinde de değişir (saatler: .github/workflows/quota.yml). Ayrıca değişen hiçbir şey yoksa dosyaya dokunmuyor,
 // böylece sakin dönemlerde boş commit birikmiyor.
 //
 // Ekle-bırak haftası bittikten sonra sayılar artık değişmez: bitişten sonraki

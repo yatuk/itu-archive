@@ -239,7 +239,7 @@ func TestLandingTitlesAndDescriptionsAreUnique(t *testing.T) {
 
 func TestDiscoveryFilesExposeCanonicalResources(t *testing.T) {
 	root := t.TempDir()
-	if err := writeDiscoveryFiles(root); err != nil {
+	if err := New(root, "tr", "v").writeDiscoveryFiles(); err != nil {
 		t.Fatal(err)
 	}
 	robots, err := os.ReadFile(filepath.Join(root, "robots.txt"))

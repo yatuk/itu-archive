@@ -1,0 +1,32 @@
+{
+ "entries": [
+  {
+   "displayName": "İTÜ Ders Arşivi MCP",
+   "identifier": "urn:air:itu-ders.com:archive:mcp",
+   "representativeQueries": [
+    "İTÜ MAT 103 finali ne zaman",
+    "İTÜ yaz okulunda hangi dersler açıldı",
+    "İTÜ'de hangi derslerde kalma oranı yüksek",
+    "ITU course grade distribution"
+   ],
+   "type": "application/mcp-server-card+json",
+   "url": "https://itu-ders.com/mcp/server-card"
+  },
+  {
+   "displayName": "İTÜ Ders Arşivi açık verisi",
+   "identifier": "urn:air:itu-ders.com:data:api",
+   "representativeQueries": [
+    "İTÜ yaz okulunda hangi dersler açıldı",
+    "İTÜ'de hangi derslerde kalma oranı yüksek",
+    "ITU course grade distribution"
+   ],
+   "type": "application/vnd.oai.openapi+json",
+   "url": "https://itu-ders.com/openapi.json"
+  }
+ ],
+ "host": {
+  "displayName": "İTÜ Ders Arşivi",
+  "identifier": "did:web:itu-ders.com"
+ },
+ "specVersion": "0.9"
+}

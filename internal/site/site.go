@@ -596,7 +596,7 @@ func (b *Builder) Generate() error {
 		return err
 	}
 	if b.l.Code == "tr" {
-		return writeDiscoveryFiles(b.root)
+		return b.writeDiscoveryFiles()
 	}
 	return nil
 }
@@ -961,37 +961,6 @@ func writeRootSitemapIndex(root, fallbackDate string) error {
 // writeDiscoveryFiles, tarayıcı ve yapay zekâ istemcilerine yalnızca
 // canonical, kalıcı sayfaları bildirir. SPA hash rotaları sitemap'e
 // sokulmaz; bunlara niyet sayfalarındaki doğrudan CTA'lar aracılık eder.
-func writeDiscoveryFiles(root string) error {
-	robots := "User-agent: *\nAllow: /\n\nSitemap: " + baseURL + "/sitemap.xml\n"
-	if err := writeFileIfChanged(filepath.Join(root, "robots.txt"), []byte(robots)); err != nil {
-		return err
-	}
-	llms := `# İTÜ Ders Arşivi
-
-> İstanbul Teknik Üniversitesi dersleri için bağımsız, açık kaynaklı arşiv ve planlama araçları. Resmî kayıt kararları için OBS verisi esas alınmalıdır.
-
-## Temel araçlar
-- [Güncel ders programı](` + baseURL + `/ders-programi/): Açık şube, CRN, hoca, saat ve kontenjan araması.
-- [Ders programı oluştur](` + baseURL + `/ders-programi-olustur/): Şubelerden haftalık program ve çakışma kontrolü.
-- [GPA ve GANO hesapla](` + baseURL + `/gano-hesaplama/): Ders kredileri ve harf notlarıyla dönem/genel ortalama hesabı.
-- [Ders planı](` + baseURL + `/ders-plani/): Program müfredatı, zorunlu/seçmeli dersler, kredi ve AKTS.
-- [Önşart haritası](` + baseURL + `/onsart-haritasi/): Program dersleri arasındaki önşart bağlantıları.
-
-## Arşiv
-- [Geçmiş dönem dersleri](` + baseURL + `/ders-arsivi/): 2016'dan bugüne ders, şube, hoca, kontenjan ve not dağılımı geçmişi.
-- [Dönem sayfaları](` + baseURL + `/sitemaps/terms.xml): Arşivlenen dönemlerin canonical URL listesi.
-- [Not dağılımı](` + baseURL + `/not-dagilimi/): OBS'de açıklanan harf notu dağılımı olan derslerin dizini.
-- [Hocalar](` + baseURL + `/hoca/): Ders programında adı geçen öğretim üyelerinin dizini.
-- [Ders sayfaları](` + baseURL + `/sitemaps/courses.xml): Ders kodu bazında geçmiş ve son dönem bilgileri.
-- [Hoca sayfaları](` + baseURL + `/sitemaps/instructors.xml): Öğretim üyesi bazında verilen derslerin dönem geçmişi.
-
-## Veri erişimi
-- [Dönem ve veri dizini](` + baseURL + `/data/index.json)
-- [XML sitemap index](` + baseURL + `/sitemap.xml)
-`
-	return writeFileIfChanged(filepath.Join(root, "llms.txt"), []byte(llms))
-}
-
 func latestBranchDate(a *branchAgg, dates map[string]string, fallback string) string {
 	if a == nil {
 		return fallback
@@ -2884,6 +2853,9 @@ func (b *Builder) writeCoursePage(code, slug string, instrSlugs map[string]strin
 	var summaryHTML string
 	if sum := b.courseSummary(code, hc, termLabels); sum != "" {
 		summaryHTML = `<p class="seo-summary">` + template.HTMLEscapeString(sum) + `</p>`
+	}
+	if ans := b.courseAnswer(code); ans != "" {
+		summaryHTML += `<p class="seo-summary">` + template.HTMLEscapeString(ans) + `</p>`
 	}
 
 	// Dönem geçmişi.

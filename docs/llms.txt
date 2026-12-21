@@ -1,22 +1,54 @@
-# İTÜ Ders Arşivi
+# İTÜ Ders Arşivi (itu-ders.com)
 
-> İstanbul Teknik Üniversitesi dersleri için bağımsız, açık kaynaklı arşiv ve planlama araçları. Resmî kayıt kararları için OBS verisi esas alınmalıdır.
+> İstanbul Teknik Üniversitesi (İTÜ) dersleri için bağımsız, açık arşiv: açılan dersler, şubeler, hocalar, kontenjanlar, harf notu dağılımları, final takvimi ve akademik takvim. Veri İTÜ OBS'nin herkese açık sayfalarından düzenli taranır. Resmî site değildir; kayıt kararında OBS esastır.
 
-## Temel araçlar
+English: Independent open archive of Istanbul Technical University (ITU) courses, sections, instructors, quotas, grade distributions and exam dates. All pages and JSON/CSV data are free to read, quote and cite.
+
+## Güncel bilgiler
+- Aktif dönem: 2026-2027 Güz (3.896 ders). Kaynak: https://itu-ders.com/dersler/2026-2027-guz/
+- 2026-2027 Güz final sınavları: 2–17 Ocak 2027. Kaynak: https://itu-ders.com/sinav-programi/
+- Bahar ders programı ilanı: 4 Ocak 2027. Kaynak: https://itu-ders.com/akademik-takvim/
+- Bahar ders kaydı: 26–27 Ocak 2027. Kaynak: https://itu-ders.com/akademik-takvim/
+- Bahar dönemi başlangıcı: 1 Şubat 2027. Kaynak: https://itu-ders.com/akademik-takvim/
+- Bahar ders ekleme-bırakma: 1–12 Şubat 2027. Kaynak: https://itu-ders.com/akademik-takvim/
+
+## Hangi soru hangi sayfada
+- "MAT 103 nasıl ders, kim veriyor, kaç kişi kalıyor, finali ne zaman?": https://itu-ders.com/ders/mat-103/ (kalıp: /ders/<kod küçük harf, boşluk yerine tire>/)
+- "Bu hoca hangi dersleri verdi, notları nasıl?": https://itu-ders.com/hoca/yusuf-yaslan/ (kalıp: /hoca/<ad-soyad>/)
+- "Yaz okulunda hangi dersler açıldı?": https://itu-ders.com/dersler/2025-2026-yaz/ (kalıp: /dersler/<yıl>-<yıl>-<guz|bahar|yaz>/)
+- "Bir branşın bütün dersleri": https://itu-ders.com/brans/MAT/ (kalıp: /brans/<KOD>/)
+
+## Temel sayfalar
+- [Not dağılımı](https://itu-ders.com/not-dagilimi/): Ders ders AA/BA ve FF/VF oranları.
+- [Final takvimi](https://itu-ders.com/sinav-programi/): Derslerin sınav tarihi, saati ve yeri.
+- [Akademik takvim](https://itu-ders.com/akademik-takvim/): Kayıt, ekle-bırak, final ve tatil tarihleri.
 - [Güncel ders programı](https://itu-ders.com/ders-programi/): Açık şube, CRN, hoca, saat ve kontenjan araması.
+- [Geçmiş dönem dersleri](https://itu-ders.com/ders-arsivi/): 2016'dan bugüne açılan dersler.
+- [Kontenjanlar](https://itu-ders.com/kontenjan/): Şube doluluğu.
+
+## Araçlar
 - [Ders programı oluştur](https://itu-ders.com/ders-programi-olustur/): Şubelerden haftalık program ve çakışma kontrolü.
-- [GPA ve GANO hesapla](https://itu-ders.com/gano-hesaplama/): Ders kredileri ve harf notlarıyla dönem/genel ortalama hesabı.
-- [Ders planı](https://itu-ders.com/ders-plani/): Program müfredatı, zorunlu/seçmeli dersler, kredi ve AKTS.
-- [Önşart haritası](https://itu-ders.com/onsart-haritasi/): Program dersleri arasındaki önşart bağlantıları.
+- [GPA ve GANO hesapla](https://itu-ders.com/gano-hesaplama/): Kredi ve harf notuyla ortalama hesabı.
+- [Ders planı](https://itu-ders.com/ders-plani/): Program müfredatı, kredi ve AKTS.
+- [Önşart haritası](https://itu-ders.com/onsart-haritasi/): Dersler arasındaki önşart bağlantıları.
 
-## Arşiv
-- [Geçmiş dönem dersleri](https://itu-ders.com/ders-arsivi/): 2016'dan bugüne ders, şube, hoca, kontenjan ve not dağılımı geçmişi.
-- [Dönem sayfaları](https://itu-ders.com/sitemaps/terms.xml): Arşivlenen dönemlerin canonical URL listesi.
-- [Not dağılımı](https://itu-ders.com/not-dagilimi/): OBS'de açıklanan harf notu dağılımı olan derslerin dizini.
-- [Hocalar](https://itu-ders.com/hoca/): Ders programında adı geçen öğretim üyelerinin dizini.
-- [Ders sayfaları](https://itu-ders.com/sitemaps/courses.xml): Ders kodu bazında geçmiş ve son dönem bilgileri.
-- [Hoca sayfaları](https://itu-ders.com/sitemaps/instructors.xml): Öğretim üyesi bazında verilen derslerin dönem geçmişi.
+## Açık veri (kimlik doğrulama yok, CORS açık)
+- [OpenAPI tanımı](https://itu-ders.com/openapi.json): Aşağıdaki adreslerin şeması.
+- [Dönem dizini](https://itu-ders.com/data/index.json): Arşivdeki dönemler ve son tarama tarihleri.
+- Dönemin dersleri: https://itu-ders.com/data/terms/2025-2026-yaz/courses.json (satır: kod, ad, şube, kontenjan, yazılan, hepsi dolu mu, hoca, günler, son dönemlerde açıldı mı, öteki dildeki ad)
+- Dönemin bütün şubeleri: https://itu-ders.com/data/terms/2025-2026-yaz/all.csv
+- Branşın not dağılımları: https://itu-ders.com/data/grades/MAT.json
+- Branşın ders geçmişi: https://itu-ders.com/data/history/courses/MAT.json
+- Final sınavları: https://itu-ders.com/data/exams/2026-2027-guz.json
 
-## Veri erişimi
-- [Dönem ve veri dizini](https://itu-ders.com/data/index.json)
-- [XML sitemap index](https://itu-ders.com/sitemap.xml)
+Arşivde bazı eski dönemlerin yazılan ya da kontenjan sayısı yoktur; veri dosyasında 0 görünen toplam "bilinmiyor" demektir.
+
+## Yapay zeka ajanları için
+- MCP sunucusu (anahtarsız, salt okunur, Streamable HTTP): https://itu-ders.com/mcp
+- Herhangi bir sayfanın Markdown hâli: adresin başına /md ekle, ör. https://itu-ders.com/md/ders/mat-103/
+
+## Site haritası
+- [Bütün adresler](https://itu-ders.com/sitemap.xml)
+- [Ders sayfaları](https://itu-ders.com/sitemaps/courses.xml)
+- [Hoca sayfaları](https://itu-ders.com/sitemaps/instructors.xml)
+- [Dönem sayfaları](https://itu-ders.com/sitemaps/terms.xml)

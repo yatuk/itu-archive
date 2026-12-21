@@ -273,14 +273,15 @@ func (b *Builder) examLandingMeta() (title, desc, lastmod string, ok bool) {
 	}
 	title = "İTÜ Final Takvimi ve Sınav Programı " + st.Term
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "İTÜ %s final sınav takvimi: %s ders, %s oturum", st.Term, trNum(st.CourseCount), trNum(st.ExamCount))
 	if st.RangeLabel != "" {
-		fmt.Fprintf(&sb, " (%s)", st.RangeLabel)
+		title = "İTÜ Final Takvimi " + st.Term + " · " + trShortRange(st.MinISO, st.MaxISO) + " sınav programı"
+		fmt.Fprintf(&sb, "İTÜ %s finalleri %s arasında. %s dersin sınav günü, saati ve yeri.", st.Term, st.RangeLabel, trNum(st.CourseCount))
+	} else {
+		fmt.Fprintf(&sb, "İTÜ %s final sınav takvimi: %s ders, %s oturum.", st.Term, trNum(st.CourseCount), trNum(st.ExamCount))
 	}
-	sb.WriteString(".")
-	desc = appendIfFits(sb.String(), " Ders koduyla final tarihi, saati ve salonu ara; sınav çakışmalarını kontrol et.")
+	desc = appendIfFits(sb.String(), " Ders kodunu yaz, sınavını bul; çakışmalarını gör.")
 	if desc == sb.String() {
-		desc = appendIfFits(sb.String(), " Ders koduyla tarih, saat ve salon ara.")
+		desc = appendIfFits(sb.String(), " Ders koduyla ara.")
 	}
 	return title, desc, st.Scraped, true
 }
@@ -415,7 +416,7 @@ function render(){
   var html='';
   for(var j=0;j<hits.length;j++){
     var r=hits[j],dt=r.date+(r.day?' · '+r.day:'');
-    html+='<tr><td><a class="code" href="/ders/'+slugify(r.code)+'/">'+esc(r.code)+'</a> <span class="lpe-nm">'+esc(r.name)+'</span></td><td>'+esc(dt)+'</td><td class="lpe-mono">'+esc(r.time)+'</td><td>'+esc(r.place||'-')+'</td><td class="lpe-mono">'+r.n+'</td></tr>';
+    html+='<tr><td><a class="code" '+link(slugify(r.code))+'>'+esc(r.code)+'</a> <span class="lpe-nm">'+esc(r.name)+'</span></td><td>'+esc(dt)+'</td><td class="lpe-mono">'+esc(r.time)+'</td><td>'+esc(r.place||'-')+'</td><td class="lpe-mono">'+r.n+'</td></tr>';
   }
   body.innerHTML=html;
   if(st)st.textContent=hits.length>=60?'İlk 60 sonuç gösteriliyor — daha net aramak için kodu tam yaz.':hits.length+' sınav oturumu bulundu.';

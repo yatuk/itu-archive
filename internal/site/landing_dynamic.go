@@ -32,6 +32,16 @@ func (b *Builder) landingMeta(p landingPage) (title, desc, lastmod string) {
 		title = "İTÜ Ders Programı ve Açılan Dersler " + label
 		desc = fmt.Sprintf("İTÜ %s ders programı ve açılan dersler: %s ders, %s şube. Kod, ad, CRN veya hocayla ara; saatleri, kontenjanı ve doluluğu karşılaştır.",
 			label, trNum(m.Courses), trNum(m.Sections))
+		// Sonraki dönemin programı ilan edilmek üzereyse aranan asıl bilgi o tarih.
+		if sum, ok := b.calendarSummary(); ok && sum.Program != nil && !strings.HasSuffix(label, sum.Program.Season) && daysBetween(sum.Scraped, sum.Program.Start) <= 45 {
+			next := sum.Program
+			title = fmt.Sprintf("İTÜ Ders Programı %s · %s %s", label, next.Season, trLocative(trShortRange(next.Start, next.Start)))
+			desc = fmt.Sprintf("İTÜ %s ders programı %s tarihinde ilan ediliyor.", strings.ToLower(next.Season), next.dates())
+			if r := sum.Register; r != nil && r.Season == next.Season {
+				desc += " Ders kaydı " + r.dates() + "."
+			}
+			desc = appendIfFits(desc, fmt.Sprintf(" %s: %s ders, %s şube, kontenjan ve saatler.", label, trNum(m.Courses), trNum(m.Sections)))
+		}
 		if d := dateOf(m.ScrapedAt); d != "" {
 			lastmod = d
 		}
@@ -47,7 +57,7 @@ func (b *Builder) landingMeta(p landingPage) (title, desc, lastmod string) {
 		if !ok {
 			return
 		}
-		title = calendarTitle(sum.Year)
+		title = calendarTitle(sum)
 		desc = calendarDescription(sum)
 		lastmod = sum.Scraped
 	}
@@ -120,6 +130,16 @@ func (b *Builder) currentCalendar() (year string, events []model.CalendarEvent, 
 	events = append([]model.CalendarEvent(nil), pick.cal.Events...)
 	sort.SliceStable(events, func(i, j int) bool { return events[i].Start < events[j].Start })
 	return year, events, scraped, pick.cal.YearID
+}
+
+// daysBetween, iki tarih (YYYY-MM-DD) arasındaki gün sayısı; okunamazsa çok büyük.
+func daysBetween(from, to string) int {
+	a, err1 := time.Parse("2006-01-02", from)
+	b, err2 := time.Parse("2006-01-02", to)
+	if err1 != nil || err2 != nil {
+		return 1 << 20
+	}
+	return int(b.Sub(a).Hours() / 24)
 }
 
 // trDateRange, "2027-01-26","2027-01-27" -> "26–27 Ocak 2027".

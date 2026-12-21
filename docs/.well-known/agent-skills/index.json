@@ -1,0 +1,12 @@
+{
+ "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+ "skills": [
+  {
+   "description": "Look up Istanbul Technical University (ITU) courses, instructors, grade distributions, exam dates, summer school offerings and the academic calendar on itu-ders.com. Use for questions about ITU courses, in Turkish or English.",
+   "digest": "sha256:995735b73b043d74d792cd8f5a5b1bf881e934d70270f511262008bbf6154dc3",
+   "name": "itu-course-archive",
+   "type": "skill-md",
+   "url": "/.well-known/agent-skills/itu-course-archive/SKILL.md"
+  }
+ ]
+}

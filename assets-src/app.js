@@ -564,6 +564,9 @@ function fillHost() {
   if (rawBranch) rawBranch.href = `/data/terms/${encodeURIComponent(state.index.currentSlug)}/branches/BIL.json`;
 }
 
+// Tarayıcı yapay zeka ajanlarına araç tanıtmayı destekliyorsa (WebMCP).
+if (window.toolManager || document.modelContext) import('./webmcp.js').catch(() => {});
+
 boot().catch((error) => {
   console.error('Uygulama başlatılamadı:', error);
   window.__ituAppFailed?.('boot');

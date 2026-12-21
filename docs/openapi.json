@@ -1,0 +1,220 @@
+{
+ "info": {
+  "description": "İstanbul Teknik Üniversitesi dersleri, şubeleri, not dağılımları ve sınav tarihleri. Statik, salt okunur, anahtarsız. Resmî kayıt için OBS esastır.",
+  "title": "İTÜ Ders Arşivi açık verisi",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/data/exams/{term}.json": {
+   "get": {
+    "operationId": "listTermExams",
+    "parameters": [
+     {
+      "description": "Dönem: \u003cyıl\u003e-\u003cyıl\u003e-\u003cguz|bahar|yaz\u003e",
+      "example": "2025-2026-yaz",
+      "in": "path",
+      "name": "term",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Dönemin final sınavları"
+   }
+  },
+  "/data/grades/{branch}.json": {
+   "get": {
+    "operationId": "getBranchGrades",
+    "parameters": [
+     {
+      "description": "Büyük harfle branş kodu",
+      "example": "MAT",
+      "in": "path",
+      "name": "branch",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Branştaki derslerin dönem dönem harf notu dağılımı"
+   }
+  },
+  "/data/history/courses/{branch}.json": {
+   "get": {
+    "operationId": "getBranchHistory",
+    "parameters": [
+     {
+      "description": "Büyük harfle branş kodu",
+      "example": "MAT",
+      "in": "path",
+      "name": "branch",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Branştaki derslerin açıldığı dönemler, hocalar ve kontenjanlar"
+   }
+  },
+  "/data/index.json": {
+   "get": {
+    "operationId": "listTerms",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Arşivdeki dönemler, aktif dönem ve son tarama tarihleri"
+   }
+  },
+  "/data/terms/{term}/all.csv": {
+   "get": {
+    "operationId": "downloadTermCsv",
+    "parameters": [
+     {
+      "description": "Dönem: \u003cyıl\u003e-\u003cyıl\u003e-\u003cguz|bahar|yaz\u003e",
+      "example": "2025-2026-yaz",
+      "in": "path",
+      "name": "term",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/csv": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Dönemin bütün şubeleri, CSV"
+   }
+  },
+  "/data/terms/{term}/courses.json": {
+   "get": {
+    "operationId": "listTermCourses",
+    "parameters": [
+     {
+      "description": "Dönem: \u003cyıl\u003e-\u003cyıl\u003e-\u003cguz|bahar|yaz\u003e",
+      "example": "2025-2026-yaz",
+      "in": "path",
+      "name": "term",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Dönemde açılan dersler. Satır: [kod, ad, şube, kontenjan, yazılan, bütün şubeler dolu mu, hoca, günler, son dönemlerde açıldı mı, öteki dildeki ad]"
+   }
+  },
+  "/data/terms/{term}/search.json": {
+   "get": {
+    "operationId": "listTermSections",
+    "parameters": [
+     {
+      "description": "Dönem: \u003cyıl\u003e-\u003cyıl\u003e-\u003cguz|bahar|yaz\u003e",
+      "example": "2025-2026-yaz",
+      "in": "path",
+      "name": "term",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Başarılı"
+     },
+     "404": {
+      "description": "Bu dönem ya da branş arşivde yok"
+     }
+    },
+    "summary": "Dönemin bütün şubeleri. Satır: [CRN, kod, ad, branş, hoca, gün ve saat, kontenjan, yazılan, düzey, ...]"
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "https://itu-ders.com"
+  }
+ ]
+}

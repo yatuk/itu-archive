@@ -6,6 +6,9 @@
   'use strict';
   var root = document.documentElement;
 
+  // Tarayıcı yapay zeka ajanlarına araç tanıtmayı destekliyorsa (WebMCP).
+  if (window.toolManager || document.modelContext) import('./webmcp.js').catch(function () {});
+
   function store(key, value) {
     try { localStorage.setItem(key, value); } catch (e) { /* özel pencere */ }
   }

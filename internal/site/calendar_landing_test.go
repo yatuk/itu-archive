@@ -68,8 +68,20 @@ func TestBuildCalendarSummarySkipsPastEvents(t *testing.T) {
 
 func TestCalendarTitleAndDescription(t *testing.T) {
 	s := buildCalendarSummary("2026-2027", "2026-11-15", testCalendarEvents())
-	if got := calendarTitle(s.Year); got != "İTÜ Akademik Takvim 2026-2027 ve Final Takvimi" {
-		t.Errorf("başlık = %q", got)
+	for _, c := range []struct{ at, want string }{
+		{"2026-11-15", "İTÜ Akademik Takvim 2026-2027 · Finaller 2–17 Ocak"},
+		{"2030-01-01", "İTÜ Akademik Takvim 2026-2027 ve Final Takvimi"},
+	} {
+		if got := calendarTitle(buildCalendarSummary("2026-2027", c.at, testCalendarEvents())); got != c.want {
+			t.Errorf("%s başlığı = %q, beklenen %q", c.at, got, c.want)
+		}
+	}
+	// Final bitince başlık sıradaki tarihe geçer.
+	if got := calendarTitle(buildCalendarSummary("2026-2027", "2027-01-20", testCalendarEvents())); strings.Contains(got, "Final") {
+		t.Errorf("geçen final başlıkta kalmamalı: %q", got)
+	}
+	if trLocative("4 Ocak") != "4 Ocak'ta" || trLocative("22 Eylül") != "22 Eylül'de" || trLocative("28 Haziran") != "28 Haziran'da" {
+		t.Error("bulunma eki yanlış")
 	}
 	d := calendarDescription(s)
 	if !strings.Contains(d, "2026-2027") || !strings.Contains(strings.ToLower(d), "final takvimi") || !strings.Contains(d, "2–17 Ocak 2027") {

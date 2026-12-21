@@ -100,6 +100,14 @@ func renderHeaders(assetPaths []string) string {
 	for _, h := range securityHeaders {
 		fmt.Fprintf(&sb, "  %s: %s\n", h[0], h[1])
 	}
+	// Ajanlara açık verinin tanımını gösteren bağlantılar (RFC 8288, RFC 9727).
+	sb.WriteString("  Link: </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\", </openapi.json>; rel=\"service-desc\"; type=\"application/json\"\n")
+	// Ana sayfa Accept: text/markdown isteyene Markdown döner (docs/_worker.js).
+	sb.WriteString("\n/\n  Vary: Accept\n")
+	sb.WriteString("\n/.well-known/ai-catalog.json\n  Content-Type: application/ai-catalog+json; charset=utf-8\n  Access-Control-Allow-Origin: *\n")
+	sb.WriteString("\n/.well-known/agent-skills/*\n  Access-Control-Allow-Origin: *\n")
+	sb.WriteString("\n/.well-known/api-catalog\n  Content-Type: application/linkset+json; charset=utf-8\n  Access-Control-Allow-Origin: *\n")
+	sb.WriteString("\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n")
 	sb.WriteString("\n/data/*\n  X-Robots-Tag: noindex\n")
 	for _, p := range dataSlowCachePaths {
 		fmt.Fprintf(&sb, "\n%s\n  Cache-Control: %s\n", p, dataSlowCache)

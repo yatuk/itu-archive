@@ -35,7 +35,7 @@ jobs:
         run: go test ./...
 
       - name: Frontend saf fonksiyon testleri
-        run: node --test test/unit/core.test.js
+        run: node --test test/unit/*.test.js
 
       - name: SEO sayfalarını yeniden üret ve drift denetle
         run: |

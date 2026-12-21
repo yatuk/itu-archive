@@ -1,0 +1,19 @@
+{
+ "linkset": [
+  {
+   "anchor": "https://itu-ders.com/data/",
+   "service-desc": [
+    {
+     "href": "https://itu-ders.com/openapi.json",
+     "type": "application/vnd.oai.openapi+json"
+    }
+   ],
+   "service-doc": [
+    {
+     "href": "https://itu-ders.com/llms.txt",
+     "type": "text/plain"
+    }
+   ]
+  }
+ ]
+}

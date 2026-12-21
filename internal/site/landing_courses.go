@@ -216,7 +216,7 @@ function render(){
   var html='';
   for(var j=0;j<hits.length;j++){
     var r=hits[j],cap=r.cap>0?(r.enr+' / '+r.cap):'-';
-    html+='<tr><td><a class="code" href="/ders/'+slugify(r.code)+'/">'+esc(r.code)+'</a> <span class="lpd-nm">'+esc(r.name)+(r.ins?' · '+esc(r.ins):'')+'</span></td><td class="lpd-mono">'+esc(r.crn)+(r.when?' <span class="lpd-nm">'+esc(r.when)+'</span>':'')+'</td><td class="lpd-mono">'+esc(cap)+'</td></tr>';
+    html+='<tr><td><a class="code" '+link(slugify(r.code))+'>'+esc(r.code)+'</a> <span class="lpd-nm">'+esc(r.name)+(r.ins?' · '+esc(r.ins):'')+'</span></td><td class="lpd-mono">'+esc(r.crn)+(r.when?' <span class="lpd-nm">'+esc(r.when)+'</span>':'')+'</td><td class="lpd-mono">'+esc(cap)+'</td></tr>';
   }
   body.innerHTML=html;
   if(st)st.textContent=hits.length>=60?'İlk 60 şube gösteriliyor — tüm filtreler için Dersler sekmesini aç.':hits.length+' şube bulundu.';

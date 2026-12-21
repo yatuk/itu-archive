@@ -8,6 +8,7 @@ package site
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -36,6 +37,7 @@ type calSummary struct {
 	AddDrop  *calEntry // ders ekleme-bırakma
 	Withdraw *calEntry // dersten tümüyle çekilme
 	Register *calEntry // WEB ders kaydı (aralık birleşik)
+	Program  *calEntry // sonraki dönemin ders programı ilanı
 }
 
 type summaryKind struct {
@@ -53,6 +55,7 @@ var summaryKinds = []summaryKind{
 	{match: "Yarıyılı Başlangıcı", label: "%s dönemi başlangıcı", seasonal: true, slot: func(s *calSummary) **calEntry { return &s.Start }},
 	{match: "Birisini Bırakıp Bir Başka Derse Yazılma", label: "%s ders ekleme-bırakma", seasonal: true, slot: func(s *calSummary) **calEntry { return &s.AddDrop }},
 	{match: "Bir Dersten Tümüyle Çekilme", label: "%s dersten çekilme", seasonal: true, slot: func(s *calSummary) **calEntry { return &s.Withdraw }},
+	{match: "Yarıyılı Ders Programlarının İlanı", label: "%s ders programı ilanı", seasonal: true, slot: func(s *calSummary) **calEntry { return &s.Program }},
 	{match: "Ara Tatil", label: "Ara tatil"},
 }
 
@@ -128,9 +131,48 @@ func (b *Builder) calendarSummary() (calSummary, bool) {
 	return buildCalendarSummary(year, scraped, events), true
 }
 
-// calendarTitle, "İTÜ Akademik Takvim 2026-2027 ve Final Takvimi".
-func calendarTitle(year string) string {
-	return "İTÜ Akademik Takvim " + year + " ve Final Takvimi"
+// calendarTitle, başlığa en yakın önemli tarihi yazar:
+// "İTÜ Akademik Takvim 2026-2027 · Finaller 2–17 Ocak". Final, kayıt, dönem
+// başı ve ekle-bırak sırayla öne geçer; tarih geçince başlık kendiliğinden
+// sonrakine döner. Tarih yoksa sabit başlık kalır.
+func calendarTitle(s calSummary) string {
+	base := "İTÜ Akademik Takvim " + s.Year
+	var next *calEntry
+	name := ""
+	for _, c := range []struct {
+		e    *calEntry
+		name string
+	}{{s.Finals, "Finaller"}, {s.Register, "Ders kaydı"}, {s.Start, "%s dönemi"}, {s.AddDrop, "Ekle-bırak"}} {
+		if c.e != nil && (next == nil || c.e.Start < next.Start) {
+			next, name = c.e, c.name
+		}
+	}
+	if next == nil {
+		return base + " ve Final Takvimi"
+	}
+	return base + " · " + strings.ReplaceAll(name, "%s", next.Season) + " " + trShortRange(next.Start, next.End)
+}
+
+// trShortRange, yılsız tarih aralığı: "2–17 Ocak", "28 Eylül–9 Ekim".
+func trShortRange(start, end string) string {
+	return yearRe.ReplaceAllString(trDateRange(start, end), "")
+}
+
+var yearRe = regexp.MustCompile(` \d{4}`)
+
+// trLocative, "4 Ocak" -> "4 Ocak'ta".
+func trLocative(date string) string {
+	for _, m := range []string{"Nisan", "Haziran", "Temmuz", "Kasım"} {
+		if strings.HasSuffix(date, m) {
+			return date + "'da"
+		}
+	}
+	for _, m := range []string{"Eylül", "Ekim"} {
+		if strings.HasSuffix(date, m) {
+			return date + "'de"
+		}
+	}
+	return date + "'ta"
 }
 
 // calendarDescription, açıklamayı en önemli tarihlerle kurar; sığmayan

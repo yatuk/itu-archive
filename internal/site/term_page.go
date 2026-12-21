@@ -45,7 +45,7 @@ var (
 	trDayNames  = []string{"Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"}
 	trDayShort  = []string{"Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"}
 	enDayShort  = []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
-	instrJoinRe = regexp.MustCompile(`\s*,?\s*/\s*`)
+	instrJoinRe = regexp.MustCompile(`\s*,\s*/\s*|\s*/\s*|\s*,\s*`)
 )
 
 // cleanInstructor, OBS'nin "Ad Soyad , / Ad Soyad" biçimini virgüle indirger.
@@ -689,7 +689,7 @@ html[data-theme] .is-short .x{display:none}
 const termPageScript = `<script>(function(){
 var C=window.AP,q=document.getElementById('ap-q'),br=document.getElementById('ap-br'),tb=document.querySelector('#ap-t tbody'),T=document.getElementById('ap-t'),st=document.getElementById('ap-status'),none=document.getElementById('ap-none'),more=document.getElementById('ap-more'),tabs=[].slice.call(document.querySelectorAll('[data-ap-tab]'));
 if(!C||!q||!tb)return;
-var html0=tb.innerHTML,st0=st.textContent,more0=more?more.textContent:'',all=null,wait=null,tab='all',cap=C.short,total=0,P='/ders/',A='hr'+'ef="'; // A: bağ denetleyicisi betikteki kalıbı bağlantı sanmasın
+var html0=tb.innerHTML,st0=st.textContent,more0=more?more.textContent:'',all=null,wait=null,tab='all',cap=C.short,total=0,P=['','ders',''].join('/'),A='hr'+'ef="'; // Google ve bağ denetleyicisi betikteki kalıbı bağlantı sanmasın
 var EN={Pzt:'Mon',Sal:'Tue','Çar':'Wed',Per:'Thu',Cum:'Fri',Cmt:'Sat',Paz:'Sun'};
 function t(a,b){return C.en?b:a}
 function nf(n){return n.toLocaleString(C.en?'en-US':'tr-TR')}

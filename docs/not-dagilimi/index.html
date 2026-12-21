@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://itu-ders.com/social-card-v2.png">
 <link rel="stylesheet" href="/assets/css/static.css?v=7cd972f8acc2">
 <link rel="icon" href="/favicon.png" type="image/png">
-<script src="/assets/static-page.js?v=49f3ef811fe4" defer></script>
+<script src="/assets/static-page.js?v=7f7f82fe1452" defer></script>
 
 <script type="application/ld+json">[{"@context":"https://schema.org","@id":"https://itu-ders.com/not-dagilimi/#webpage","@type":"CollectionPage","dateModified":"2026-10-12","description":"İTÜ not dağılımı arşivi: 4.152 dersin OBS'de açıklanan harf notu dağılımı. Ders kodu veya adıyla ara; AA/BA ve FF oranlarını dönem dönem karşılaştır.","inLanguage":"tr-TR","name":"İTÜ Not Dağılımı · ders ders AA, BA ve FF oranları","url":"https://itu-ders.com/not-dagilimi/"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://itu-ders.com/","name":"İTÜ Ders Arşivi","position":1},{"@type":"ListItem","item":"https://itu-ders.com/not-dagilimi/","name":"İTÜ not dağılımı","position":2}]}]</script>
 </head>
@@ -200,6 +200,9 @@ var heads={n:'En çok not girilen dersler',a:'AA/BA oranı en yüksek dersler',f
 function nf(n){return n.toLocaleString('tr-TR')}
 function norm(s){return String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function path(s){return['','ders',s,''].join('/')}
+// Google betikteki tırnaklı yol kalıplarını bağlantı sanıp tarıyor; adres parçadan kurulur.
+function link(s){return'hr'+'ef="'+esc(path(s))+'"'}
 function pct(a,b){return b?Math.round(100*a/b):0}
 function load(){
   if(all)return Promise.resolve();
@@ -217,7 +220,7 @@ function suggest(){
   if(!all){hits.hidden=false;hits.innerHTML='<p>Ders listesi yükleniyor…</p>';load().then(suggest,function(){hits.innerHTML='<p>Ders listesi yüklenemedi. Bağlantını denetleyip yeniden dene.</p>'});return}
   var L=find(v).slice(0,8);
   hits.hidden=false;
-  hits.innerHTML=L.length?L.map(function(r){return'<a href="/ders/'+esc(r[2])+'/" data-c="'+esc(r[0])+'"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></a>'}).join(''):'<p>Bu aramayla eşleşen ders yok. Ders kodunu boşluksuz da yazabilirsin.</p>';
+  hits.innerHTML=L.length?L.map(function(r){return'<a '+link(r[2])+' data-c="'+esc(r[0])+'"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></a>'}).join(''):'<p>Bu aramayla eşleşen ders yok. Ders kodunu boşluksuz da yazabilirsin.</p>';
 }
 function term(s){var m=String(s).match(/^(\d{4})-(\d{4})\s+(\S+)/);if(!m)return null;var n={Fall:'Güz',Spring:'Bahar',Summer:'Yaz'}[m[3]]||m[3];return{y:m[1]+'-'+m[2],s:n,l:n+' '+(n==='Güz'?m[1]:m[2])}}
 function show(r){
@@ -226,7 +229,7 @@ function show(r){
   files[br].then(function(d){
     if(my!==pick)return;
     var rows=d.filter(function(x){return x.code===r[0]&&x.total>0&&term(x.term)}).sort(function(a,b){return a.donem<b.donem?-1:1});
-    if(!rows.length){location.href='/ders/'+r[2]+'/';return}
+    if(!rows.length){location.href=path(r[2]);return}
     var yr=rows.reduce(function(a,x){var y=term(x.term).y;return y>a?y:a},''),cur=rows.filter(function(x){return term(x.term).y===yr});
     var tot=0,cnt=G.map(function(){return 0});
     cur.forEach(function(x){tot+=x.total;G.forEach(function(g,i){cnt[i]+=x.grades[g]||0})});
@@ -237,9 +240,9 @@ function show(r){
     $('gh-bars').innerHTML=G.map(function(g,i){return'<li class="'+(i<3?'t':i>12?'f':'m')+'" title="'+g+': '+nf(cnt[i])+' kişi"><span>%'+pct(cnt[i],tot)+'</span><i style="height:'+Math.max(2,Math.round(cnt[i]/mx*190))+'px"></i><b>'+g+'</b></li>'}).join('');
     var h=rows.slice(-9).map(function(x){return[term(x.term).l,pct((x.grades.FF||0)+(x.grades.VF||0),x.total)]}),hi=Math.max.apply(null,h.map(function(x){return x[1]}).concat(1));
     $('gh-hist').innerHTML=h.map(function(x){return'<li><span>'+x[0]+'</span><i><i style="width:'+Math.round(x[1]*100/hi)+'%"></i></i><b>%'+x[1]+'</b></li>'}).join('');
-    var go=$('gh-go');go.href='/ders/'+r[2]+'/';go.textContent=r[0]+' sayfasını aç';
+    var go=$('gh-go');go.href=path(r[2]);go.textContent=r[0]+' sayfasını aç';
     $('gh-card').scrollIntoView({block:'nearest'});
-  }).catch(function(){delete files[br];if(my===pick)location.href='/ders/'+r[2]+'/'});
+  }).catch(function(){delete files[br];if(my===pick)location.href=path(r[2])});
 }
 function body(id){
   [].forEach.call(T.tBodies,function(b){b.hidden=b.getAttribute('data-gh-body')!==id});
@@ -249,7 +252,7 @@ function branch(br){
   load().then(function(){
     var L=all.filter(function(r){return r[0].split(' ')[0]===br}),b=T.querySelector('[data-gh-body="br"]');
     if(!b){b=document.createElement('tbody');b.setAttribute('data-gh-body','br');T.appendChild(b)}
-    b.innerHTML=L.map(function(r){return'<tr><th scope="row"><b><a href="/ders/'+esc(r[2])+'/">'+esc(r[0])+'</a></b><span>'+esc(r[1])+'</span></th><td class="n w">'+nf(r[5])+'</td><td class="w"><span class="gh-s" aria-hidden="true"><i style="width:'+r[3]+'%"></i><i></i><i style="width:'+r[4]+'%"></i></span></td><td class="n">%'+r[3]+'</td><td class="n">%'+r[4]+'</td></tr>'}).join('');
+    b.innerHTML=L.map(function(r){return'<tr><th scope="row"><b><a '+link(r[2])+'>'+esc(r[0])+'</a></b><span>'+esc(r[1])+'</span></th><td class="n w">'+nf(r[5])+'</td><td class="w"><span class="gh-s" aria-hidden="true"><i style="width:'+r[3]+'%"></i><i></i><i style="width:'+r[4]+'%"></i></span></td><td class="n">%'+r[3]+'</td><td class="n">%'+r[4]+'</td></tr>'}).join('');
     body('br');more.hidden=true;H.textContent=br+' dersleri ('+L.length+')';
     note.textContent='Her ders için notu açıklanan en son akademik yıl. ';
     var a=document.createElement('a');a.href='/brans/'+encodeURIComponent(br)+'/';a.textContent=br+' branş sayfası';note.appendChild(a);

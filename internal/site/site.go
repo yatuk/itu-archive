@@ -238,6 +238,7 @@ type Builder struct {
 	aggs               map[string]*branchAgg
 	courses            map[string]*histCourse
 	courseSects        map[string][]sectRow
+	termCourses        map[string]map[string]*termCourse // dönem slug'ı -> ders kodu -> şube toplamı
 	instructors        map[string]*histInstr
 	instructorProfiles map[string]*histInstr // canonical slug -> merged deterministic profile
 	quotaSeries        map[string][]quotaPoint
@@ -421,6 +422,7 @@ func (b *Builder) Generate() error {
 			if len(r) < 4 {
 				continue
 			}
+			b.addTermRow(tr.tref.Slug, r)
 			var branch, code string
 			json.Unmarshal(r[3], &branch)
 			json.Unmarshal(r[1], &code)
@@ -527,7 +529,7 @@ func (b *Builder) Generate() error {
 	keepTermSlugs := make(map[string]bool, len(terms))
 	for _, tr := range terms {
 		keepTermSlugs[tr.tref.Slug] = true
-		if err := b.writeTermPage(tr); err != nil {
+		if err := b.writeTermPage(tr, courseSlugs); err != nil {
 			return err
 		}
 	}
@@ -678,58 +680,6 @@ func pruneGeneratedPageDirs(dir string, keep map[string]bool) error {
 		}
 	}
 	return nil
-}
-
-func (b *Builder) writeTermPage(tr termRow) error {
-	prefix := ""
-	if b.l.Code == "en" {
-		prefix = "/en"
-	}
-	var bls []branchLink
-	for _, br := range tr.meta.Branches {
-		bls = append(bls, branchLink{
-			Code:     br.Code,
-			Levels:   strings.Join(br.Levels, ", "),
-			Sections: br.Sections,
-			URL:      fmt.Sprintf("%s/brans/%s/", prefix, br.Code),
-		})
-	}
-
-	canonical := fmt.Sprintf("%s%s/dersler/%s/", baseURL, prefix, tr.tref.Slug)
-	termLabel := localizedTermLabel(tr.tref.Slug, tr.tref.Label, b.l.Code)
-	title := termLabel + " " + b.l.TermSuffix
-	if b.l.Code == "tr" && strings.HasSuffix(tr.tref.Slug, "-yaz") {
-		title = termLabel + " · yaz okulu açılan dersler"
-	}
-	lead := fmt.Sprintf(b.l.TermLeadFmt, termLabel, tr.meta.Courses, tr.meta.Sections, len(tr.meta.Branches))
-
-	jsonld := jsonldScript([]any{
-		map[string]any{
-			"@context":    "https://schema.org",
-			"@type":       "WebPage",
-			"url":         canonical,
-			"name":        title,
-			"description": lead,
-			"inLanguage":  b.l.Code,
-		},
-	})
-
-	content := template.HTML(buildContent(
-		fmt.Sprintf(`<nav class="crumb"><a href="/">%s</a> › <span>%s</span></nav>`, template.HTMLEscapeString(b.l.CrumbHome), template.HTMLEscapeString(termLabel)),
-		fmt.Sprintf(`<h1>%s</h1>`, template.HTMLEscapeString(termLabel)),
-		fmt.Sprintf(`<p class="lead">%s</p>`, template.HTMLEscapeString(lead)),
-		fmt.Sprintf(`<p class="cta"><a class="btn" %s>%s</a></p>`, appLinkAttrs(appURL(b.index.CurrentSlug, map[string]string{"term": tr.tref.Slug})), b.l.TermSearchCTA),
-		buildStats(b.statsFromMeta(tr.meta)),
-		b.liveBadge(tr.meta.Live),
-		`<h2>`+b.l.TermBranchHeading+`</h2>`,
-		buildBranchLinks(bls, b.l.StatSections),
-		fmt.Sprintf(`<p class="data-link">%s <a href="/data/terms/%s/all.csv" rel="nofollow">%s</a> · <a href="/data/terms/%s/search.json" rel="nofollow">%s</a></p>`,
-			b.l.TermDataPrefix, tr.tref.Slug, b.l.TermDataCSV, tr.tref.Slug, b.l.TermDataJSON),
-	))
-
-	return b.writePage(filepath.Join(b.outRoot, "dersler", tr.tref.Slug, "index.html"),
-		title, lead, canonical, fmtDate(tr.tref.ScrapedAt), content, jsonld, false,
-		b.translatedDataPageOpts(fmt.Sprintf("/dersler/%s/", tr.tref.Slug)))
 }
 
 func (b *Builder) writeBranchPage(code string, termLabels map[string]string, courseSlugs map[string]string) error {

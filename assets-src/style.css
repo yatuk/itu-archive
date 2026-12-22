@@ -3036,12 +3036,15 @@ body.modal-open { overflow: hidden; }
 }
 .p-results[hidden] { display: none; }
 .p-result {
+  /* flex: none: kutu en fazla 320px; sonuçlar sığmayınca satırlar ezilip üst
+     üste binmesin, kutu kaydırılsın (iPhone'da 44px'e ezilip karışıyordu). */
+  flex: none; min-width: 0;
   font: inherit; text-align: left; cursor: pointer; display: grid;
   grid-template-columns: max-content 1fr; gap: 2px 10px; padding: 8px 10px;
   background: transparent; color: var(--fg); border: none; border-radius: 6px;
 }
 .p-result b { color: var(--cyan); font-family: var(--mono); }
-.p-result span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-result span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-result em { grid-column: 1 / -1; color: var(--dim); font-style: normal; font-size: 12px; font-family: var(--mono); }
 .p-res-meta {
   grid-column: 1 / -1; min-width: 0;
@@ -7844,8 +7847,11 @@ details.ab-faq summary:focus-visible { outline: 2px solid var(--cyan); outline-o
     margin: 0;
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
     border: 0; border-top: 1px solid var(--line); border-radius: 0;
-    background: var(--panel);
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, .14);
+    /* Ev çizgisine kadar (34px) dolu. Safari'nin adres çubuğu alttayken
+       güvenli alan çok büyür; o fazlalık saydam kalır ve boş beyaz şerit yerine,
+       iOS uygulamalarındaki gibi çubuğun arkasında sayfa görünür. */
+    background: linear-gradient(to bottom, var(--panel) calc(100% - max(0px, env(safe-area-inset-bottom, 0px) - 34px)), transparent 0);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, .10);
     overflow: visible; contain: none;
   }
   html.mshell .tabs.app-tabs .tabs-sep,

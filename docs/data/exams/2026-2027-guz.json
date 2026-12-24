@@ -3,11 +3,11 @@
  "provenance": {
   "provider": "İstanbul Teknik Üniversitesi OBS",
   "endpoint": "https://obs.itu.edu.tr/public/FinalTakvimi/SearchFinalTakvimiByDersBransKodu",
-  "lastSuccessfulAt": "2026-12-23T02:23:36Z"
+  "lastSuccessfulAt": "2026-12-24T02:23:41Z"
  },
  "term": "2026-2027 Güz Dönemi",
  "slug": "2026-2027-guz",
- "scrapedAt": "2026-12-23T02:23:36Z",
+ "scrapedAt": "2026-12-24T02:23:41Z",
  "exams": [
   {
    "crn": "10001",
@@ -9284,6 +9284,18 @@
    "day": "Salı",
    "time": "11:00-12:00",
    "date": "12 Ocak 2027"
+  },
+  {
+   "crn": "11133",
+   "code": "CAB 729",
+   "branch": "CAB",
+   "name": "Uslup Tavır ve Yorum III",
+   "instructor": "Erhan Özdemir",
+   "type": "Final Sınavı",
+   "place": "İlgili Bölümce Açıklanacak",
+   "day": "Cuma",
+   "time": "10:30-12:00",
+   "date": "15 Ocak 2027"
   },
   {
    "crn": "11134",
@@ -42500,18 +42512,6 @@
    "day": "Pazartesi",
    "time": "15:00-17:00",
    "date": "04 Ocak 2027"
-  },
-  {
-   "crn": "15705",
-   "code": "ELE 505E",
-   "branch": "ELE",
-   "name": "L-volt. Anal. Integ.Cir.Desig",
-   "instructor": "Hacer Atar Yıldız",
-   "type": "Final Sınavı",
-   "place": "İlgili Bölümce Açıklanacak",
-   "day": "Cuma",
-   "time": "09:00-11:00",
-   "date": "08 Ocak 2027"
   },
   {
    "crn": "15706",
